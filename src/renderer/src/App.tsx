@@ -19,7 +19,6 @@ import {
 import SystemInfoPage from './pages/SystemInfoPage'
 import LogsPage from './pages/LogsPage'
 import SettingsPage from './pages/SettingsPage'
-import Placeholder from './pages/Placeholder'
 import TasksPage from './pages/tasks/TasksPage'
 import SubnetCalculatorPage from './pages/tools/SubnetCalculatorPage'
 import WhoisPage from './pages/tools/WhoisPage'
@@ -28,13 +27,14 @@ import FormatConverterPage from './pages/tools/FormatConverterPage'
 import RegexTesterPage from './pages/tools/RegexTesterPage'
 import NumberBaseConverterPage from './pages/tools/NumberBaseConverterPage'
 import SpiralAntennaPage from './pages/tools/SpiralAntennaPage'
+import ColorPickerPage from './pages/tools/ColorPickerPage'
 import SudoPrompt from './SudoPrompt'
 
 interface Page {
   id: string
   label: string
   icon: Icon
-  component?: ComponentType
+  component: ComponentType
 }
 
 const SECTIONS: { title: string; pages: Page[] }[] = [
@@ -58,7 +58,7 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
       },
       { id: 'whois', label: 'WHOIS Lookup', icon: IconWorldSearch, component: WhoisPage },
       { id: 'base64', label: 'Base64 Tool', icon: IconTransform, component: Base64Page },
-      { id: 'color', label: 'Color Picker', icon: IconColorPicker },
+      { id: 'color', label: 'Color Picker', icon: IconColorPicker, component: ColorPickerPage },
       {
         id: 'converter',
         label: 'Format Converter',
@@ -127,7 +127,9 @@ export default function App(): React.JSX.Element {
         </ScrollArea>
       </AppShell.Navbar>
 
-      <AppShell.Main>{Content ? <Content /> : <Placeholder title={active.label} />}</AppShell.Main>
+      <AppShell.Main>
+        <Content />
+      </AppShell.Main>
       <SudoPrompt />
     </AppShell>
   )
