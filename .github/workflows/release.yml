@@ -38,10 +38,11 @@ jobs:
 
       - run: npm ci
 
-      - name: Typecheck and lint
+      - name: Typecheck, lint and test
         run: |
           npm run typecheck
           npx eslint .
+          npm test
 
       - name: Build packages
         # --publish never: the release is created below with gh, not by electron-builder.

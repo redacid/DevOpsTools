@@ -27,10 +27,15 @@ deps:
 dev:
 	npm run dev
 
-## Typecheck and lint
+## Typecheck, lint and test
 check:
 	npm run typecheck
 	npx eslint .
+	npm test
+
+## Run unit tests
+test:
+	npm test
 
 ## Copy your ~/.devopstools/tasks.json into the repo | Tasks and settings
 copy_my_tasks:
@@ -93,7 +98,7 @@ git-release:
 git-upload-release:
 	gh release upload $(RELEASE_VERSION) $(DEB) $(RPM) $(APPIMAGE) --repo $(GH_REPO) $(CLOBBER)
 
-.PHONY: all deps dev check copy_my_tasks backup_tasks backup_settings set-version release git-publish \
+.PHONY: all deps dev check test copy_my_tasks backup_tasks backup_settings set-version release git-publish \
 	clean-workspace build package package-deb package-rpm package-appimage install-deb \
 	git-release git-upload-release help
 

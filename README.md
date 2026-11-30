@@ -32,7 +32,8 @@ src/renderer/   React UI (pages/, pages/tasks/, pages/tools/)
 ```bash
 make deps      # npm ci
 make dev       # run with hot reload
-make check     # typecheck + lint
+make check     # typecheck + lint + tests
+make test      # unit tests (vitest)
 make package   # deb, rpm, AppImage -> dist/
 make help      # all targets
 ```
