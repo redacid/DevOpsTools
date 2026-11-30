@@ -118,7 +118,7 @@ const SECTIONS: Section[] = [
     ]
   },
   {
-    title: 'Tools',
+    title: 'Network',
     keepAlive: true,
     pages: [
       {
@@ -136,60 +136,45 @@ const SECTIONS: Section[] = [
         color: 'violet'
       },
       {
-        id: 'base64',
-        label: 'Base64 Tool',
-        icon: IconTransform,
-        component: Base64Page,
+        id: 'dns',
+        label: 'DNS Lookup',
+        icon: IconWorldWww,
+        component: DnsPage,
+        color: 'cyan'
+      },
+      {
+        id: 'ports',
+        label: 'Port Check',
+        icon: IconPlugConnected,
+        component: PortCheckPage,
         color: 'orange'
       },
       {
-        id: 'color',
-        label: 'Color Picker',
-        icon: IconColorPicker,
-        component: ColorPickerPage,
-        color: 'pink'
+        id: 'tls',
+        label: 'TLS Certificate',
+        icon: IconCertificate,
+        component: TlsPage,
+        color: 'green'
+      }
+    ]
+  },
+  {
+    title: 'Security',
+    keepAlive: true,
+    pages: [
+      {
+        id: 'jwt',
+        label: 'JWT Decoder',
+        icon: IconKey,
+        component: JwtPage,
+        color: 'indigo'
       },
       {
-        id: 'converter',
-        label: 'Format Converter',
-        icon: IconFileCode,
-        component: FormatConverterPage,
-        color: 'yellow'
-      },
-      {
-        id: 'regex',
-        label: 'Regex Tester',
-        icon: IconRegex,
-        component: RegexTesterPage,
-        color: 'grape'
-      },
-      {
-        id: 'numbase',
-        label: 'Number Base Converter',
-        icon: IconBinary,
-        component: NumberBaseConverterPage,
-        color: 'lime'
-      },
-      {
-        id: 'antenna',
-        label: 'Spiral Antenna Calculator',
-        icon: IconAntenna,
-        component: SpiralAntennaPage,
-        color: 'red'
-      },
-      {
-        id: 'k8ssecret',
-        label: 'Kubernetes Secret',
-        icon: IconLock,
-        component: K8sSecretPage,
-        color: 'blue'
-      },
-      {
-        id: 'diff',
-        label: 'Text Diff',
-        icon: IconGitCompare,
-        component: DiffPage,
-        color: 'orange'
+        id: 'hash',
+        label: 'Hash & Checksum',
+        icon: IconFingerprint,
+        component: HashPage,
+        color: 'teal'
       },
       {
         id: 'generators',
@@ -199,11 +184,52 @@ const SECTIONS: Section[] = [
         color: 'pink'
       },
       {
-        id: 'hash',
-        label: 'Hash & Checksum',
-        icon: IconFingerprint,
-        component: HashPage,
-        color: 'teal'
+        id: 'k8ssecret',
+        label: 'Kubernetes Secret',
+        icon: IconLock,
+        component: K8sSecretPage,
+        color: 'blue'
+      }
+    ]
+  },
+  {
+    title: 'Data & text',
+    keepAlive: true,
+    pages: [
+      {
+        id: 'converter',
+        label: 'Format Converter',
+        icon: IconFileCode,
+        component: FormatConverterPage,
+        color: 'yellow'
+      },
+      {
+        id: 'diff',
+        label: 'Text Diff',
+        icon: IconGitCompare,
+        component: DiffPage,
+        color: 'orange'
+      },
+      {
+        id: 'regex',
+        label: 'Regex Tester',
+        icon: IconRegex,
+        component: RegexTesterPage,
+        color: 'grape'
+      },
+      {
+        id: 'base64',
+        label: 'Base64 Tool',
+        icon: IconTransform,
+        component: Base64Page,
+        color: 'cyan'
+      },
+      {
+        id: 'numbase',
+        label: 'Number Base Converter',
+        icon: IconBinary,
+        component: NumberBaseConverterPage,
+        color: 'lime'
       },
       {
         id: 'timestamp',
@@ -217,35 +243,27 @@ const SECTIONS: Section[] = [
         label: 'Cron Expression',
         icon: IconCalendarTime,
         component: CronPage,
-        color: 'grape'
+        color: 'violet'
+      }
+    ]
+  },
+  {
+    title: 'Other',
+    keepAlive: true,
+    pages: [
+      {
+        id: 'color',
+        label: 'Color Picker',
+        icon: IconColorPicker,
+        component: ColorPickerPage,
+        color: 'pink'
       },
       {
-        id: 'ports',
-        label: 'Port Check',
-        icon: IconPlugConnected,
-        component: PortCheckPage,
-        color: 'orange'
-      },
-      {
-        id: 'dns',
-        label: 'DNS Lookup',
-        icon: IconWorldWww,
-        component: DnsPage,
-        color: 'cyan'
-      },
-      {
-        id: 'tls',
-        label: 'TLS Certificate',
-        icon: IconCertificate,
-        component: TlsPage,
-        color: 'green'
-      },
-      {
-        id: 'jwt',
-        label: 'JWT Decoder',
-        icon: IconKey,
-        component: JwtPage,
-        color: 'indigo'
+        id: 'antenna',
+        label: 'Spiral Antenna Calculator',
+        icon: IconAntenna,
+        component: SpiralAntennaPage,
+        color: 'red'
       }
     ]
   }

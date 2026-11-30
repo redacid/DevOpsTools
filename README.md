@@ -11,11 +11,18 @@ branch. Configuration is compatible with it: `~/.devopstools/settings.json` and
 ## Features
 
 - **Packages**: install or update tools from GitHub releases (deb, rpm, archive or binary,
-  picked for this system) or package links; installed vs selected vs latest versions;
-  download the package list from the `tasks` branch
-- **Tools**: subnet calculator, WHOIS, Base64, colour picker with screen eyedropper, format
-  converter (JSON, JSONL, YAML, XML, TOML, INI, .env, CSV, TSV), regex tester, number base
-  converter, spiral antenna calculator
+  picked for this system) or package links; installed vs selected vs latest versions; update
+  everything outdated in one go (the menu shows how many); download the package list from the
+  `tasks` branch
+- **Network**: subnet calculator, WHOIS, DNS lookup (with resolver comparison), port check,
+  TLS certificate chain
+- **Security**: JWT decoder and signature check, hashes and checksums, password / UUID /
+  secret / SSH key generators, Kubernetes Secret decoder and builder
+- **Data & text**: format converter (JSON, JSONL, YAML, XML, TOML, INI, .env, CSV, TSV), text
+  and JSON/YAML diff, regex tester with pattern generation, Base64, number bases, Unix
+  timestamps, cron expressions
+- **Other**: colour picker with screen eyedropper, spiral antenna calculator
+- Ctrl+K to jump to any page; light / dark / system theme
 - System information, logs, settings
 
 ## Development
