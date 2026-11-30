@@ -80,6 +80,8 @@ export interface Task {
   }
   package?: {
     link: string
+    /** sha256 hex, or an https URL of a checksum file (sha256sum format) */
+    sha256?: string
     after_unpack_install_cmd?: AfterCmd
     after_install_cmd?: AfterCmd
   }

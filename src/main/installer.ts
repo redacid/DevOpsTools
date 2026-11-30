@@ -59,12 +59,49 @@ function requireHttps(url: string): void {
   if (new URL(url).protocol !== 'https:') throw new Error(`Refusing non-HTTPS download: ${url}`)
 }
 
-function resolvePackage(task: Task): Omit<InstallPlan, 'steps'> {
+/**
+ * Expected sha256 for a package link: a hex digest as is, or the URL of a checksum file
+ * (`<hex>`, `<hex>  file` or a SHA256SUMS list, where the line for this file is used).
+ */
+export async function resolveChecksum(
+  spec: string | undefined,
+  fileName: string
+): Promise<string | undefined> {
+  const s = spec?.trim()
+  if (!s) return undefined
+  if (/^[0-9a-f]{64}$/i.test(s)) return s.toLowerCase()
+  if (!/^https:\/\//i.test(s))
+    throw new Error('Checksum must be a sha256 hex digest or an https:// URL of a checksum file')
+  const res = await fetch(s)
+  if (!res.ok) throw new Error(`Checksum file: HTTP ${res.status} for ${s}`)
+  return pickChecksum(await res.text(), fileName, s)
+}
+
+export function pickChecksum(text: string, fileName: string, source = 'checksum file'): string {
+  const lines = text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+  const hex = (l: string): string | undefined => l.match(/\b[0-9a-f]{64}\b/i)?.[0].toLowerCase()
+  const forFile = lines.find((l) =>
+    l.split(/\s+\*?/).some((w) => w.replace(/^\*/, '') === fileName)
+  )
+  const digest = forFile
+    ? hex(forFile)
+    : lines.length === 1 || lines.filter(hex).length === 1
+      ? hex(lines.find(hex) ?? '')
+      : undefined
+  if (!digest) throw new Error(`No sha256 for ${fileName} in ${source}`)
+  return digest
+}
+
+async function resolvePackage(task: Task): Promise<Omit<InstallPlan, 'steps'>> {
   const link = task.package?.link
   if (!link) throw new Error('Package link is not set')
   requireHttps(link)
   const fileName = basename(new URL(link).pathname) || 'download'
-  return { url: link, fileName, type: getFileType(fileName), version: task.install_version }
+  const sha256 = await resolveChecksum(task.package?.sha256, fileName)
+  return { url: link, fileName, type: getFileType(fileName), version: task.install_version, sha256 }
 }
 
 function sh(cmd: string, sudo: boolean): string[] {
@@ -72,7 +109,8 @@ function sh(cmd: string, sudo: boolean): string[] {
 }
 
 export async function planInstall(task: Task): Promise<InstallPlan> {
-  const base = task.install_type === 'github' ? await resolveGithub(task) : resolvePackage(task)
+  const base =
+    task.install_type === 'github' ? await resolveGithub(task) : await resolvePackage(task)
   const target = targetPath(task)
   const steps = [
     `Download ${base.fileName}`,

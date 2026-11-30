@@ -387,6 +387,13 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
                 value={task.install_version}
                 onChange={(e) => set({ install_version: e.currentTarget.value })}
               />
+              <TextInput
+                label="SHA-256 (optional)"
+                description="Digest, or https URL of a checksum file (sha256sum / SHA256SUMS format); the download is refused if it doesn't match"
+                styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
+                value={pkg.sha256 ?? ''}
+                onChange={(e) => setPkg({ sha256: e.currentTarget.value.trim() || undefined })}
+              />
             </SimpleGrid>
             <AfterCmdField
               label="Run command after unpack (instead of copying binary)"
