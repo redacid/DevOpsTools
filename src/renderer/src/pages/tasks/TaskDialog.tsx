@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../i18n'
 import {
   Alert,
   Button,
@@ -56,7 +57,7 @@ function AfterCmdField(props: {
           onChange={(e) => props.onChange({ ...v, flag: e.currentTarget.checked })}
         />
         <Checkbox
-          label="with sudo"
+          label={t('with sudo')}
           disabled={!v.flag}
           checked={v.sudo}
           onChange={(e) => props.onChange({ ...v, sudo: e.currentTarget.checked })}
@@ -64,7 +65,7 @@ function AfterCmdField(props: {
       </Group>
       {v.flag && (
         <TextInput
-          placeholder="command"
+          placeholder={t('command')}
           value={v.cmd}
           onChange={(e) => props.onChange({ ...v, cmd: e.currentTarget.value })}
         />
@@ -221,7 +222,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
             <Group align="end" wrap="nowrap">
               <TextInput
                 style={{ flex: 1 }}
-                label="Quick add from GitHub"
+                label={t('Quick add from GitHub')}
                 placeholder="https://github.com/owner/repo"
                 leftSection={<IconBrandGithub size={16} />}
                 value={quickUrl}
@@ -234,7 +235,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
                 disabled={!quickUrl.trim() || !!busy}
                 onClick={quickFill}
               >
-                Fill in
+                {t('Fill in')}
               </Button>
             </Group>
             {quickNote && (
@@ -246,44 +247,44 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
         )}
         <SimpleGrid cols={2}>
           <TextInput
-            label="Name"
+            label={t('Name')}
             required
             value={task.name}
             onChange={(e) => set({ name: e.currentTarget.value })}
           />
           <TextInput
-            label="Binary name"
-            placeholder="Leave empty to use package name"
+            label={t('Binary name')}
+            placeholder={t('Leave empty to use package name')}
             value={task.binary_name}
             onChange={(e) => set({ binary_name: e.currentTarget.value })}
           />
         </SimpleGrid>
         <TextInput
-          label="Description"
+          label={t('Description')}
           value={task.description}
           onChange={(e) => set({ description: e.currentTarget.value })}
         />
         <SimpleGrid cols={2}>
           <TextInput
-            label="Version check command"
+            label={t('Version check command')}
             value={task.version_cmd}
             onChange={(e) => set({ version_cmd: e.currentTarget.value })}
           />
           <TextInput
-            label="Version regex (optional)"
-            description="First capture group is the version"
+            label={t('Version regex (optional)')}
+            description={t('First capture group is the version')}
             value={task.version_pattern ?? ''}
             onChange={(e) => set({ version_pattern: e.currentTarget.value || undefined })}
           />
         </SimpleGrid>
         <Group>
           <Checkbox
-            label="Disable version check"
+            label={t('Disable version check')}
             checked={!!task.disable_version_check}
             onChange={(e) => set({ disable_version_check: e.currentTarget.checked })}
           />
           <Checkbox
-            label="Enabled"
+            label={t('Enabled')}
             checked={task.enabled}
             onChange={(e) => set({ enabled: e.currentTarget.checked })}
           />
@@ -296,8 +297,8 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
 
         <SegmentedControl
           data={[
-            { value: 'github', label: 'GitHub release' },
-            { value: 'package', label: 'Package link' }
+            { value: 'github', label: t('GitHub release') },
+            { value: 'package', label: t('Package link') }
           ]}
           value={task.install_type}
           onChange={(v) => set({ install_type: v })}
@@ -307,7 +308,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
           <>
             <SimpleGrid cols={2}>
               <TextInput
-                label="Repository URL"
+                label={t('Repository URL')}
                 placeholder="https://github.com/owner/repo"
                 value={gh.url}
                 onChange={(e) => setGh({ url: e.currentTarget.value })}
@@ -321,7 +322,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
             </SimpleGrid>
             <Group align="end">
               <Checkbox
-                label="Parse release notes for download links"
+                label={t('Parse release notes for download links')}
                 checked={gh.parse_release_notes}
                 onChange={(e) => setGh({ parse_release_notes: e.currentTarget.checked })}
               />
@@ -331,7 +332,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
                 disabled={!gh.api_url || !!busy}
                 onClick={() => loadVersions(task)}
               >
-                Load versions
+                {t('Load versions')}
               </Button>
               {busy && (
                 <Group gap={6}>
@@ -342,7 +343,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
             </Group>
             <SimpleGrid cols={2}>
               <Select
-                label="Version to install"
+                label={t('Version to install')}
                 searchable
                 data={tags.length ? tags : [task.install_version].filter(Boolean)}
                 value={task.install_version || null}
@@ -353,7 +354,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
                 }}
               />
               <Select
-                label="Installation file"
+                label={t('Installation file')}
                 description={gh.asset_type && `type: ${gh.asset_type}`}
                 data={(assets.length ? assets.map((a) => a.name) : [gh.asset ?? '']).filter(
                   Boolean
@@ -366,7 +367,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
               />
             </SimpleGrid>
             <AfterCmdField
-              label="Run command after install"
+              label={t('Run command after install')}
               value={gh.after_install_cmd}
               onChange={(v) => setGh({ after_install_cmd: v })}
             />
@@ -377,31 +378,33 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
           <>
             <SimpleGrid cols={2}>
               <TextInput
-                label="Package link"
+                label={t('Package link')}
                 placeholder="https://.../tool-linux-amd64.tar.gz"
                 value={pkg.link}
                 onChange={(e) => setPkg({ link: e.currentTarget.value })}
               />
               <TextInput
-                label="Version label"
+                label={t('Version label')}
                 value={task.install_version}
                 onChange={(e) => set({ install_version: e.currentTarget.value })}
               />
               <TextInput
-                label="SHA-256 (optional)"
-                description="Digest, or https URL of a checksum file (sha256sum / SHA256SUMS format); the download is refused if it doesn't match"
+                label={t('SHA-256 (optional)')}
+                description={t(
+                  "Digest, or https URL of a checksum file (sha256sum / SHA256SUMS format); the download is refused if it doesn't match"
+                )}
                 styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
                 value={pkg.sha256 ?? ''}
                 onChange={(e) => setPkg({ sha256: e.currentTarget.value.trim() || undefined })}
               />
             </SimpleGrid>
             <AfterCmdField
-              label="Run command after unpack (instead of copying binary)"
+              label={t('Run command after unpack (instead of copying binary)')}
               value={pkg.after_unpack_install_cmd}
               onChange={(v) => setPkg({ after_unpack_install_cmd: v })}
             />
             <AfterCmdField
-              label="Run command after install"
+              label={t('Run command after install')}
               value={pkg.after_install_cmd}
               onChange={(v) => setPkg({ after_install_cmd: v })}
             />
@@ -415,7 +418,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
         )}
         <Group justify="flex-end">
           <Button variant="default" onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </Button>
           <Button onClick={save}>{original ? 'Save' : 'Add'}</Button>
         </Group>

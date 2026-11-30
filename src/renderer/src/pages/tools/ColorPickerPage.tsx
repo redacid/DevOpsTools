@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useState } from 'react'
 import {
   ActionIcon,
@@ -152,12 +153,12 @@ function PaletteCard({ rgb, onPick }: { rgb: Rgb; onPick: (c: Rgb) => void }): R
   return (
     <Card withBorder p="sm">
       <Title order={6} mb={6}>
-        Palette · click a colour to select it
+        {t('Palette · click a colour to select it')}
       </Title>
       <Stack gap="xs">
         <Stack gap={2}>
           <Text size="xs" c="dimmed">
-            Tints and shades
+            {t('Tints and shades')}
           </Text>
           <ChipRow colors={tonalScale(rgb)} current={rgb} onPick={onPick} />
         </Stack>
@@ -226,10 +227,10 @@ export default function ColorPickerPage(): React.JSX.Element {
             variant="light"
             onClick={pickFromScreen}
           >
-            Pick from screen
+            {t('Pick from screen')}
           </Button>
           <Text size="xs" c="dimmed">
-            Click any pixel on screen; Esc cancels.
+            {t('Click any pixel on screen; Esc cancels.')}
           </Text>
         </Group>
         {pickError && (
@@ -288,7 +289,7 @@ export default function ColorPickerPage(): React.JSX.Element {
       <Stack>
         <Card withBorder p="sm">
           <Title order={6} mb={4}>
-            Formats
+            {t('Formats')}
           </Title>
           <Table verticalSpacing={3}>
             <Table.Tbody>
@@ -317,7 +318,7 @@ export default function ColorPickerPage(): React.JSX.Element {
 
         <Card withBorder p="sm">
           <Title order={6} mb={6}>
-            Contrast (WCAG 2)
+            {t('Contrast (WCAG 2)')}
           </Title>
           <Stack gap={6}>
             <ContrastRow bg={rgb} fg={WHITE} name="White" />
@@ -327,7 +328,7 @@ export default function ColorPickerPage(): React.JSX.Element {
 
         <Card withBorder p="sm">
           <Group justify="space-between" mb={6}>
-            <Title order={6}>Colour vision simulation</Title>
+            <Title order={6}>{t('Colour vision simulation')}</Title>
             <Select
               size="xs"
               w={230}
@@ -338,7 +339,7 @@ export default function ColorPickerPage(): React.JSX.Element {
             />
           </Group>
           <Group gap="sm" wrap="nowrap">
-            <Swatch color={rgb} label="Normal" />
+            <Swatch color={rgb} label={t('Normal')} />
             <Swatch
               color={simulate(rgb, blindness)}
               label={BLINDNESS.find((b) => b.value === blindness)!.label.split(' ')[0]}

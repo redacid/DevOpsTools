@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -24,11 +25,15 @@ type Kind = 'component' | 'uri' | 'form'
 const KINDS: { value: Kind; label: string; hint: string }[] = [
   {
     value: 'component',
-    label: 'Component',
-    hint: 'encodeURIComponent: for one query value or path segment'
+    label: t('Component'),
+    hint: t('encodeURIComponent: for one query value or path segment')
   },
-  { value: 'uri', label: 'Whole URL', hint: 'encodeURI: keeps :/?#&= so the URL still works' },
-  { value: 'form', label: 'Form', hint: 'application/x-www-form-urlencoded: spaces become +' }
+  {
+    value: 'uri',
+    label: t('Whole URL'),
+    hint: t('encodeURI: keeps :/?#&= so the URL still works')
+  },
+  { value: 'form', label: t('Form'), hint: t('application/x-www-form-urlencoded: spaces become +') }
 ]
 
 function encode(s: string, k: Kind): string {
@@ -85,7 +90,7 @@ function EncodeView(): React.JSX.Element {
       </Group>
       <SimpleGrid cols={{ base: 1, md: 2 }}>
         <Textarea
-          label="Input"
+          label={t('Input')}
           autosize
           minRows={6}
           maxRows={20}
@@ -94,7 +99,7 @@ function EncodeView(): React.JSX.Element {
           onChange={(e) => setInput(e.currentTarget.value)}
         />
         <Textarea
-          label="Output"
+          label={t('Output')}
           autosize
           minRows={6}
           maxRows={20}
@@ -114,7 +119,7 @@ function EncodeView(): React.JSX.Element {
             setDir(dir === 'encode' ? 'decode' : 'encode')
           }}
         >
-          Use output as input
+          {t('Use output as input')}
         </Button>
       </Group>
     </Stack>
@@ -200,7 +205,7 @@ function ParseView(): React.JSX.Element {
           </Card>
           <Card withBorder p="sm">
             <Text size="sm" fw={500} mb="xs">
-              Query parameters (editing rebuilds the URL)
+              {t('Query parameters (editing rebuilds the URL)')}
             </Text>
             <Stack gap={4}>
               {params.map(([k, v], i) => (
@@ -228,7 +233,7 @@ function ParseView(): React.JSX.Element {
                     color="red"
                     size="sm"
                     onClick={() => setParams(params.filter((_, j) => j !== i))}
-                    aria-label="Remove"
+                    aria-label={t('Remove')}
                   >
                     <IconTrash size={14} />
                   </ActionIcon>
@@ -241,7 +246,7 @@ function ParseView(): React.JSX.Element {
                   leftSection={<IconPlus size={14} />}
                   onClick={() => setParams([...params, ['key', 'value']])}
                 >
-                  Add parameter
+                  {t('Add parameter')}
                 </Button>
               </Group>
             </Stack>
@@ -261,8 +266,8 @@ export default function UrlToolPage(): React.JSX.Element {
         value={view}
         onChange={setView}
         data={[
-          { value: 'encode', label: 'Encode / decode' },
-          { value: 'parse', label: 'Parse & build' }
+          { value: 'encode', label: t('Encode / decode') },
+          { value: 'parse', label: t('Parse & build') }
         ]}
       />
       {view === 'encode' ? <EncodeView /> : <ParseView />}

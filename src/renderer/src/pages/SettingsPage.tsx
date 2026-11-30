@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { savedLanguage, setLanguage, t, type Language } from '../i18n'
 import {
   Alert,
   Button,
@@ -19,12 +20,14 @@ import { ipcError } from '../ipcError'
 import { clearSaved } from '../saved'
 
 const UPDATE_MODES: [UpdateMode, string, string][] = [
-  ['off', "Don't check for updates", ''],
-  ['notify', 'Check and offer to update', 'At startup and every 2 hours'],
+  ['off', t("Don't check for updates"), ''],
+  ['notify', t('Check and offer to update'), t('At startup and every 2 hours')],
   [
     'auto',
-    'Update automatically',
-    'Installs new versions as they appear; deb/rpm may ask for your sudo password, restart when convenient'
+    t('Update automatically'),
+    t(
+      'Installs new versions as they appear; deb/rpm may ask for your sudo password, restart when convenient'
+    )
   ]
 ]
 
@@ -58,13 +61,13 @@ function UpdateStatus(): React.JSX.Element {
   return (
     <Group gap="sm">
       <Button size="xs" variant="default" loading={busy} onClick={check}>
-        Check now
+        {t('Check now')}
       </Button>
       <Text size="sm" c={error ? 'red' : 'dimmed'}>
         {error ??
           (info
-            ? `${info.current} (${KIND_LABEL[info.kind]}) · latest ${info.latest}${info.available ? ' · update available' : ' · up to date'}`
-            : 'Not checked yet')}
+            ? `${info.current} (${KIND_LABEL[info.kind]}) · ${t('latest')} ${info.latest} · ${info.available ? t('update available') : t('up to date')}`
+            : t('Not checked yet'))}
       </Text>
     </Group>
   )
@@ -73,9 +76,9 @@ function UpdateStatus(): React.JSX.Element {
 type Field = 'install_path' | 'temp_path' | 'tasks_url'
 
 const FIELDS: [Field, string][] = [
-  ['install_path', 'Install path'],
-  ['temp_path', 'Temp path'],
-  ['tasks_url', 'Package list URL']
+  ['install_path', t('Install path')],
+  ['temp_path', t('Temp path')],
+  ['tasks_url', t('Package list URL')]
 ]
 
 export default function SettingsPage(): React.JSX.Element {
@@ -124,20 +127,33 @@ export default function SettingsPage(): React.JSX.Element {
         />
       ))}
       <PasswordInput
-        label="GitHub token"
-        description="Raises GitHub API limit from 60 to 5000 requests/hour"
+        label={t('GitHub token')}
+        description={t('Raises GitHub API limit from 60 to 5000 requests/hour')}
         value={s.github_token}
         onChange={(e) => set({ github_token: e.currentTarget.value })}
       />
       <Select
-        label="Log level"
+        label={t('Log level')}
         data={['DEBUG', 'INFO', 'WARNING', 'ERROR']}
         value={s.log_level === 'DEV' ? 'DEBUG' : s.log_level}
         onChange={(v) => v && set({ log_level: v as Settings['settings']['log_level'] })}
       />
+      <Select
+        label={t('Language')}
+        description={t('The window reloads to apply the language.')}
+        w={260}
+        data={[
+          { value: 'auto', label: t('System language') },
+          { value: 'en', label: 'English' },
+          { value: 'uk', label: 'Українська' }
+        ]}
+        value={savedLanguage()}
+        onChange={(v) => v && setLanguage(v as Language)}
+        allowDeselect={false}
+      />
       <Card withBorder p="sm">
         <Radio.Group
-          label="Updates"
+          label={t('Updates')}
           value={s.update_mode ?? 'notify'}
           onChange={(v) => set({ update_mode: v as UpdateMode })}
         >
@@ -151,24 +167,28 @@ export default function SettingsPage(): React.JSX.Element {
       </Card>
       <Card withBorder p="sm">
         <Text size="sm" fw={500} mb="xs">
-          Background
+          {t('Background')}
         </Text>
         <Stack gap="xs">
           <Checkbox
-            label="Notify about package updates"
-            description="Desktop notification when new versions of your packages appear (checked every 2 hours)"
+            label={t('Notify about package updates')}
+            description={t(
+              'Desktop notification when new versions of your packages appear (checked every 2 hours)'
+            )}
             checked={s.notify_package_updates ?? true}
             onChange={(e) => set({ notify_package_updates: e.currentTarget.checked })}
           />
           <Checkbox
-            label="Keep running in the tray when the window is closed"
-            description="Quit from the tray menu. Needs a desktop with a system tray"
+            label={t('Keep running in the tray when the window is closed')}
+            description={t('Quit from the tray menu. Needs a desktop with a system tray')}
             checked={s.tray_on_close ?? false}
             onChange={(e) => set({ tray_on_close: e.currentTarget.checked })}
           />
           <TextInput
-            label="Global shortcut"
-            description="Shows the window with the page switcher from anywhere. Electron accelerator, e.g. CommandOrControl+Alt+D; empty to turn off. May not work under Wayland."
+            label={t('Global shortcut')}
+            description={t(
+              'Shows the window with the page switcher from anywhere. Electron accelerator, e.g. CommandOrControl+Alt+D; empty to turn off. May not work under Wayland.'
+            )}
             w={420}
             value={s.global_hotkey ?? 'CommandOrControl+Alt+D'}
             onChange={(e) => set({ global_hotkey: e.currentTarget.value })}
@@ -181,13 +201,13 @@ export default function SettingsPage(): React.JSX.Element {
               setStatus({ ok: true, text: `Forgot ${clearSaved()} remembered tool inputs` })
             }
           >
-            Forget remembered tool inputs
+            {t('Forget remembered tool inputs')}
           </Button>
         </Stack>
       </Card>
       <JsonInput
-        label="Application patterns"
-        description="Asset glob patterns per OS / arch / install type"
+        label={t('Application patterns')}
+        description={t('Asset glob patterns per OS / arch / install type')}
         autosize
         minRows={8}
         maxRows={24}
@@ -201,9 +221,9 @@ export default function SettingsPage(): React.JSX.Element {
         </Alert>
       )}
       <Group>
-        <Button onClick={save}>Save</Button>
+        <Button onClick={save}>{t('Save')}</Button>
         <Button variant="default" onClick={load}>
-          Reset
+          {t('Reset')}
         </Button>
       </Group>
     </Stack>

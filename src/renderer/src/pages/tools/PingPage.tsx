@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useEffect, useRef, useState } from 'react'
 import {
   Alert,
@@ -75,7 +76,7 @@ function RttChart({ replies }: { replies: PingReply[] }): React.JSX.Element {
         )
       )}
       <text x={W - 8} y={H - 2} fontSize={10} textAnchor="end" fill="var(--mantine-color-dimmed)">
-        ms per probe
+        {t('ms per probe')}
       </text>
     </svg>
   )
@@ -135,10 +136,10 @@ function TraceTable({ hops }: { hops: TraceHop[] }): React.JSX.Element {
       <Table verticalSpacing={4} fz="sm">
         <Table.Thead>
           <Table.Tr>
-            <Table.Th w={50}>Hop</Table.Th>
-            <Table.Th>Host</Table.Th>
-            <Table.Th w={220}>Probes, ms</Table.Th>
-            <Table.Th w={260}>Latency</Table.Th>
+            <Table.Th w={50}>{t('Hop')}</Table.Th>
+            <Table.Th>{t('Host')}</Table.Th>
+            <Table.Th w={220}>{t('Probes, ms')}</Table.Th>
+            <Table.Th w={260}>{t('Latency')}</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -152,7 +153,7 @@ function TraceTable({ hops }: { hops: TraceHop[] }): React.JSX.Element {
                     h.hosts.join(', ')
                   ) : (
                     <Text span c="dimmed">
-                      no reply
+                      {t('no reply')}
                     </Text>
                   )}
                 </Table.Td>
@@ -253,7 +254,7 @@ export default function PingPage(): React.JSX.Element {
       >
         <Group align="end">
           <TextInput
-            label="Host"
+            label={t('Host')}
             w={260}
             value={host}
             onChange={(e) => setHost(e.currentTarget.value)}
@@ -261,7 +262,7 @@ export default function PingPage(): React.JSX.Element {
           {mode === 'ping' ? (
             <>
               <NumberInput
-                label="Count"
+                label={t('Count')}
                 w={100}
                 min={1}
                 max={1000}
@@ -269,7 +270,7 @@ export default function PingPage(): React.JSX.Element {
                 onChange={setCount}
               />
               <NumberInput
-                label="Interval, s"
+                label={t('Interval, s')}
                 w={110}
                 min={0.2}
                 max={10}
@@ -281,7 +282,7 @@ export default function PingPage(): React.JSX.Element {
             </>
           ) : (
             <NumberInput
-              label="Max hops"
+              label={t('Max hops')}
               w={100}
               min={1}
               max={64}
@@ -296,16 +297,16 @@ export default function PingPage(): React.JSX.Element {
               leftSection={<IconPlayerStop size={16} />}
               onClick={stop}
             >
-              Stop
+              {t('Stop')}
             </Button>
           ) : (
             <Button type="submit" leftSection={<IconPlayerPlay size={16} />}>
-              Start
+              {t('Start')}
             </Button>
           )}
           {running && (
             <Badge variant="light" color="blue">
-              running…
+              {t('running…')}
             </Badge>
           )}
         </Group>
@@ -320,16 +321,16 @@ export default function PingPage(): React.JSX.Element {
       {mode === 'ping' && replies.length > 0 && (
         <>
           <SimpleGrid cols={{ base: 3, sm: 6 }} spacing="xs">
-            <Stat label="Sent" value={String(replies.length)} />
+            <Stat label={t('Sent')} value={String(replies.length)} />
             <Stat
-              label="Loss"
+              label={t('Loss')}
               value={`${s.loss.toFixed(0)}%`}
               color={s.loss > 0 ? 'red' : 'green'}
             />
-            <Stat label="Min" value={`${s.min.toFixed(1)} ms`} />
-            <Stat label="Avg" value={`${s.avg.toFixed(1)} ms`} />
-            <Stat label="Max" value={`${s.max.toFixed(1)} ms`} />
-            <Stat label="Jitter" value={`${s.jitter.toFixed(1)} ms`} />
+            <Stat label={t('Min')} value={`${s.min.toFixed(1)} ms`} />
+            <Stat label={t('Avg')} value={`${s.avg.toFixed(1)} ms`} />
+            <Stat label={t('Max')} value={`${s.max.toFixed(1)} ms`} />
+            <Stat label={t('Jitter')} value={`${s.jitter.toFixed(1)} ms`} />
           </SimpleGrid>
           <Card withBorder p="sm">
             <RttChart replies={replies} />

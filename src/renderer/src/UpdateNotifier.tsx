@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from './i18n'
 import {
   Anchor,
   Button,
@@ -98,7 +99,7 @@ export default function UpdateNotifier(): React.JSX.Element | null {
               <Text size="sm" c="dimmed">
                 You have {state.info.current}.{' '}
                 <Anchor href={state.info.releaseUrl} target="_blank" size="sm">
-                  What&apos;s new
+                  {t("What's new")}
                 </Anchor>
               </Text>
               {state.error && (
@@ -113,7 +114,7 @@ export default function UpdateNotifier(): React.JSX.Element | null {
                   </Button>
                 )}
                 <Button size="xs" variant="default" onClick={close}>
-                  Later
+                  {t('Later')}
                 </Button>
               </Group>
               {state.info.unsupported && (
@@ -136,14 +137,14 @@ export default function UpdateNotifier(): React.JSX.Element | null {
             <>
               <Text fw={600}>Updated to {state.version}</Text>
               <Text size="sm" c="dimmed">
-                Restart to start using the new version.
+                {t('Restart to start using the new version.')}
               </Text>
               <Group gap="xs" mt={4}>
                 <Button size="xs" color="green" onClick={() => window.api.update.restart()}>
-                  Restart now
+                  {t('Restart now')}
                 </Button>
                 <Button size="xs" variant="default" onClick={close}>
-                  Later
+                  {t('Later')}
                 </Button>
               </Group>
             </>

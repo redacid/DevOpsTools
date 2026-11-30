@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { t } from '../i18n'
 import {
   Alert,
   Badge,
@@ -75,39 +76,39 @@ function KeyValueCard({
 function Overview({ info, net }: { info: SystemInfo; net?: NetworkInfo }): React.JSX.Element {
   const cards: [string, [string, string][]][] = [
     [
-      'Operating system',
+      t('Operating system'),
       [
         ['OS', `${info.osName} ${info.osVersion}`],
-        ['Distribution', info.distribution],
-        ['Kernel', info.kernel],
-        ['Architecture', info.arch],
-        ['Hostname', net?.hostname ?? '…'],
-        ['Uptime', span(info.uptime * 1000)]
+        [t('Distribution'), info.distribution],
+        [t('Kernel'), info.kernel],
+        [t('Architecture'), info.arch],
+        [t('Hostname'), net?.hostname ?? '…'],
+        [t('Uptime'), span(info.uptime * 1000)]
       ]
     ],
     [
-      'Hardware',
+      t('Hardware'),
       [
-        ['CPU', info.cpuModel],
-        ['Cores', String(info.cpuCount)],
-        ['Load (1 / 5 / 15 min)', info.loadavg.map((l) => l.toFixed(2)).join(' / ')],
-        ['Memory total', gb(info.totalMemory)],
-        ['Memory free', gb(info.freeMemory)]
+        [t('CPU'), info.cpuModel],
+        [t('Cores'), String(info.cpuCount)],
+        [t('Load (1 / 5 / 15 min)'), info.loadavg.map((l) => l.toFixed(2)).join(' / ')],
+        [t('Memory total'), gb(info.totalMemory)],
+        [t('Memory free'), gb(info.freeMemory)]
       ]
     ],
     [
-      'Packages',
+      t('Packages'),
       [
-        ['DEB support', info.supportsDeb ? 'yes' : 'no'],
-        ['RPM support', info.supportsRpm ? 'yes' : 'no'],
-        ['Package managers', info.packageManagers.join(', ') || '—']
+        [t('DEB support'), info.supportsDeb ? t('yes') : t('no')],
+        [t('RPM support'), info.supportsRpm ? t('yes') : t('no')],
+        [t('Package managers'), info.packageManagers.join(', ') || '—']
       ]
     ],
     [
-      'User',
+      t('User'),
       [
-        ['Name', info.userName],
-        ['Home', info.userHome]
+        [t('Name'), info.userName],
+        [t('Home'), info.userHome]
       ]
     ]
   ]
@@ -127,7 +128,7 @@ function Interfaces({ net }: { net: NetworkInfo }): React.JSX.Element {
   return (
     <Stack>
       <Switch
-        label={`Show virtual interfaces without addresses${hidden ? ` (${hidden} hidden)` : ''}`}
+        label={`${t('Show virtual interfaces without addresses')}${hidden ? ` (${hidden} hidden)` : ''}`}
         checked={showVirtual}
         onChange={(e) => setShowVirtual(e.currentTarget.checked)}
       />
@@ -147,7 +148,7 @@ function Interfaces({ net }: { net: NetworkInfo }): React.JSX.Element {
                 </Badge>
                 {i.virtual && i.name !== 'lo' && (
                   <Badge color="gray" variant="outline">
-                    virtual
+                    {t('virtual')}
                   </Badge>
                 )}
               </Group>
@@ -173,7 +174,7 @@ function Interfaces({ net }: { net: NetworkInfo }): React.JSX.Element {
               ))}
               {i.addresses.length === 0 && (
                 <Text size="sm" c="dimmed">
-                  No addresses
+                  {t('No addresses')}
                 </Text>
               )}
             </Stack>
@@ -250,7 +251,7 @@ function Ports({ net }: { net: NetworkInfo }): React.JSX.Element {
           <TextInput
             size="xs"
             w={260}
-            placeholder="Filter by port, address, process…"
+            placeholder={t('Filter by port, address, process…')}
             leftSection={<IconSearch size={14} />}
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
@@ -260,7 +261,9 @@ function Ports({ net }: { net: NetworkInfo }): React.JSX.Element {
           <Tooltip
             multiline
             w={300}
-            label="Sockets of other users' processes (root services) are only visible to root. Runs `ss -tulpn` with sudo to fill them in."
+            label={t(
+              "Sockets of other users' processes (root services) are only visible to root. Runs `ss -tulpn` with sudo to fill them in."
+            )}
           >
             <Button
               size="xs"
@@ -269,7 +272,7 @@ function Ports({ net }: { net: NetworkInfo }): React.JSX.Element {
               loading={busy}
               onClick={resolve}
             >
-              Show all processes (sudo) · {unknown} unknown
+              {t('Show all processes (sudo)')} · {unknown} {t('unknown')}
             </Button>
           </Tooltip>
         )}
@@ -283,11 +286,11 @@ function Ports({ net }: { net: NetworkInfo }): React.JSX.Element {
         <Table striped verticalSpacing={4} fz="sm">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th w={70}>Proto</Table.Th>
-              <Table.Th>Address</Table.Th>
-              <Table.Th w={80}>Port</Table.Th>
-              <Table.Th>Process</Table.Th>
-              <Table.Th w={110}>User</Table.Th>
+              <Table.Th w={70}>{t('Proto')}</Table.Th>
+              <Table.Th>{t('Address')}</Table.Th>
+              <Table.Th w={80}>{t('Port')}</Table.Th>
+              <Table.Th>{t('Process')}</Table.Th>
+              <Table.Th w={110}>{t('User')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -307,12 +310,16 @@ function Ports({ net }: { net: NetworkInfo }): React.JSX.Element {
                     {s.address}
                     {isLoopback(s.address) ? (
                       <Badge size="xs" color="gray" variant="outline">
-                        local only
+                        {t('local only')}
                       </Badge>
                     ) : isWildcard(s.address) ? (
-                      <Tooltip label="Bound to every interface: reachable from the network unless a firewall blocks it">
+                      <Tooltip
+                        label={t(
+                          'Bound to every interface: reachable from the network unless a firewall blocks it'
+                        )}
+                      >
                         <Badge size="xs" color="orange" variant="light">
-                          all interfaces
+                          {t('all interfaces')}
                         </Badge>
                       </Tooltip>
                     ) : null}
@@ -349,7 +356,7 @@ function Ports({ net }: { net: NetworkInfo }): React.JSX.Element {
         </Table>
       </Card>
       <Text size="xs" c="dimmed">
-        TCP sockets in LISTEN state and UDP sockets bound without a peer, from /proc/net.
+        {t('TCP sockets in LISTEN state and UDP sockets bound without a peer, from /proc/net.')}
       </Text>
     </Stack>
   )
@@ -374,13 +381,13 @@ function Routes({ net }: { net: NetworkInfo }): React.JSX.Element {
         <Table striped verticalSpacing={4} fz="sm">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>Destination</Table.Th>
-              <Table.Th>Gateway</Table.Th>
-              <Table.Th>Interface</Table.Th>
-              <Table.Th w={80}>Metric</Table.Th>
+              <Table.Th>{t('Destination')}</Table.Th>
+              <Table.Th>{t('Gateway')}</Table.Th>
+              <Table.Th>{t('Interface')}</Table.Th>
+              <Table.Th w={80}>{t('Metric')}</Table.Th>
               <Table.Th w={80}>
-                <Tooltip label="U up, G via gateway, H host route, R reject">
-                  <span>Flags</span>
+                <Tooltip label={t('U up, G via gateway, H host route, R reject')}>
+                  <span>{t('Flags')}</span>
                 </Tooltip>
               </Table.Th>
             </Table.Tr>
@@ -394,7 +401,7 @@ function Routes({ net }: { net: NetworkInfo }): React.JSX.Element {
                     {r.destination}
                     {isDefault && (
                       <Badge size="xs" ml={6}>
-                        default
+                        {t('default')}
                       </Badge>
                     )}
                   </Table.Td>
@@ -424,16 +431,19 @@ function DnsAndNeighbours({ net }: { net: NetworkInfo }): React.JSX.Element {
       <KeyValueCard
         title="DNS"
         rows={[
-          ['Nameservers (resolv.conf)', net.dns.nameservers.join(', ') || '—'],
+          [t('Nameservers (resolv.conf)'), net.dns.nameservers.join(', ') || '—'],
           ...(stub && net.dns.upstream.length
-            ? ([['Upstream (systemd-resolved)', net.dns.upstream.join(', ')]] as [string, string][])
+            ? ([[t('Upstream (systemd-resolved)'), net.dns.upstream.join(', ')]] as [
+                string,
+                string
+              ][])
             : []),
-          ['Search domains', net.dns.search.join(', ') || '—']
+          [t('Search domains'), net.dns.search.join(', ') || '—']
         ]}
       />
       <Card withBorder>
         <Title order={5} mb="xs">
-          Neighbours (ARP)
+          {t('Neighbours (ARP)')}
         </Title>
         <Table fz="sm">
           <Table.Tbody>
@@ -448,7 +458,7 @@ function DnsAndNeighbours({ net }: { net: NetworkInfo }): React.JSX.Element {
             ))}
             {net.neighbors.length === 0 && (
               <Table.Tr>
-                <Table.Td c="dimmed">No entries</Table.Td>
+                <Table.Td c="dimmed">{t('No entries')}</Table.Td>
               </Table.Tr>
             )}
           </Table.Tbody>
@@ -487,10 +497,10 @@ export default function SystemInfoPage(): React.JSX.Element {
       <Group justify="space-between" mb="md" wrap="nowrap">
         <Tabs.List>
           <Tabs.Tab value="overview" leftSection={<IconDeviceDesktop size={16} />}>
-            Overview
+            {t('Overview')}
           </Tabs.Tab>
           <Tabs.Tab value="interfaces" leftSection={<IconNetwork size={16} />}>
-            Interfaces{' '}
+            {t('Interfaces')}{' '}
             {net && (
               <Badge size="xs" variant="light">
                 {net.interfaces.length}
@@ -498,7 +508,7 @@ export default function SystemInfoPage(): React.JSX.Element {
             )}
           </Tabs.Tab>
           <Tabs.Tab value="ports" leftSection={<IconPlugConnected size={16} />}>
-            Listening ports{' '}
+            {t('Listening ports')}{' '}
             {net && (
               <Badge size="xs" variant="light">
                 {listening}
@@ -506,14 +516,14 @@ export default function SystemInfoPage(): React.JSX.Element {
             )}
           </Tabs.Tab>
           <Tabs.Tab value="routes" leftSection={<IconRoute size={16} />}>
-            Routes
+            {t('Routes')}
           </Tabs.Tab>
           <Tabs.Tab value="dns" leftSection={<IconServer size={16} />}>
-            DNS &amp; neighbours
+            {t('DNS & neighbours')}
           </Tabs.Tab>
         </Tabs.List>
         <Button size="xs" variant="default" leftSection={<IconRefresh size={14} />} onClick={load}>
-          Refresh
+          {t('Refresh')}
         </Button>
       </Group>
       {error && (

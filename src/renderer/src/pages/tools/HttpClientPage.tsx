@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../../i18n'
 import {
   Alert,
   Badge,
@@ -29,10 +30,10 @@ const MONO = { input: { fontFamily: 'var(--mantine-font-family-monospace)' } }
 
 const PHASES = [
   { key: 'dns', label: 'DNS', color: 'cyan' },
-  { key: 'connect', label: 'Connect', color: 'teal' },
+  { key: 'connect', label: t('Connect'), color: 'teal' },
   { key: 'tls', label: 'TLS', color: 'violet' },
-  { key: 'wait', label: 'Waiting (TTFB)', color: 'orange' },
-  { key: 'download', label: 'Download', color: 'blue' }
+  { key: 'wait', label: t('Waiting (TTFB)'), color: 'orange' },
+  { key: 'download', label: t('Download'), color: 'blue' }
 ] as const
 
 /** Durations of each phase from the cumulative marks; skipped phases are 0. */
@@ -160,18 +161,18 @@ export default function HttpClientPage(): React.JSX.Element {
             onChange={(e) => set({ url: e.currentTarget.value })}
           />
           <Button type="submit" loading={busy} leftSection={<IconSend size={16} />}>
-            Send
+            {t('Send')}
           </Button>
         </Group>
       </form>
       <Group>
         <Checkbox
-          label="Follow redirects"
+          label={t('Follow redirects')}
           checked={spec.followRedirects}
           onChange={(e) => set({ followRedirects: e.currentTarget.checked })}
         />
         <Checkbox
-          label="Skip TLS verification"
+          label={t('Skip TLS verification')}
           checked={spec.insecure}
           onChange={(e) => set({ insecure: e.currentTarget.checked })}
         />
@@ -188,9 +189,9 @@ export default function HttpClientPage(): React.JSX.Element {
       </Group>
       <Tabs defaultValue="headers">
         <Tabs.List>
-          <Tabs.Tab value="headers">Request headers</Tabs.Tab>
+          <Tabs.Tab value="headers">{t('Request headers')}</Tabs.Tab>
           <Tabs.Tab value="body" disabled={['GET', 'HEAD'].includes(spec.method)}>
-            Body
+            {t('Body')}
           </Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="headers" pt="xs">

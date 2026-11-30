@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useState } from 'react'
 import {
   Alert,
@@ -125,14 +126,14 @@ function SummaryCard({ hops, now }: { hops: Hop[]; now: number }): React.JSX.Ele
               {s.text.map(([k, v]) => (
                 <Table.Tr key={k}>
                   <Table.Td c="dimmed" w={130}>
-                    {k}
+                    {t(k)}
                   </Table.Td>
                   <Table.Td style={{ userSelect: 'text' }}>{v}</Table.Td>
                 </Table.Tr>
               ))}
               {s.lists.map(([k, v]) => (
                 <Table.Tr key={k}>
-                  <Table.Td c="dimmed">{k}</Table.Td>
+                  <Table.Td c="dimmed">{t(k)}</Table.Td>
                   <Table.Td>
                     <Group gap={4}>
                       {v.map((x) => (
@@ -188,14 +189,14 @@ export default function WhoisPage(): React.JSX.Element {
       >
         <Group align="end">
           <TextInput
-            label="Domain or IP address"
+            label={t('Domain or IP address')}
             placeholder="example.com, 8.8.8.8, 2001:4860::8888"
             w={420}
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
           />
           <Button type="submit" loading={busy} leftSection={<IconSearch size={16} />}>
-            Lookup
+            {t('Lookup')}
           </Button>
         </Group>
       </form>

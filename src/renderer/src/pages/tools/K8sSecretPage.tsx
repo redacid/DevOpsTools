@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { t } from '../../i18n'
 import {
   ActionIcon,
   Alert,
@@ -93,8 +94,8 @@ function EntryRow({ e, reveal }: { e: SecretEntry; reveal: boolean }): React.JSX
               {show ? <IconEyeOff size={14} /> : <IconEye size={14} />}
             </ActionIcon>
           )}
-          {e.text !== undefined && <Copy value={e.text} label="Copy value" />}
-          <Copy value={e.base64} label="Copy base64" />
+          {e.text !== undefined && <Copy value={e.text} label={t('Copy value')} />}
+          <Copy value={e.base64} label={t('Copy base64')} />
         </Group>
       </Table.Td>
     </Table.Tr>
@@ -114,8 +115,10 @@ function DecodeView(): React.JSX.Element {
   return (
     <Stack>
       <Textarea
-        label="Secret manifest"
-        description="YAML or JSON, several documents, or the output of kubectl get secret -o yaml"
+        label={t('Secret manifest')}
+        description={t(
+          'YAML or JSON, several documents, or the output of kubectl get secret -o yaml'
+        )}
         autosize
         minRows={6}
         maxRows={16}
@@ -124,7 +127,7 @@ function DecodeView(): React.JSX.Element {
         onChange={(e) => setText(e.currentTarget.value)}
       />
       <Switch
-        label="Show all values"
+        label={t('Show all values')}
         checked={reveal}
         onChange={(e) => setReveal(e.currentTarget.checked)}
       />
@@ -183,20 +186,20 @@ function CreateView(): React.JSX.Element {
     <Stack>
       <Group align="end">
         <TextInput
-          label="Name"
+          label={t('Name')}
           w={220}
           value={name}
           onChange={(e) => setName(e.currentTarget.value)}
         />
         <TextInput
-          label="Namespace"
-          placeholder="(current)"
+          label={t('Namespace')}
+          placeholder={t('(current)')}
           w={180}
           value={namespace}
           onChange={(e) => setNamespace(e.currentTarget.value)}
         />
         <Select
-          label="Type"
+          label={t('Type')}
           w={280}
           data={TYPES}
           value={type}
@@ -208,14 +211,14 @@ function CreateView(): React.JSX.Element {
         {entries.map((e, i) => (
           <Group key={i} align="start" wrap="nowrap">
             <TextInput
-              placeholder="key"
+              placeholder={t('key')}
               w={220}
               styles={MONO}
               value={e.key}
               onChange={(ev) => setEntry(i, { key: ev.currentTarget.value })}
             />
             <Textarea
-              placeholder="value (plain text)"
+              placeholder={t('value (plain text)')}
               style={{ flex: 1 }}
               autosize
               minRows={1}
@@ -229,7 +232,7 @@ function CreateView(): React.JSX.Element {
               color="red"
               mt={6}
               onClick={() => setEntries((cur) => cur.filter((_, j) => j !== i))}
-              aria-label="Remove"
+              aria-label={t('Remove')}
             >
               <IconTrash size={16} />
             </ActionIcon>
@@ -242,7 +245,7 @@ function CreateView(): React.JSX.Element {
             leftSection={<IconPlus size={14} />}
             onClick={() => setEntries((cur) => [...cur, { key: '', value: '' }])}
           >
-            Add key
+            {t('Add key')}
           </Button>
         </Group>
       </Stack>
@@ -254,15 +257,15 @@ function CreateView(): React.JSX.Element {
         <Card withBorder p="sm">
           <Group justify="space-between" mb={4}>
             <Text size="sm" fw={500}>
-              Manifest
+              {t('Manifest')}
             </Text>
-            <Copy value={yaml} label="Copy YAML" />
+            <Copy value={yaml} label={t('Copy YAML')} />
           </Group>
           <Code block style={{ userSelect: 'text' }}>
             {yaml}
           </Code>
           <Text size="xs" c="dimmed" mt="xs">
-            Apply with <Code>kubectl apply -f secret.yaml</Code>. base64 is encoding, not
+            {t('Apply with')} <Code>kubectl apply -f secret.yaml</Code>. base64 is encoding, not
             encryption: keep the file out of git.
           </Text>
         </Card>
@@ -280,8 +283,8 @@ export default function K8sSecretPage(): React.JSX.Element {
         value={mode}
         onChange={(v) => setMode(v as 'decode' | 'create')}
         data={[
-          { value: 'decode', label: 'Decode' },
-          { value: 'create', label: 'Create' }
+          { value: 'decode', label: t('Decode') },
+          { value: 'create', label: t('Create') }
         ]}
       />
       {mode === 'decode' ? <DecodeView /> : <CreateView />}

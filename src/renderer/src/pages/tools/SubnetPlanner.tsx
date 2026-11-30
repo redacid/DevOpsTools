@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useMemo } from 'react'
 import {
   ActionIcon,
@@ -147,7 +148,7 @@ export function SubnetPlanner(): React.JSX.Element {
     <Stack>
       <Group align="end">
         <TextInput
-          label="Address space"
+          label={t('Address space')}
           w={200}
           styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
           value={baseText}
@@ -157,13 +158,13 @@ export function SubnetPlanner(): React.JSX.Element {
           value={mode}
           onChange={(v) => setMode(v as 'vlsm' | 'equal')}
           data={[
-            { value: 'vlsm', label: 'By host count (VLSM)' },
-            { value: 'equal', label: 'Equal parts' }
+            { value: 'vlsm', label: t('By host count (VLSM)') },
+            { value: 'equal', label: t('Equal parts') }
           ]}
         />
         {mode === 'equal' && (
           <NumberInput
-            label="Parts"
+            label={t('Parts')}
             w={100}
             min={1}
             max={65536}
@@ -179,14 +180,14 @@ export function SubnetPlanner(): React.JSX.Element {
             <Group key={i} gap="xs">
               <TextInput
                 w={200}
-                placeholder="name"
+                placeholder={t('name')}
                 value={r.name}
                 onChange={(e) => setRow(i, { name: e.currentTarget.value })}
               />
               <NumberInput
                 w={140}
                 min={1}
-                placeholder="hosts"
+                placeholder={t('hosts')}
                 suffix=" hosts"
                 value={r.hosts}
                 onChange={(v) => setRow(i, { hosts: Number(v) || 0 })}
@@ -195,7 +196,7 @@ export function SubnetPlanner(): React.JSX.Element {
                 variant="subtle"
                 color="red"
                 onClick={() => setRows((x) => x.filter((_, j) => j !== i))}
-                aria-label="Remove"
+                aria-label={t('Remove')}
               >
                 <IconTrash size={16} />
               </ActionIcon>
@@ -208,7 +209,7 @@ export function SubnetPlanner(): React.JSX.Element {
               leftSection={<IconPlus size={14} />}
               onClick={() => setRows((x) => [...x, { name: `net${x.length + 1}`, hosts: 10 }])}
             >
-              Add subnet
+              {t('Add subnet')}
             </Button>
           </Group>
         </Stack>
@@ -226,11 +227,11 @@ export function SubnetPlanner(): React.JSX.Element {
               <Table verticalSpacing={4} fz="sm">
                 <Table.Thead>
                   <Table.Tr>
-                    <Table.Th>Name</Table.Th>
+                    <Table.Th>{t('Name')}</Table.Th>
                     <Table.Th>CIDR</Table.Th>
-                    <Table.Th>Usable range</Table.Th>
-                    <Table.Th>Usable</Table.Th>
-                    <Table.Th>Requested</Table.Th>
+                    <Table.Th>{t('Usable range')}</Table.Th>
+                    <Table.Th>{t('Usable')}</Table.Th>
+                    <Table.Th>{t('Requested')}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -293,8 +294,8 @@ export function OverlapCheck(): React.JSX.Element {
   return (
     <Stack>
       <Textarea
-        label="CIDR blocks, one per line"
-        description="Comments after # are ignored"
+        label={t('CIDR blocks, one per line')}
+        description={t('Comments after # are ignored')}
         autosize
         minRows={5}
         maxRows={16}
@@ -337,9 +338,9 @@ export function OverlapCheck(): React.JSX.Element {
             <Table verticalSpacing={4} fz="sm">
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>Block</Table.Th>
-                  <Table.Th>Range</Table.Th>
-                  <Table.Th>Addresses</Table.Th>
+                  <Table.Th>{t('Block')}</Table.Th>
+                  <Table.Th>{t('Range')}</Table.Th>
+                  <Table.Th>{t('Addresses')}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>

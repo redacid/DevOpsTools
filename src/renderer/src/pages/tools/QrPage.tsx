@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useMemo, useState } from 'react'
 import {
   Alert,
@@ -80,13 +81,13 @@ export default function QrPage(): React.JSX.Element {
           value={mode}
           onChange={(v) => setMode(v as 'text' | 'wifi')}
           data={[
-            { value: 'text', label: 'Text / URL' },
+            { value: 'text', label: t('Text / URL') },
             { value: 'wifi', label: 'Wi-Fi' }
           ]}
         />
         {mode === 'text' ? (
           <Textarea
-            label="Content"
+            label={t('Content')}
             autosize
             minRows={4}
             maxRows={12}
@@ -96,16 +97,16 @@ export default function QrPage(): React.JSX.Element {
         ) : (
           <>
             <TextInput
-              label="Network name (SSID)"
+              label={t('Network name (SSID)')}
               value={ssid}
               onChange={(e) => setSsid(e.currentTarget.value)}
             />
             <Select
-              label="Security"
+              label={t('Security')}
               data={[
                 { value: 'WPA', label: 'WPA/WPA2/WPA3' },
                 { value: 'WEP', label: 'WEP' },
-                { value: 'nopass', label: 'None' }
+                { value: 'nopass', label: t('None') }
               ]}
               value={security}
               onChange={setSecurity}
@@ -113,20 +114,20 @@ export default function QrPage(): React.JSX.Element {
             />
             {security !== 'nopass' && (
               <PasswordInput
-                label="Password"
+                label={t('Password')}
                 value={pass}
                 onChange={(e) => setPass(e.currentTarget.value)}
               />
             )}
             <Checkbox
-              label="Hidden network"
+              label={t('Hidden network')}
               checked={hidden}
               onChange={(e) => setHidden(e.currentTarget.checked)}
             />
           </>
         )}
         <Group gap="xs">
-          <Text size="sm">Error correction</Text>
+          <Text size="sm">{t('Error correction')}</Text>
           <SegmentedControl
             size="xs"
             value={level}

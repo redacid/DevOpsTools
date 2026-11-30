@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../../i18n'
 import {
   ActionIcon,
   Alert,
@@ -95,14 +96,14 @@ function PasswordCard(): React.JSX.Element {
   return (
     <Card withBorder p="sm">
       <Group justify="space-between" mb="xs">
-        <Title order={6}>Passwords</Title>
+        <Title order={6}>{t('Passwords')}</Title>
         <Button
           size="xs"
           variant="light"
           leftSection={<IconRefresh size={14} />}
           onClick={() => setOut(make(o, count))}
         >
-          Regenerate
+          {t('Regenerate')}
         </Button>
       </Group>
       <Stack gap="xs">
@@ -118,7 +119,7 @@ function PasswordCard(): React.JSX.Element {
             />
           </Stack>
           <NumberInput
-            label="How many"
+            label={t('How many')}
             w={100}
             min={1}
             max={50}
@@ -175,7 +176,7 @@ function UuidCard(): React.JSX.Element {
     <Card withBorder p="sm">
       <Group justify="space-between" mb="xs">
         <Group gap="sm">
-          <Title order={6}>UUIDs</Title>
+          <Title order={6}>{t('UUIDs')}</Title>
           <SegmentedControl
             size="xs"
             value={version}
@@ -184,8 +185,8 @@ function UuidCard(): React.JSX.Element {
               setValues(make(v))
             }}
             data={[
-              { value: '4', label: 'v4 random' },
-              { value: '7', label: 'v7 time-ordered' }
+              { value: '4', label: t('v4 random') },
+              { value: '7', label: t('v7 time-ordered') }
             ]}
           />
         </Group>
@@ -195,7 +196,7 @@ function UuidCard(): React.JSX.Element {
           leftSection={<IconRefresh size={14} />}
           onClick={() => setValues(make(version))}
         >
-          Regenerate
+          {t('Regenerate')}
         </Button>
       </Group>
       <Values values={values} />
@@ -210,19 +211,19 @@ function SecretCard(): React.JSX.Element {
   return (
     <Card withBorder p="sm">
       <Group justify="space-between" mb="xs">
-        <Title order={6}>Random secret</Title>
+        <Title order={6}>{t('Random secret')}</Title>
         <Button
           size="xs"
           variant="light"
           leftSection={<IconRefresh size={14} />}
           onClick={() => setValue(randomSecret(bytes, enc))}
         >
-          Regenerate
+          {t('Regenerate')}
         </Button>
       </Group>
       <Group align="end" mb="xs">
         <NumberInput
-          label="Bytes"
+          label={t('Bytes')}
           w={100}
           min={4}
           max={256}
@@ -268,18 +269,18 @@ function SshKeyCard(): React.JSX.Element {
   return (
     <Card withBorder p="sm">
       <Title order={6} mb="xs">
-        SSH key (Ed25519)
+        {t('SSH key (Ed25519)')}
       </Title>
       <Group align="end" mb="xs">
         <TextInput
-          label="Comment"
+          label={t('Comment')}
           placeholder="user@host"
           w={260}
           value={comment}
           onChange={(e) => setComment(e.currentTarget.value)}
         />
         <Button variant="light" onClick={run}>
-          Generate
+          {t('Generate')}
         </Button>
       </Group>
       {error && (
@@ -290,11 +291,11 @@ function SshKeyCard(): React.JSX.Element {
       {key && (
         <Stack gap="xs">
           <Text size="xs" c="dimmed">
-            Fingerprint <Code>{key.fingerprint}</Code>
+            {t('Fingerprint')} <Code>{key.fingerprint}</Code>
           </Text>
           <Group justify="space-between">
             <Text size="sm" fw={500}>
-              Public key (~/.ssh/id_ed25519.pub, authorized_keys)
+              {t('Public key (~/.ssh/id_ed25519.pub, authorized_keys)')}
             </Text>
             <CopyIcon value={key.publicKey} />
           </Group>
@@ -303,7 +304,7 @@ function SshKeyCard(): React.JSX.Element {
           </Code>
           <Group justify="space-between">
             <Text size="sm" fw={500}>
-              Private key (~/.ssh/id_ed25519, chmod 600)
+              {t('Private key (~/.ssh/id_ed25519, chmod 600)')}
             </Text>
             <CopyIcon value={key.privateKey} />
           </Group>
@@ -322,7 +323,7 @@ export default function GeneratorsPage(): React.JSX.Element {
   return (
     <Stack maw={1000}>
       <Text size="sm" c="dimmed">
-        Everything is generated locally from the system&apos;s secure random source.
+        {t("Everything is generated locally from the system's secure random source.")}
       </Text>
       <PasswordCard />
       <UuidCard />

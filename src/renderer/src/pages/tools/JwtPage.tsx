@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { t } from '../../i18n'
 import {
   Alert,
   Badge,
@@ -93,7 +94,7 @@ export default function JwtPage(): React.JSX.Element {
     <Stack maw={1100}>
       <Textarea
         label="JSON Web Token"
-        description="Decoded locally; nothing leaves this computer."
+        description={t('Decoded locally; nothing leaves this computer.')}
         autosize
         minRows={3}
         maxRows={8}
@@ -154,7 +155,7 @@ export default function JwtPage(): React.JSX.Element {
               )}
               {v?.state === 'no-exp' && (
                 <Badge color="orange" variant="light">
-                  Never expires (no exp)
+                  {t('Never expires (no exp)')}
                 </Badge>
               )}
             </Group>
@@ -206,13 +207,13 @@ export default function JwtPage(): React.JSX.Element {
           </Card>
 
           <SimpleGrid cols={{ base: 1, md: 2 }}>
-            <JsonBlock title="Header" value={jwt.header} />
+            <JsonBlock title={t('Header')} value={jwt.header} />
             <JsonBlock title="Payload" value={jwt.payload} />
           </SimpleGrid>
 
           <Card withBorder p="sm">
             <Title order={6} mb="xs">
-              Verify signature
+              {t('Verify signature')}
             </Title>
             <Stack gap="xs">
               <Textarea
@@ -238,11 +239,11 @@ export default function JwtPage(): React.JSX.Element {
                   disabled={!key}
                   onClick={verify}
                 >
-                  Verify
+                  {t('Verify')}
                 </Button>
                 {isHmac(alg) && (
                   <Checkbox
-                    label="Secret is base64 encoded"
+                    label={t('Secret is base64 encoded')}
                     checked={secretBase64}
                     onChange={(e) => {
                       setSecretBase64(e.currentTarget.checked)

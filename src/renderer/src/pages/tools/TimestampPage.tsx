@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -50,7 +51,7 @@ function NowCard({ now, onUse }: { now: number; onUse: (v: string) => void }): R
     <Card withBorder p="sm">
       <Group gap="xs" mb={6}>
         <IconClock size={18} />
-        <Title order={6}>Now</Title>
+        <Title order={6}>{t('Now')}</Title>
       </Group>
       <SimpleGrid cols={3} spacing="xs">
         {rows.map(([label, value]) => (
@@ -65,7 +66,7 @@ function NowCard({ now, onUse }: { now: number; onUse: (v: string) => void }): R
                 size="lg"
                 style={{ cursor: 'pointer' }}
                 onClick={() => onUse(value)}
-                title="Use as input"
+                title={t('Use as input')}
               >
                 {value}
               </Text>
@@ -116,8 +117,8 @@ export default function TimestampPage(): React.JSX.Element {
 
       <Group align="end">
         <TextInput
-          label="Timestamp or date"
-          description="Epoch in s, ms, µs or ns (detected by size), ISO 8601 or RFC 2822"
+          label={t('Timestamp or date')}
+          description={t('Epoch in s, ms, µs or ns (detected by size), ISO 8601 or RFC 2822')}
           w={420}
           styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)', fontSize: 16 } }}
           value={input}
@@ -125,7 +126,7 @@ export default function TimestampPage(): React.JSX.Element {
           error={!!error}
         />
         <Button variant="light" onClick={() => setInput(String(Math.floor(Date.now() / 1000)))}>
-          Now
+          {t('Now')}
         </Button>
       </Group>
 
@@ -135,7 +136,7 @@ export default function TimestampPage(): React.JSX.Element {
         </Alert>
       ) : !valid ? (
         <Alert color="red" p="xs">
-          Out of the range JavaScript dates can show (±275,000 years)
+          {t('Out of the range JavaScript dates can show (±275,000 years)')}
         </Alert>
       ) : (
         <>
@@ -168,11 +169,11 @@ export default function TimestampPage(): React.JSX.Element {
 
           <Card withBorder p="sm">
             <Group justify="space-between" mb="xs">
-              <Title order={6}>Time zones</Title>
+              <Title order={6}>{t('Time zones')}</Title>
               <Select
                 size="xs"
                 w={240}
-                placeholder="Add a time zone"
+                placeholder={t('Add a time zone')}
                 searchable
                 data={ALL_ZONES.filter((z) => !zones.includes(z))}
                 value={null}

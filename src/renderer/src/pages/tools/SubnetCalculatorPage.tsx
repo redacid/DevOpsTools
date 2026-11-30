@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import {
   ActionIcon,
   Alert,
@@ -103,7 +104,7 @@ function SubnetView({
       <Stack gap="md">
         <Stack gap={6}>
           <BitRow label="IP" value={s.ip} prefix={s.prefix} />
-          <BitRow label="Mask" value={s.mask} prefix={s.prefix} />
+          <BitRow label={t('Mask')} value={s.mask} prefix={s.prefix} />
           <Group gap="md">
             <Legend color={NET} label={`Network · ${s.prefix} bits`} />
             <Legend color={HOST} label={`Host · ${32 - s.prefix} bits`} />
@@ -112,7 +113,7 @@ function SubnetView({
 
         <Stack gap={4}>
           <Text size="xs" c="dimmed">
-            Address range
+            {t('Address range')}
           </Text>
           <Box pos="relative" h={16}>
             <Group gap={0} h={16} wrap="nowrap" style={{ borderRadius: 3, overflow: 'hidden' }}>
@@ -143,8 +144,8 @@ function SubnetView({
           </Group>
           {reserved && (
             <Group gap="md">
-              <Legend color={RESERVED} label="Network / broadcast" />
-              <Legend color={HOST} label="Usable hosts" />
+              <Legend color={RESERVED} label={t('Network / broadcast')} />
+              <Legend color={HOST} label={t('Usable hosts')} />
             </Group>
           )}
         </Stack>
@@ -200,14 +201,14 @@ function Calculator(): React.JSX.Element {
     <Stack maw={720}>
       <SimpleGrid cols={2}>
         <TextInput
-          label="IP address"
-          description="Also accepts 10.0.0.1/24"
+          label={t('IP address')}
+          description={t('Also accepts 10.0.0.1/24')}
           value={ip}
           onChange={(e) => setIp(e.currentTarget.value)}
         />
         <TextInput
-          label="Mask"
-          description="Prefix (24) or dotted (255.255.255.0)"
+          label={t('Mask')}
+          description={t('Prefix (24) or dotted (255.255.255.0)')}
           value={mask}
           disabled={ip.includes('/')}
           onChange={(e) => setMask(e.currentTarget.value)}
@@ -231,7 +232,7 @@ function Calculator(): React.JSX.Element {
                 {rows.map(([label, value]) => (
                   <Table.Tr key={label}>
                     <Table.Td c="dimmed" w="35%">
-                      {label}
+                      {t(label)}
                     </Table.Td>
                     <Table.Td ff="monospace" style={{ userSelect: 'text' }}>
                       <Group justify="space-between" wrap="nowrap">
@@ -267,9 +268,9 @@ export default function SubnetCalculatorPage(): React.JSX.Element {
         value={view}
         onChange={setView}
         data={[
-          { value: 'calc', label: 'Calculator' },
-          { value: 'plan', label: 'Planner' },
-          { value: 'overlap', label: 'Overlaps' }
+          { value: 'calc', label: t('Calculator') },
+          { value: 'plan', label: t('Planner') },
+          { value: 'overlap', label: t('Overlaps') }
         ]}
       />
       {view === 'calc' && <Calculator />}

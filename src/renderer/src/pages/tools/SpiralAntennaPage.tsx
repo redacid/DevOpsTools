@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import {
   Alert,
   Card,
@@ -67,8 +68,8 @@ export default function SpiralAntennaPage(): React.JSX.Element {
     <Stack>
       <SimpleGrid cols={{ base: 2, md: 4 }}>
         <Select
-          label="Band preset"
-          placeholder="Custom"
+          label={t('Band preset')}
+          placeholder={t('Custom')}
           data={FREQUENCY_PRESETS.map((p) => p.label)}
           value={preset?.label ?? null}
           onChange={(v) => {
@@ -77,14 +78,14 @@ export default function SpiralAntennaPage(): React.JSX.Element {
           }}
         />
         <NumberInput
-          label="Frequency, MHz"
+          label={t('Frequency, MHz')}
           decimalScale={3}
           min={0}
           value={input.frequencyMHz}
           onChange={(v) => set({ frequencyMHz: num(v) })}
         />
         <Select
-          label="Electrical length"
+          label={t('Electrical length')}
           data={FRACTIONS.map(({ value, label }) => ({ value, label }))}
           value={FRACTIONS.find((f) => f.factor === input.fraction)?.value}
           onChange={(v) => {
@@ -94,14 +95,14 @@ export default function SpiralAntennaPage(): React.JSX.Element {
           allowDeselect={false}
         />
         <NumberInput
-          label="TX power, W"
+          label={t('TX power, W')}
           decimalScale={4}
           min={0}
           value={input.powerW}
           onChange={(v) => set({ powerW: num(v) })}
         />
         <NumberInput
-          label="Wire diameter, mm"
+          label={t('Wire diameter, mm')}
           decimalScale={3}
           step={0.05}
           min={0}
@@ -109,7 +110,7 @@ export default function SpiralAntennaPage(): React.JSX.Element {
           onChange={(v) => set({ wireDiameterMm: num(v) })}
         />
         <NumberInput
-          label="Pitch (centre to centre), mm"
+          label={t('Pitch (centre to centre), mm')}
           decimalScale={3}
           step={0.1}
           min={0}
@@ -118,12 +119,12 @@ export default function SpiralAntennaPage(): React.JSX.Element {
         />
         <Stack gap={4}>
           <Text size="sm" fw={500}>
-            Solve for
+            {t('Solve for')}
           </Text>
           <SegmentedControl
             data={[
-              { value: 'diameter', label: 'Turns' },
-              { value: 'turns', label: 'Diameter' }
+              { value: 'diameter', label: t('Turns') },
+              { value: 'turns', label: t('Diameter') }
             ]}
             value={input.mode}
             onChange={(v) => set({ mode: v as AntennaInput['mode'] })}
@@ -131,7 +132,7 @@ export default function SpiralAntennaPage(): React.JSX.Element {
         </Stack>
         {input.mode === 'diameter' ? (
           <NumberInput
-            label="Coil (former) diameter, mm"
+            label={t('Coil (former) diameter, mm')}
             decimalScale={2}
             min={0}
             value={input.coilDiameterMm}
@@ -139,7 +140,7 @@ export default function SpiralAntennaPage(): React.JSX.Element {
           />
         ) : (
           <NumberInput
-            label="Number of turns"
+            label={t('Number of turns')}
             allowDecimal={false}
             min={1}
             value={input.turns}
@@ -159,7 +160,7 @@ export default function SpiralAntennaPage(): React.JSX.Element {
           <SimpleGrid cols={{ base: 1, md: 2 }}>
             <Card withBorder p="sm">
               <Title order={6} mb={4}>
-                Model (to scale)
+                {t('Model (to scale)')}
               </Title>
               <div style={{ height: 260 }}>
                 <AntennaView
@@ -171,7 +172,7 @@ export default function SpiralAntennaPage(): React.JSX.Element {
               </div>
             </Card>
             <Section
-              title="Geometry"
+              title={t('Geometry')}
               rows={[
                 ['Wavelength', `${r.wavelengthMm.toFixed(0)} mm`],
                 ['Target wire length', `${r.targetLengthMm.toFixed(0)} mm`],
@@ -183,7 +184,7 @@ export default function SpiralAntennaPage(): React.JSX.Element {
               ]}
             />
             <Section
-              title="Wire"
+              title={t('Wire')}
               rows={[
                 ['Skin depth', `${r.skinDepthMm.toFixed(4)} mm`],
                 ['Cross-section in use', `${(r.skinUsage * 100).toFixed(1)}%`],
@@ -194,7 +195,7 @@ export default function SpiralAntennaPage(): React.JSX.Element {
               ]}
             />
             <Section
-              title="Performance (estimate)"
+              title={t('Performance (estimate)')}
               rows={[
                 ['Efficiency', `${(r.efficiency * 100).toFixed(1)}%`],
                 ['Gain', `${r.gainDbi.toFixed(2)} dBi`],
@@ -207,7 +208,7 @@ export default function SpiralAntennaPage(): React.JSX.Element {
           </SimpleGrid>
           <Card withBorder p="sm">
             <Title order={6} mb={4}>
-              Recommendations
+              {t('Recommendations')}
             </Title>
             <List size="sm" spacing={2}>
               {r.recommendations.map((t) => (

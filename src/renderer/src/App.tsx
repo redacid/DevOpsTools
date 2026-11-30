@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
+import { t } from './i18n'
 import {
   ActionIcon,
   AppShell,
@@ -111,21 +112,27 @@ interface Section {
 
 const SECTIONS: Section[] = [
   {
-    title: 'Installer',
+    title: t('Installer'),
     keepAlive: false,
     pages: [
-      { id: 'packages', label: 'Packages', icon: IconPackage, component: TasksPage, color: 'blue' },
+      {
+        id: 'packages',
+        label: t('Packages'),
+        icon: IconPackage,
+        component: TasksPage,
+        color: 'blue'
+      },
       {
         id: 'sysinfo',
-        label: 'System information',
+        label: t('System information'),
         icon: IconCpu,
         component: SystemInfoPage,
         color: 'cyan'
       },
-      { id: 'logs', label: 'Logs', icon: IconListDetails, component: LogsPage, color: 'indigo' },
+      { id: 'logs', label: t('Logs'), icon: IconListDetails, component: LogsPage, color: 'indigo' },
       {
         id: 'settings',
-        label: 'Settings',
+        label: t('Settings'),
         icon: IconSettings,
         component: SettingsPage,
         color: 'gray'
@@ -133,54 +140,54 @@ const SECTIONS: Section[] = [
     ]
   },
   {
-    title: 'Network',
+    title: t('Network'),
     keepAlive: true,
     pages: [
       {
         id: 'subnet',
-        label: 'Subnet Calculator',
+        label: t('Subnet Calculator'),
         icon: IconNetwork,
         component: SubnetCalculatorPage,
         color: 'teal'
       },
       {
         id: 'whois',
-        label: 'WHOIS Lookup',
+        label: t('WHOIS Lookup'),
         icon: IconWorldSearch,
         component: WhoisPage,
         color: 'violet'
       },
       {
         id: 'dns',
-        label: 'DNS Lookup',
+        label: t('DNS Lookup'),
         icon: IconWorldWww,
         component: DnsPage,
         color: 'cyan'
       },
       {
         id: 'ports',
-        label: 'Port Check',
+        label: t('Port Check'),
         icon: IconPlugConnected,
         component: PortCheckPage,
         color: 'orange'
       },
       {
         id: 'ping',
-        label: 'Ping & Traceroute',
+        label: t('Ping & Traceroute'),
         icon: IconActivityHeartbeat,
         component: PingPage,
         color: 'red'
       },
       {
         id: 'tls',
-        label: 'TLS Certificate',
+        label: t('TLS Certificate'),
         icon: IconCertificate,
         component: TlsPage,
         color: 'green'
       },
       {
         id: 'http',
-        label: 'HTTP Client',
+        label: t('HTTP Client'),
         icon: IconWorldUpload,
         component: HttpClientPage,
         color: 'blue'
@@ -188,33 +195,33 @@ const SECTIONS: Section[] = [
     ]
   },
   {
-    title: 'Security',
+    title: t('Security'),
     keepAlive: true,
     pages: [
       {
         id: 'jwt',
-        label: 'JWT Decoder',
+        label: t('JWT Decoder'),
         icon: IconKey,
         component: JwtPage,
         color: 'indigo'
       },
       {
         id: 'hash',
-        label: 'Hash & Checksum',
+        label: t('Hash & Checksum'),
         icon: IconFingerprint,
         component: HashPage,
         color: 'teal'
       },
       {
         id: 'generators',
-        label: 'Generators',
+        label: t('Generators'),
         icon: IconDice5,
         component: GeneratorsPage,
         color: 'pink'
       },
       {
         id: 'k8ssecret',
-        label: 'Kubernetes Secret',
+        label: t('Kubernetes Secret'),
         icon: IconLock,
         component: K8sSecretPage,
         color: 'blue'
@@ -222,68 +229,68 @@ const SECTIONS: Section[] = [
     ]
   },
   {
-    title: 'Data & text',
+    title: t('Data & text'),
     keepAlive: true,
     pages: [
       {
         id: 'converter',
-        label: 'Format Converter',
+        label: t('Format Converter'),
         icon: IconFileCode,
         component: FormatConverterPage,
         color: 'yellow'
       },
       {
         id: 'diff',
-        label: 'Text Diff',
+        label: t('Text Diff'),
         icon: IconGitCompare,
         component: DiffPage,
         color: 'orange'
       },
       {
         id: 'regex',
-        label: 'Regex Tester',
+        label: t('Regex Tester'),
         icon: IconRegex,
         component: RegexTesterPage,
         color: 'grape'
       },
       {
         id: 'base64',
-        label: 'Base64 Tool',
+        label: t('Base64 Tool'),
         icon: IconTransform,
         component: Base64Page,
         color: 'cyan'
       },
       {
         id: 'url',
-        label: 'URL Encoder & Parser',
+        label: t('URL Encoder & Parser'),
         icon: IconLink,
         component: UrlToolPage,
         color: 'teal'
       },
       {
         id: 'numbase',
-        label: 'Number Base Converter',
+        label: t('Number Base Converter'),
         icon: IconBinary,
         component: NumberBaseConverterPage,
         color: 'lime'
       },
       {
         id: 'units',
-        label: 'Units & Transfer',
+        label: t('Units & Transfer'),
         icon: IconRuler2,
         component: UnitsPage,
         color: 'orange'
       },
       {
         id: 'timestamp',
-        label: 'Unix Timestamp',
+        label: t('Unix Timestamp'),
         icon: IconClockHour4,
         component: TimestampPage,
         color: 'blue'
       },
       {
         id: 'cron',
-        label: 'Cron Expression',
+        label: t('Cron Expression'),
         icon: IconCalendarTime,
         component: CronPage,
         color: 'violet'
@@ -291,26 +298,26 @@ const SECTIONS: Section[] = [
     ]
   },
   {
-    title: 'Other',
+    title: t('Other'),
     keepAlive: true,
     pages: [
       {
         id: 'color',
-        label: 'Color Picker',
+        label: t('Color Picker'),
         icon: IconColorPicker,
         component: ColorPickerPage,
         color: 'pink'
       },
       {
         id: 'qr',
-        label: 'QR Code',
+        label: t('QR Code'),
         icon: IconQrcode,
         component: QrPage,
         color: 'dark'
       },
       {
         id: 'antenna',
-        label: 'Spiral Antenna Calculator',
+        label: t('Spiral Antenna Calculator'),
         icon: IconAntenna,
         component: SpiralAntennaPage,
         color: 'red'
@@ -324,9 +331,9 @@ const ALL_PAGES = SECTIONS.flatMap((s) =>
 )
 
 const SCHEMES = [
-  { value: 'auto', label: 'System theme', icon: IconDeviceDesktop },
-  { value: 'light', label: 'Light theme', icon: IconSun },
-  { value: 'dark', label: 'Dark theme', icon: IconMoon }
+  { value: 'auto', label: t('System theme'), icon: IconDeviceDesktop },
+  { value: 'light', label: t('Light theme'), icon: IconSun },
+  { value: 'dark', label: t('Dark theme'), icon: IconMoon }
 ] as const
 
 /** Cycles system → light → dark; Mantine keeps the choice in localStorage. */
@@ -341,7 +348,7 @@ function ThemeToggle(): React.JSX.Element {
         variant="default"
         size="lg"
         onClick={() => setColorScheme(next.value)}
-        aria-label="Theme"
+        aria-label={t('Theme')}
       >
         <cur.icon size={18} stroke={1.6} />
       </ActionIcon>
@@ -405,7 +412,7 @@ export default function App(): React.JSX.Element {
       <AppShell.Header>
         <Group h="100%" px="md" gap="sm">
           <Burger opened={navOpened} onClick={toggle} size="sm" />
-          <Title order={4}>DevOps Tools</Title>
+          <Title order={4}>{t('DevOps Tools')}</Title>
           <Tooltip label={`Version ${__APP_VERSION__}, commit ${__APP_COMMIT__}`}>
             <Text size="xs" c="dimmed" ff="monospace" mt={3} ml={-6}>
               v{__APP_VERSION__} · {__APP_COMMIT__}
@@ -426,7 +433,7 @@ export default function App(): React.JSX.Element {
             c="dimmed"
             fw={400}
           >
-            Go to page
+            {t('Go to page')}
           </Button>
           <ThemeToggle />
         </Group>
@@ -438,7 +445,7 @@ export default function App(): React.JSX.Element {
             ...(favorites.length
               ? [
                   {
-                    title: 'Favorites',
+                    title: t('Favorites'),
                     pages: favorites
                       .map((id) => ALL_PAGES.find((p) => p.id === id))
                       .filter((p): p is (typeof ALL_PAGES)[number] => !!p)
@@ -467,7 +474,7 @@ export default function App(): React.JSX.Element {
                           {updates}
                         </Badge>
                       </Tooltip>
-                    ) : section.title !== 'Installer' ? (
+                    ) : section.title !== t('Installer') ? (
                       <ActionIcon
                         component="span"
                         className={favorites.includes(p.id) ? undefined : 'fav-star'}

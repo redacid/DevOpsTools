@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useMemo, useState } from 'react'
 import {
   Alert,
@@ -136,8 +137,8 @@ export default function CronPage(): React.JSX.Element {
     <Stack maw={1000}>
       <Group align="end">
         <TextInput
-          label="Cron expression"
-          description="minute hour day-of-month month day-of-week, or @daily, @hourly…"
+          label={t('Cron expression')}
+          description={t('minute hour day-of-month month day-of-week, or @daily, @hourly…')}
           w={420}
           styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)', fontSize: 16 } }}
           value={expr}
@@ -148,7 +149,7 @@ export default function CronPage(): React.JSX.Element {
           value={zone}
           onChange={(v) => setZone(v as 'local' | 'utc')}
           data={[
-            { value: 'local', label: 'Local time' },
+            { value: 'local', label: t('Local time') },
             { value: 'utc', label: 'UTC' }
           ]}
         />
@@ -195,7 +196,7 @@ export default function CronPage(): React.JSX.Element {
 
             <Card withBorder p="sm">
               <Title order={6} mb="xs">
-                Next 7 days
+                {t('Next 7 days')}
               </Title>
               <WeekHeatmap runs={weekRuns} from={now} utc={utc} />
             </Card>
@@ -206,7 +207,7 @@ export default function CronPage(): React.JSX.Element {
                   <Table.Tr>
                     <Table.Th w={40}>#</Table.Th>
                     <Table.Th>Next runs ({utc ? 'UTC' : 'local time'})</Table.Th>
-                    <Table.Th>In</Table.Th>
+                    <Table.Th>{t('In')}</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -220,7 +221,7 @@ export default function CronPage(): React.JSX.Element {
                   {runs.length === 0 && (
                     <Table.Tr>
                       <Table.Td colSpan={3} c="dimmed">
-                        Never runs (e.g. February 30)
+                        {t('Never runs (e.g. February 30)')}
                       </Table.Td>
                     </Table.Tr>
                   )}

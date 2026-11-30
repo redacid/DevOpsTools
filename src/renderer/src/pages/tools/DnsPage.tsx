@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useState } from 'react'
 import {
   Alert,
@@ -37,12 +38,12 @@ const TYPE_COLOR: Record<DnsType, string> = {
 }
 
 const RESOLVERS = [
-  { value: '', label: 'System resolver' },
+  { value: '', label: t('System resolver') },
   { value: '1.1.1.1', label: 'Cloudflare · 1.1.1.1' },
   { value: '8.8.8.8', label: 'Google · 8.8.8.8' },
   { value: '9.9.9.9', label: 'Quad9 · 9.9.9.9' },
   { value: '208.67.222.222', label: 'OpenDNS · 208.67.222.222' },
-  { value: 'custom', label: 'Custom…' }
+  { value: 'custom', label: t('Custom…') }
 ]
 
 const STATUS_TEXT: Record<DnsAnswer['status'], string> = {
@@ -122,9 +123,9 @@ function CompareTable({ rows }: { rows: Comparison }): React.JSX.Element {
       <Table verticalSpacing={4} fz="sm">
         <Table.Thead>
           <Table.Tr>
-            <Table.Th w={220}>Resolver</Table.Th>
-            <Table.Th>Answer</Table.Th>
-            <Table.Th w={70}>Time</Table.Th>
+            <Table.Th w={220}>{t('Resolver')}</Table.Th>
+            <Table.Th>{t('Answer')}</Table.Th>
+            <Table.Th w={70}>{t('Time')}</Table.Th>
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -212,8 +213,8 @@ export default function DnsPage(): React.JSX.Element {
         <Stack gap="sm">
           <Group align="end">
             <TextInput
-              label="Name or IP"
-              description="An IP looks up PTR (reverse)"
+              label={t('Name or IP')}
+              description={t('An IP looks up PTR (reverse)')}
               w={320}
               value={name}
               onChange={(e) => {
@@ -224,7 +225,7 @@ export default function DnsPage(): React.JSX.Element {
               }}
             />
             <Select
-              label="Resolver"
+              label={t('Resolver')}
               w={240}
               data={RESOLVERS}
               value={resolver}
@@ -233,8 +234,8 @@ export default function DnsPage(): React.JSX.Element {
             />
             {resolver === 'custom' && (
               <TextInput
-                label="Server"
-                placeholder="10.0.0.2 or 10.0.0.2:5353"
+                label={t('Server')}
+                placeholder={t('10.0.0.2 or 10.0.0.2:5353')}
                 w={200}
                 value={custom}
                 onChange={(e) => setCustom(e.currentTarget.value)}
@@ -246,7 +247,7 @@ export default function DnsPage(): React.JSX.Element {
               disabled={!types.length}
               leftSection={<IconSearch size={16} />}
             >
-              Lookup
+              {t('Lookup')}
             </Button>
           </Group>
           <Chip.Group multiple value={types} onChange={setTypes}>
@@ -277,7 +278,7 @@ export default function DnsPage(): React.JSX.Element {
 
       <Card withBorder p="sm">
         <Group justify="space-between" mb="xs">
-          <Title order={6}>Compare resolvers</Title>
+          <Title order={6}>{t('Compare resolvers')}</Title>
           <Group gap="xs">
             <Select
               size="xs"
@@ -294,7 +295,7 @@ export default function DnsPage(): React.JSX.Element {
               leftSection={<IconArrowsShuffle size={14} />}
               onClick={compare}
             >
-              Compare
+              {t('Compare')}
             </Button>
           </Group>
         </Group>

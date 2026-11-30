@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useState } from 'react'
 import {
   Alert,
@@ -163,14 +164,14 @@ export default function Base64Page(): React.JSX.Element {
       <Group>
         <SegmentedControl
           data={[
-            { value: 'encode', label: 'Encode' },
-            { value: 'decode', label: 'Decode' }
+            { value: 'encode', label: t('Encode') },
+            { value: 'decode', label: t('Decode') }
           ]}
           value={mode}
           onChange={(v) => setMode(v as Mode)}
         />
         <Checkbox
-          label="URL-safe (no padding)"
+          label={t('URL-safe (no padding)')}
           disabled={mode === 'decode'}
           checked={urlSafe}
           onChange={(e) => setUrlSafe(e.currentTarget.checked)}
@@ -222,10 +223,10 @@ export default function Base64Page(): React.JSX.Element {
           disabled={!output}
           onClick={swap}
         >
-          Use result as input
+          {t('Use result as input')}
         </Button>
         <Button variant="subtle" color="gray" disabled={!input} onClick={() => setInput('')}>
-          Clear
+          {t('Clear')}
         </Button>
       </Group>
     </Stack>

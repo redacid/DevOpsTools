@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useState } from 'react'
 import {
   Alert,
@@ -64,7 +65,7 @@ function ExpiryBadge({ c, now }: { c: CertInfo; now: number }): React.JSX.Elemen
   if (now < c.validFrom)
     return (
       <Badge color="orange" variant="light">
-        Not valid yet
+        {t('Not valid yet')}
       </Badge>
     )
   return (
@@ -120,7 +121,7 @@ function CertCard(props: {
               </Badge>
               {c.selfSigned && (
                 <Badge size="xs" color="gray" variant="light">
-                  self-signed
+                  {t('self-signed')}
                 </Badge>
               )}
             </Group>
@@ -186,7 +187,7 @@ function Chain({ chain, now }: { chain: CertInfo[]; now: number }): React.JSX.El
           {i > 0 && (
             <Group justify="center" c="dimmed">
               <IconArrowDown size={16} />
-              <Text size="xs">signed by</Text>
+              <Text size="xs">{t('signed by')}</Text>
             </Group>
           )}
           <CertCard
@@ -245,8 +246,8 @@ export default function TlsPage(): React.JSX.Element {
           setError(undefined)
         }}
         data={[
-          { value: 'server', label: 'Check a server' },
-          { value: 'pem', label: 'Decode PEM' }
+          { value: 'server', label: t('Check a server') },
+          { value: 'pem', label: t('Decode PEM') }
         ]}
       />
       <form
@@ -258,14 +259,14 @@ export default function TlsPage(): React.JSX.Element {
         {mode === 'server' ? (
           <Group align="end">
             <TextInput
-              label="Host"
-              description="example.com, host:port or https://… URL"
+              label={t('Host')}
+              description={t('example.com, host:port or https://… URL')}
               w={320}
               value={target}
               onChange={(e) => setTarget(e.currentTarget.value)}
             />
             <NumberInput
-              label="Port"
+              label={t('Port')}
               w={100}
               min={1}
               max={65535}
@@ -274,20 +275,20 @@ export default function TlsPage(): React.JSX.Element {
               onChange={setPort}
             />
             <TextInput
-              label="SNI (optional)"
-              description="Server name to ask for"
+              label={t('SNI (optional)')}
+              description={t('Server name to ask for')}
               w={220}
               value={sni}
               onChange={(e) => setSni(e.currentTarget.value)}
             />
             <Button type="submit" loading={busy} leftSection={<IconSearch size={16} />}>
-              Check
+              {t('Check')}
             </Button>
           </Group>
         ) : (
           <Stack>
             <Textarea
-              label="Certificate(s) in PEM"
+              label={t('Certificate(s) in PEM')}
               autosize
               minRows={6}
               maxRows={16}
@@ -298,7 +299,7 @@ export default function TlsPage(): React.JSX.Element {
             />
             <Group>
               <Button type="submit" loading={busy} disabled={!pem.trim()}>
-                Decode
+                {t('Decode')}
               </Button>
             </Group>
           </Stack>

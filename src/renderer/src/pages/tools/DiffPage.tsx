@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -142,26 +143,26 @@ export default function DiffPage(): React.JSX.Element {
           value={mode}
           onChange={(v) => setMode(v as 'text' | 'data')}
           data={[
-            { value: 'text', label: 'Text' },
-            { value: 'data', label: 'JSON / YAML data' }
+            { value: 'text', label: t('Text') },
+            { value: 'data', label: t('JSON / YAML data') }
           ]}
         />
         <SegmentedControl
           value={view}
           onChange={(v) => setView(v as 'unified' | 'split')}
           data={[
-            { value: 'split', label: 'Side by side' },
-            { value: 'unified', label: 'Unified' }
+            { value: 'split', label: t('Side by side') },
+            { value: 'unified', label: t('Unified') }
           ]}
         />
         <Checkbox
-          label="Ignore whitespace"
+          label={t('Ignore whitespace')}
           checked={ignoreWs}
           onChange={(e) => setIgnoreWs(e.currentTarget.checked)}
         />
         {mode === 'data' && (
           <Text size="xs" c="dimmed">
-            Compares the data: key order, quoting and indentation don&apos;t count
+            {t("Compares the data: key order, quoting and indentation don't count")}
           </Text>
         )}
       </Group>
@@ -169,7 +170,7 @@ export default function DiffPage(): React.JSX.Element {
       <Group align="start" wrap="nowrap" gap="xs">
         <Textarea
           style={{ flex: 1 }}
-          label="Original"
+          label={t('Original')}
           autosize
           minRows={8}
           maxRows={16}
@@ -177,7 +178,7 @@ export default function DiffPage(): React.JSX.Element {
           value={left}
           onChange={(e) => setLeft(e.currentTarget.value)}
         />
-        <Tooltip label="Swap">
+        <Tooltip label={t('Swap')}>
           <ActionIcon
             variant="default"
             mt={28}
@@ -185,14 +186,14 @@ export default function DiffPage(): React.JSX.Element {
               setLeft(right)
               setRight(left)
             }}
-            aria-label="Swap"
+            aria-label={t('Swap')}
           >
             <IconArrowsLeftRight size={16} />
           </ActionIcon>
         </Tooltip>
         <Textarea
           style={{ flex: 1 }}
-          label="Changed"
+          label={t('Changed')}
           autosize
           minRows={8}
           maxRows={16}
@@ -217,7 +218,7 @@ export default function DiffPage(): React.JSX.Element {
             </Badge>
             {added + removed === 0 && (
               <Text size="sm" c="dimmed">
-                No differences
+                {t('No differences')}
               </Text>
             )}
           </Group>

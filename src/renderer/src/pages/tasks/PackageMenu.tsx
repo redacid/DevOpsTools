@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../i18n'
 import { ActionIcon, Alert, Button, Code, Group, Menu, Modal, Stack, Text } from '@mantine/core'
 import {
   IconArrowBackUp,
@@ -73,11 +74,11 @@ function ActionModal(props: {
         )}
         <Group justify="flex-end">
           {result ? (
-            <Button onClick={() => props.onClose(result.ok)}>Close</Button>
+            <Button onClick={() => props.onClose(result.ok)}>{t('Close')}</Button>
           ) : (
             <>
               <Button variant="default" disabled={running} onClick={() => props.onClose(false)}>
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button
                 color={action.kind === 'uninstall' ? 'red' : undefined}
@@ -115,23 +116,23 @@ export default function PackageMenu(props: {
         onOpen={() => window.api.tasks.history(task.name).then((h) => setHistory(h.records))}
       >
         <Menu.Target>
-          <ActionIcon variant="subtle" color="gray" aria-label="More">
+          <ActionIcon variant="subtle" color="gray" aria-label={t('More')}>
             <IconDots size={18} />
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Item leftSection={<IconEdit size={16} />} onClick={props.onEdit}>
-            Edit
+            {t('Edit')}
           </Menu.Item>
           <Menu.Label>
             <Group gap={4}>
-              <IconHistory size={12} /> Roll back to
+              <IconHistory size={12} /> {t('Roll back to')}
             </Group>
           </Menu.Label>
           {history === undefined ? (
-            <Menu.Item disabled>Loading…</Menu.Item>
+            <Menu.Item disabled>{t('Loading…')}</Menu.Item>
           ) : history.length === 0 ? (
-            <Menu.Item disabled>No kept versions yet</Menu.Item>
+            <Menu.Item disabled>{t('No kept versions yet')}</Menu.Item>
           ) : (
             history.map((r) => (
               <Menu.Item
@@ -153,10 +154,10 @@ export default function PackageMenu(props: {
             disabled={!canUninstall}
             onClick={() => setAction({ kind: 'uninstall' })}
           >
-            Uninstall from system
+            {t('Uninstall from system')}
           </Menu.Item>
           <Menu.Item color="red" leftSection={<IconTrash size={16} />} onClick={props.onDelete}>
-            Delete from list
+            {t('Delete from list')}
           </Menu.Item>
         </Menu.Dropdown>
       </Menu>

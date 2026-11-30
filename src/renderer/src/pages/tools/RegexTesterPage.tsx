@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useMemo, useState } from 'react'
 import {
   Alert,
@@ -28,9 +29,9 @@ import CodeMirror, {
 import { findMatches, generateRegex, KNOWN_PATTERNS } from './regex'
 
 const FLAGS = [
-  { value: 'i', label: 'i', hint: 'Ignore case' },
-  { value: 'm', label: 'm', hint: '^ and $ match at line breaks' },
-  { value: 's', label: 's', hint: '. matches newlines' },
+  { value: 'i', label: 'i', hint: t('Ignore case') },
+  { value: 'm', label: 'm', hint: t('^ and $ match at line breaks') },
+  { value: 's', label: 's', hint: t('. matches newlines') },
   { value: 'u', label: 'u', hint: 'Unicode (\\p{…} classes)' }
 ]
 
@@ -109,7 +110,7 @@ export default function RegexTesterPage(): React.JSX.Element {
       <Group align="end" wrap="nowrap">
         <TextInput
           style={{ flex: 1 }}
-          label="Pattern (JavaScript syntax)"
+          label={t('Pattern (JavaScript syntax)')}
           leftSection={<Text c="dimmed">/</Text>}
           rightSection={<Text c="dimmed">/{['g', ...flags].join('')}</Text>}
           rightSectionWidth={60}
@@ -132,17 +133,19 @@ export default function RegexTesterPage(): React.JSX.Element {
         <Tooltip
           multiline
           w={320}
-          label="Builds one pattern matching every line. Paste several example lines: text that is the same on all of them stays literal, what differs is generalised. With one line, numbers, dates, IPs etc. are generalised and words kept."
+          label={t(
+            'Builds one pattern matching every line. Paste several example lines: text that is the same on all of them stays literal, what differs is generalised. With one line, numbers, dates, IPs etc. are generalised and words kept.'
+          )}
         >
           <Button variant="light" leftSection={<IconWand size={16} />} onClick={generate}>
-            Generate from text
+            {t('Generate from text')}
           </Button>
         </Tooltip>
-        <Tooltip label="Wrap each field that differs between lines in a capture group">
+        <Tooltip label={t('Wrap each field that differs between lines in a capture group')}>
           <Checkbox
             size="xs"
             pb={10}
-            label="Capture"
+            label={t('Capture')}
             checked={capture}
             onChange={(e) => setCapture(e.currentTarget.checked)}
           />
@@ -152,7 +155,7 @@ export default function RegexTesterPage(): React.JSX.Element {
       {found.length > 0 && (
         <Group gap={6}>
           <Text size="xs" c="dimmed">
-            Found in text:
+            {t('Found in text:')}
           </Text>
           {found.map((p) => (
             <Badge
@@ -191,9 +194,9 @@ export default function RegexTesterPage(): React.JSX.Element {
             <Table.Thead>
               <Table.Tr>
                 <Table.Th w={40}>#</Table.Th>
-                <Table.Th w={70}>Index</Table.Th>
-                <Table.Th>Match</Table.Th>
-                <Table.Th>Groups</Table.Th>
+                <Table.Th w={70}>{t('Index')}</Table.Th>
+                <Table.Th>{t('Match')}</Table.Th>
+                <Table.Th>{t('Groups')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>

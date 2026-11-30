@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { t } from '../../i18n'
 import {
   Alert,
   Button,
@@ -93,7 +94,7 @@ export default function InstallDialog({ task, latest, onClose }: Props): React.J
         {!plan && !error && (
           <Group>
             <Loader size="sm" />
-            <Text size="sm">Resolving download...</Text>
+            <Text size="sm">{t('Resolving download...')}</Text>
           </Group>
         )}
         {error && <Alert color="red">{error}</Alert>}
@@ -101,7 +102,7 @@ export default function InstallDialog({ task, latest, onClose }: Props): React.J
         {plan && (
           <>
             <Text size="sm">
-              Version <b>{plan.version}</b>, file <Code>{plan.fileName}</Code> ({plan.type})
+              {t('Version')} <b>{plan.version}</b>, file <Code>{plan.fileName}</Code> ({plan.type})
             </Text>
             {bump && (
               <Text size="sm" c="orange">
@@ -145,14 +146,14 @@ export default function InstallDialog({ task, latest, onClose }: Props): React.J
 
         <Group justify="flex-end">
           {result || error ? (
-            <Button onClick={() => onClose(!!result?.ok)}>Close</Button>
+            <Button onClick={() => onClose(!!result?.ok)}>{t('Close')}</Button>
           ) : (
             <>
               <Button variant="default" disabled={running} onClick={() => onClose(false)}>
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button disabled={!plan} loading={running} onClick={start}>
-                Install
+                {t('Install')}
               </Button>
             </>
           )}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { t as tr } from '../../i18n'
 import {
   ActionIcon,
   Alert,
@@ -36,10 +37,10 @@ import { hasUpdate, isRealVersion, setUpdateCount, versionCore } from '../../upd
 const SOURCE_LABEL: Record<string, string> = { github: 'GitHub', package: 'Link' }
 
 const STRATEGIES: [LoadStrategy, string][] = [
-  ['REPLACE_ALL', 'Download and replace all'],
-  ['ADD_TO_EXISTING', 'Download and add to current (may duplicate)'],
-  ['ADD_MISSING', 'Download and add only missing'],
-  ['UPDATE_AND_ADD', 'Update existing and add new (keeps Enabled)']
+  ['REPLACE_ALL', tr('Download and replace all')],
+  ['ADD_TO_EXISTING', tr('Download and add to current (may duplicate)')],
+  ['ADD_MISSING', tr('Download and add only missing')],
+  ['UPDATE_AND_ADD', tr('Update existing and add new (keeps Enabled)')]
 ]
 
 /** Installed differs from the version selected in the list ("latest" selects nothing specific). */
@@ -77,7 +78,7 @@ function DownloadModal(props: {
   }
 
   return (
-    <Modal opened onClose={props.onClose} title="Download package list">
+    <Modal opened onClose={props.onClose} title={tr('Download package list')}>
       <Stack>
         <Radio.Group value={strategy} onChange={(v) => setStrategy(v as LoadStrategy)}>
           <Stack gap="xs">
@@ -93,10 +94,10 @@ function DownloadModal(props: {
         )}
         <Group justify="flex-end">
           <Button variant="default" onClick={props.onClose}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button loading={busy} onClick={run}>
-            Download
+            {tr('Download')}
           </Button>
         </Group>
       </Stack>
@@ -183,17 +184,17 @@ export default function TasksPage(): React.JSX.Element {
       <Group justify="space-between">
         <Group>
           <Button leftSection={<IconDownload size={16} />} onClick={() => setDownloading(true)}>
-            Download package list
+            {tr('Download package list')}
           </Button>
           <Button variant="default" leftSection={<IconRefresh size={16} />} onClick={refresh}>
-            Refresh
+            {tr('Refresh')}
           </Button>
           <Button
             variant="default"
             leftSection={<IconPlus size={16} />}
             onClick={() => setEditing('new')}
           >
-            Add
+            {tr('Add')}
           </Button>
           <Button
             variant="light"
@@ -202,17 +203,18 @@ export default function TasksPage(): React.JSX.Element {
             disabled={!outdated.length}
             onClick={() => setUpdatingAll(true)}
           >
-            Update all{outdated.length ? ` (${outdated.length})` : ''}
+            {tr('Update all')}
+            {outdated.length ? ` (${outdated.length})` : ''}
           </Button>
         </Group>
         <Group>
           <Switch
-            label="Only updates"
+            label={tr('Only updates')}
             checked={onlyUpdates}
             onChange={(e) => setOnlyUpdates(e.currentTarget.checked)}
           />
           <TextInput
-            placeholder="Filter"
+            placeholder={tr('Filter')}
             leftSection={<IconSearch size={16} />}
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
@@ -233,18 +235,18 @@ export default function TasksPage(): React.JSX.Element {
 
       {tasks.length === 0 ? (
         <Center h={200}>
-          <Text c="dimmed">Package list is empty — download it or add a package.</Text>
+          <Text c="dimmed">{tr('Package list is empty — download it or add a package.')}</Text>
         </Center>
       ) : (
         <Table striped highlightOnHover verticalSpacing={4} layout="fixed">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th w="16%">Name</Table.Th>
-              <Table.Th>Description</Table.Th>
-              <Table.Th w={80}>Source</Table.Th>
-              <Table.Th w={150}>Version</Table.Th>
-              <Table.Th w={120}>Installed</Table.Th>
-              <Table.Th w={80}>Enabled</Table.Th>
+              <Table.Th w="16%">{tr('Name')}</Table.Th>
+              <Table.Th>{tr('Description')}</Table.Th>
+              <Table.Th w={80}>{tr('Source')}</Table.Th>
+              <Table.Th w={150}>{tr('Version')}</Table.Th>
+              <Table.Th w={120}>{tr('Installed')}</Table.Th>
+              <Table.Th w={80}>{tr('Enabled')}</Table.Th>
               <Table.Th w={140} />
             </Table.Tr>
           </Table.Thead>
@@ -274,7 +276,7 @@ export default function TasksPage(): React.JSX.Element {
                     <Group gap={4} wrap="nowrap">
                       <Text size="sm">{t.install_version}</Text>
                       {newer && (
-                        <Tooltip label="Latest release on GitHub">
+                        <Tooltip label={tr('Latest release on GitHub')}>
                           <Badge size="xs" color="orange" variant="light">
                             {latest[t.name]}
                           </Badge>
@@ -314,7 +316,7 @@ export default function TasksPage(): React.JSX.Element {
                           color="green"
                           disabled={!t.enabled || !['github', 'package'].includes(t.install_type)}
                           onClick={() => setInstalling({ task: t })}
-                          aria-label="Install"
+                          aria-label={tr('Install')}
                         >
                           <IconPlayerPlay size={18} />
                         </ActionIcon>
@@ -337,7 +339,7 @@ export default function TasksPage(): React.JSX.Element {
                             latest[t.name] === t.install_version
                           }
                           onClick={() => setInstalling({ task: t, latest: true })}
-                          aria-label="Install latest"
+                          aria-label={tr('Install latest')}
                         >
                           <IconPlayerSkipForward size={18} />
                         </ActionIcon>
@@ -406,16 +408,20 @@ export default function TasksPage(): React.JSX.Element {
         />
       )}
 
-      <Modal opened={!!deleting} onClose={() => setDeleting(undefined)} title="Delete package">
+      <Modal
+        opened={!!deleting}
+        onClose={() => setDeleting(undefined)}
+        title={tr('Delete package')}
+      >
         <Text mb="md">
           Delete package &quot;{deleting?.name}&quot;? This only removes it from the list.
         </Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={() => setDeleting(undefined)}>
-            Cancel
+            {tr('Cancel')}
           </Button>
           <Button color="red" onClick={remove}>
-            Delete
+            {tr('Delete')}
           </Button>
         </Group>
       </Modal>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../i18n'
 import { Button, Code, Group, ScrollArea, SegmentedControl, Text } from '@mantine/core'
 import type { LogEntry, LogLevel } from '../../../shared/types'
 
@@ -36,7 +37,7 @@ export default function LogsPage(): React.JSX.Element {
           color="red"
           onClick={() => window.api.logs.clear().then(() => setEntries([]))}
         >
-          Clear
+          {t('Clear')}
         </Button>
       </Group>
       <ScrollArea h="calc(100vh - 140px)">

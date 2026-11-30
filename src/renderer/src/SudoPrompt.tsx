@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from './i18n'
 import { Button, Group, Modal, PasswordInput, Stack, Text } from '@mantine/core'
 
 /** Answers main-process sudo password requests. Mounted once at app root. */
@@ -16,7 +17,7 @@ export default function SudoPrompt(): React.JSX.Element | null {
   }
 
   return (
-    <Modal opened onClose={() => reply(null)} title="Administrator password" zIndex={1000}>
+    <Modal opened onClose={() => reply(null)} title={t('Administrator password')} zIndex={1000}>
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -36,7 +37,7 @@ export default function SudoPrompt(): React.JSX.Element | null {
           />
           <Group justify="flex-end">
             <Button variant="default" onClick={() => reply(null)}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button type="submit" disabled={!password}>
               OK

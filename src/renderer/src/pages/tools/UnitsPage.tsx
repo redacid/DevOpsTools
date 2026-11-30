@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import {
   Card,
   Group,
@@ -31,7 +32,7 @@ function SizeConverter(): React.JSX.Element {
   return (
     <Card withBorder p="sm">
       <Title order={6} mb="xs">
-        Data size
+        {t('Data size')}
       </Title>
       <Group align="end" mb="sm">
         <NumberInput w={180} min={0} decimalScale={6} value={value} onChange={setValue} />
@@ -84,12 +85,12 @@ function TransferTime(): React.JSX.Element {
   return (
     <Card withBorder p="sm">
       <Title order={6} mb="xs">
-        Transfer time
+        {t('Transfer time')}
       </Title>
       <Stack gap="xs">
         <Group align="end">
           <NumberInput
-            label="Size"
+            label={t('Size')}
             w={140}
             min={0}
             decimalScale={3}
@@ -106,7 +107,7 @@ function TransferTime(): React.JSX.Element {
         </Group>
         <Group align="end">
           <NumberInput
-            label="Link speed"
+            label={t('Link speed')}
             w={140}
             min={0}
             decimalScale={3}
@@ -121,7 +122,7 @@ function TransferTime(): React.JSX.Element {
             allowDeselect={false}
           />
           <NumberInput
-            label="Efficiency"
+            label={t('Efficiency')}
             w={110}
             min={1}
             max={100}
@@ -149,7 +150,7 @@ function RateConverter(): React.JSX.Element {
   return (
     <Card withBorder p="sm">
       <Title order={6} mb="xs">
-        Bandwidth
+        {t('Bandwidth')}
       </Title>
       <Group align="end" mb="sm">
         <NumberInput w={180} min={0} decimalScale={6} value={value} onChange={setValue} />
@@ -177,7 +178,7 @@ function RateConverter(): React.JSX.Element {
             <Table.Td ff="monospace" ta="right">
               {fmt(fromBytes(bps * 86400, 'TB'))}
             </Table.Td>
-            <Table.Td c="dimmed">TB/day</Table.Td>
+            <Table.Td c="dimmed">{t('TB/day')}</Table.Td>
           </Table.Tr>
         </Table.Tbody>
       </Table>

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from './i18n'
 import { Group, Kbd, Modal, Stack, Text, TextInput, ThemeIcon, UnstyledButton } from '@mantine/core'
 import { IconSearch, type Icon } from '@tabler/icons-react'
 
@@ -69,7 +70,7 @@ export default function CommandPalette({
     >
       <TextInput
         data-autofocus
-        placeholder="Go to page…"
+        placeholder={t('Go to page…')}
         leftSection={<IconSearch size={16} />}
         rightSection={<Kbd size="xs">Esc</Kbd>}
         rightSectionWidth={44}
@@ -115,7 +116,7 @@ export default function CommandPalette({
         ))}
         {found.length === 0 && (
           <Text size="sm" c="dimmed" p="sm">
-            Nothing found
+            {t('Nothing found')}
           </Text>
         )}
       </Stack>

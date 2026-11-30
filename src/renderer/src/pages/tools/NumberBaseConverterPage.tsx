@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import {
   ActionIcon,
   Alert,
@@ -38,7 +39,7 @@ type Row = {
 function baseRow(base: number, label: string, prefix: RegExp | null, hint?: string): Row {
   return {
     id: String(base),
-    label: `${label} · base ${base}`,
+    label: `${t(label)} · base ${base}`,
     parse: (t) => parseBase(t, base, prefix),
     // Decimal always shows the plain signed value.
     format: (v, w, pretty) => formatBase(v, base, base === 10 ? 0 : w, pretty),
@@ -59,14 +60,14 @@ const FIXED_ROWS: Row[] = [
 const EXTRA_ROWS: Row[] = [
   {
     id: 'perm',
-    label: 'Unix permissions (octal 0–7777)',
+    label: t('Unix permissions (octal 0–7777)'),
     parse: parsePerms,
     format: (v) => formatPerms(v),
     hint: 'rwxr-xr-x'
   },
   {
     id: 'char',
-    label: 'Unicode character (code point)',
+    label: t('Unicode character (code point)'),
     parse: parseChar,
     format: (v) => formatChar(v),
     hint: 'A'
@@ -179,7 +180,7 @@ export default function NumberBaseConverterPage(): React.JSX.Element {
         size limit. With a bit width, negative numbers are shown in two&apos;s complement.
       </Text>
       <Group gap="xs">
-        <Text size="sm">Bit width</Text>
+        <Text size="sm">{t('Bit width')}</Text>
         <SegmentedControl size="xs" data={WIDTHS} value={widthSel} onChange={setWidthSel} />
       </Group>
       {rows.map((row) => {
@@ -195,7 +196,7 @@ export default function NumberBaseConverterPage(): React.JSX.Element {
             {row.id === 'custom' && (
               <NumberInput
                 w={90}
-                label="Base"
+                label={t('Base')}
                 min={2}
                 max={36}
                 clampBehavior="strict"

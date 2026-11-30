@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../i18n'
 import {
   Alert,
   Badge,
@@ -114,10 +115,10 @@ export default function UpdateAllDialog({ tasks, onClose }: Props): React.JSX.El
                   }
                 />
               </Table.Th>
-              <Table.Th>Package</Table.Th>
-              <Table.Th>Installed</Table.Th>
-              <Table.Th>Latest</Table.Th>
-              <Table.Th w={110}>Status</Table.Th>
+              <Table.Th>{t('Package')}</Table.Th>
+              <Table.Th>{t('Installed')}</Table.Th>
+              <Table.Th>{t('Latest')}</Table.Th>
+              <Table.Th w={110}>{t('Status')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -182,11 +183,11 @@ export default function UpdateAllDialog({ tasks, onClose }: Props): React.JSX.El
 
         <Group justify="flex-end">
           {done ? (
-            <Button onClick={() => onClose(okCount > 0)}>Close</Button>
+            <Button onClick={() => onClose(okCount > 0)}>{t('Close')}</Button>
           ) : (
             <>
               <Button variant="default" disabled={running} onClick={() => onClose(false)}>
-                Cancel
+                {t('Cancel')}
               </Button>
               <Button loading={running} disabled={!selected.length} onClick={run}>
                 Update {selected.length}

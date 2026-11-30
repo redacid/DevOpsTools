@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../i18n'
 import {
   ActionIcon,
   Alert,
@@ -109,15 +110,15 @@ export default function HashPage(): React.JSX.Element {
           setError(undefined)
         }}
         data={[
-          { value: 'text', label: 'Text' },
-          { value: 'file', label: 'File' }
+          { value: 'text', label: t('Text') },
+          { value: 'file', label: t('File') }
         ]}
       />
 
       {mode === 'text' ? (
         <>
           <Textarea
-            label="Text (UTF-8)"
+            label={t('Text (UTF-8)')}
             autosize
             minRows={3}
             maxRows={12}
@@ -126,8 +127,8 @@ export default function HashPage(): React.JSX.Element {
             onChange={(e) => setText(e.currentTarget.value)}
           />
           <TextInput
-            label="HMAC key"
-            description="Leave empty for plain hashes"
+            label={t('HMAC key')}
+            description={t('Leave empty for plain hashes')}
             w={420}
             value={hmacKey}
             onChange={(e) => setHmacKey(e.currentTarget.value)}
@@ -146,7 +147,7 @@ export default function HashPage(): React.JSX.Element {
         >
           <Stack align="center" gap="xs">
             <IconUpload size={32} stroke={1.4} />
-            <Text>Drop a file here</Text>
+            <Text>{t('Drop a file here')}</Text>
             <Button
               variant="light"
               leftSection={<IconFile size={16} />}
@@ -156,7 +157,7 @@ export default function HashPage(): React.JSX.Element {
                 if (p) hashPath(p)
               }}
             >
-              Choose file
+              {t('Choose file')}
             </Button>
             {file && (
               <Text size="sm" ff="monospace" ta="center" style={{ wordBreak: 'break-all' }}>
@@ -174,8 +175,8 @@ export default function HashPage(): React.JSX.Element {
       )}
 
       <TextInput
-        label="Expected checksum"
-        description="Paste a digest or a line from sha256sum / md5sum to compare"
+        label={t('Expected checksum')}
+        description={t('Paste a digest or a line from sha256sum / md5sum to compare')}
         styles={{ input: { fontFamily: 'var(--mantine-font-family-monospace)' } }}
         value={expected}
         onChange={(e) => setExpected(e.currentTarget.value)}
@@ -214,9 +215,9 @@ export default function HashPage(): React.JSX.Element {
                         {hmacKey && mode === 'text' ? `HMAC-${LABEL[a]}` : LABEL[a]}
                       </Text>
                       {WEAK.includes(a) && (
-                        <Tooltip label="Fine for checksums, broken for security">
+                        <Tooltip label={t('Fine for checksums, broken for security')}>
                           <Badge size="xs" color="gray" variant="light">
-                            weak
+                            {t('weak')}
                           </Badge>
                         </Tooltip>
                       )}

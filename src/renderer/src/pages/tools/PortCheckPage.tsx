@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useState } from 'react'
 import {
   Alert,
@@ -148,21 +149,21 @@ export default function PortCheckPage(): React.JSX.Element {
         <Stack gap="xs">
           <Group align="end">
             <TextInput
-              label="Host"
+              label={t('Host')}
               w={260}
               value={host}
               onChange={(e) => setHost(e.currentTarget.value)}
             />
             <TextInput
-              label="Ports"
-              description="Comma or space separated, ranges like 8000-8010"
+              label={t('Ports')}
+              description={t('Comma or space separated, ranges like 8000-8010')}
               style={{ flex: 1 }}
               miw={260}
               value={ports}
               onChange={(e) => setPorts(e.currentTarget.value)}
             />
             <NumberInput
-              label="Timeout, ms"
+              label={t('Timeout, ms')}
               w={120}
               min={200}
               max={30000}
@@ -171,12 +172,12 @@ export default function PortCheckPage(): React.JSX.Element {
               onChange={setTimeoutMs}
             />
             <Button type="submit" loading={busy} leftSection={<IconPlugConnected size={16} />}>
-              Check
+              {t('Check')}
             </Button>
           </Group>
           <Group gap={6}>
             <Text size="xs" c="dimmed">
-              Presets:
+              {t('Presets:')}
             </Text>
             {PRESETS.map(([label, value]) => (
               <Badge

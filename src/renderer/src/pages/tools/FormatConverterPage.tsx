@@ -1,4 +1,5 @@
 import { useSaved } from '../../saved'
+import { t } from '../../i18n'
 import { useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -116,10 +117,10 @@ export default function FormatConverterPage(): React.JSX.Element {
           value={from}
           onChange={(v) => v && setFrom(v as Format)}
           allowDeselect={false}
-          aria-label="Input format"
+          aria-label={t('Input format')}
         />
-        <Tooltip label="Use output as input">
-          <ActionIcon variant="light" disabled={!output} onClick={swap} aria-label="Swap">
+        <Tooltip label={t('Use output as input')}>
+          <ActionIcon variant="light" disabled={!output} onClick={swap} aria-label={t('Swap')}>
             <IconArrowsExchange size={18} />
           </ActionIcon>
         </Tooltip>
@@ -129,7 +130,7 @@ export default function FormatConverterPage(): React.JSX.Element {
           value={to}
           onChange={(v) => v && setTo(v as Format)}
           allowDeselect={false}
-          aria-label="Output format"
+          aria-label={t('Output format')}
         />
         <Select
           w={110}
@@ -137,20 +138,20 @@ export default function FormatConverterPage(): React.JSX.Element {
           data={['2', '4']}
           value={String(opts.indent)}
           onChange={(v) => v && set({ indent: Number(v) })}
-          leftSection={<Text size="xs">Indent</Text>}
+          leftSection={<Text size="xs">{t('Indent')}</Text>}
           leftSectionWidth={50}
           allowDeselect={false}
         />
         <Checkbox
           size="xs"
-          label="Sort keys"
+          label={t('Sort keys')}
           checked={opts.sortKeys}
           onChange={(e) => set({ sortKeys: e.currentTarget.checked })}
         />
         {to === 'json' && (
           <Checkbox
             size="xs"
-            label="Compact"
+            label={t('Compact')}
             checked={opts.compact}
             onChange={(e) => set({ compact: e.currentTarget.checked })}
           />
@@ -158,14 +159,14 @@ export default function FormatConverterPage(): React.JSX.Element {
         {to === 'xml' && (
           <Checkbox
             size="xs"
-            label="XML declaration"
+            label={t('XML declaration')}
             checked={opts.xmlDeclaration}
             onChange={(e) => set({ xmlDeclaration: e.currentTarget.checked })}
           />
         )}
         <Checkbox
           size="xs"
-          label="Wrap lines"
+          label={t('Wrap lines')}
           checked={wrap}
           onChange={(e) => setWrap(e.currentTarget.checked)}
         />
@@ -178,8 +179,8 @@ export default function FormatConverterPage(): React.JSX.Element {
       )}
 
       <SimpleGrid cols={2}>
-        <Editor label="Input" format={from} value={input} onChange={setInput} wrap={wrap} />
-        <Editor label="Output" format={to} value={output} wrap={wrap} />
+        <Editor label={t('Input')} format={from} value={input} onChange={setInput} wrap={wrap} />
+        <Editor label={t('Output')} format={to} value={output} wrap={wrap} />
       </SimpleGrid>
 
       <Group>
@@ -191,7 +192,7 @@ export default function FormatConverterPage(): React.JSX.Element {
           )}
         </CopyButton>
         <Button size="xs" variant="subtle" color="gray" onClick={() => setInput('')}>
-          Clear
+          {t('Clear')}
         </Button>
       </Group>
     </Stack>
