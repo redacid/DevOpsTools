@@ -17,8 +17,14 @@ linux:
     - deb
     - rpm
     - AppImage
-  maintainer: Serhii Rudenko (https://github.com/redacid/DevOpsTools)
+  maintainer: Serhii Rudenko <sr@ios.in.ua>
   category: Development
   synopsis: DevOps Tools Installer
+  syncDesktopName: true
 artifactName: ${name}_${version}_${arch}.${ext}
 npmRebuild: false
+deb:
+  packageCategory: devel
+rpm:
+  # Without this, /usr/lib/.build-id links clash with other Electron-based rpms (same binaries).
+  fpm: ['--rpm-rpmbuild-define', '_build_id_links none']

@@ -35,6 +35,13 @@ function createWindow(): void {
   }
 }
 
+// `devopstools --version` prints and exits without opening a window, so the Packages list can
+// check this app's own installed version like any other tool.
+if (process.argv.includes('--version')) {
+  process.stdout.write(`${app.getVersion()}\n`)
+  app.exit(0)
+}
+
 app.whenReady().then(() => {
   electronApp.setAppUserModelId('ua.in.ios.devopstools')
   app.on('browser-window-created', (_, window) => optimizer.watchWindowShortcuts(window))
