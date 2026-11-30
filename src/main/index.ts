@@ -14,7 +14,7 @@ function createWindow(): void {
     height: 864,
     show: false,
     autoHideMenuBar: true,
-    title: `DevOpsTools ${app.getVersion()}`,
+    title: `DevOpsTools ${app.getVersion()} (${__APP_COMMIT__})`,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -23,6 +23,8 @@ function createWindow(): void {
   })
 
   mainWindow.on('ready-to-show', () => mainWindow.show())
+  // Keep the version in the title instead of the page's <title>.
+  mainWindow.on('page-title-updated', (e) => e.preventDefault())
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
     shell.openExternal(details.url)
@@ -49,7 +51,7 @@ app.whenReady().then(() => {
 
   const settings = loadSettings()
   setLogLevel(settings.settings.log_level)
-  logger.i('app', `DevOpsTools ${app.getVersion()} started`)
+  logger.i('app', `DevOpsTools ${app.getVersion()} (${__APP_COMMIT__}) started`)
   loadTasks()
 
   registerIpc()

@@ -342,6 +342,11 @@ export default function App(): React.JSX.Element {
         <Group h="100%" px="md" gap="sm">
           <Burger opened={navOpened} onClick={toggle} size="sm" />
           <Title order={4}>DevOps Tools</Title>
+          <Tooltip label={`Version ${__APP_VERSION__}, commit ${__APP_COMMIT__}`}>
+            <Text size="xs" c="dimmed" ff="monospace" mt={3} ml={-6}>
+              v{__APP_VERSION__} · {__APP_COMMIT__}
+            </Text>
+          </Tooltip>
           <ThemeIcon variant="light" color={active.color} size="md" radius="md">
             <active.icon size={16} stroke={1.6} />
           </ThemeIcon>
