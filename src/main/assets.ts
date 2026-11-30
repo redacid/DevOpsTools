@@ -5,21 +5,18 @@ import { systemInfo } from './sysinfo'
 
 const DOWNLOADABLE = /\/download\/|\.(deb|rpm|tar\.gz|zip)$/
 
-/** Some projects put download links in release notes instead of assets. */
+/**
+ * Some projects put download links in release notes instead of assets. Each link is named after
+ * its file, since the install patterns (e.g. `*helm*linux*amd64.tar.gz`) match file names, not
+ * link text like "Linux amd64". Markdown link targets are found as plain URLs too.
+ */
 export function parseLinksFromReleaseNotes(body: string): { name: string; url: string }[] {
   const found = new Map<string, string>()
-  for (const [, text, url] of body.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
-    if (DOWNLOADABLE.test(url)) found.set(text, url)
-  }
-  // Bare URLs, skipping those already found as the target of a markdown link.
-  const linked = new Set(found.values())
-  for (const [url] of body.matchAll(/https?:\/\/[^\s)]+/g)) {
+  for (const [url] of body.matchAll(/https?:\/\/[^\s)\]]+/g)) {
     const file = url.split('/').pop()
-    if (file && DOWNLOADABLE.test(url) && !found.has(file) && !linked.has(url)) {
-      found.set(file, url)
-    }
+    if (file && DOWNLOADABLE.test(url) && !found.has(url)) found.set(url, file)
   }
-  return [...found].map(([name, url]) => ({ name, url }))
+  return [...found].map(([url, name]) => ({ name, url }))
 }
 
 export function getFileType(filename: string): AssetType {

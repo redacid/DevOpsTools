@@ -65,13 +65,28 @@ describe('releaseAssets', () => {
 })
 
 describe('parseLinksFromReleaseNotes', () => {
-  it('finds markdown and bare download links', () => {
+  it('finds markdown and bare download links once each, named by file', () => {
     const body = `[Debian](https://dl.example.com/v1/tool_amd64.deb)
-Also https://dl.example.com/download/tool-linux-amd64 and https://example.com/docs`
+Also https://dl.example.com/download/tool-linux-amd64 and https://example.com/docs
+Again https://dl.example.com/v1/tool_amd64.deb`
     expect(parseLinksFromReleaseNotes(body)).toEqual([
-      { name: 'Debian', url: 'https://dl.example.com/v1/tool_amd64.deb' },
+      { name: 'tool_amd64.deb', url: 'https://dl.example.com/v1/tool_amd64.deb' },
       { name: 'tool-linux-amd64', url: 'https://dl.example.com/download/tool-linux-amd64' }
     ])
+  })
+
+  // helm publishes binaries only as links in the notes: "- [Linux amd64](https://get.helm.sh/…)"
+  it('lets helm release-note links match the install patterns', () => {
+    const body = `## Installation and Upgrading
+
+- [Linux amd64](https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz) ([checksum](https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz.sha256sum) / d1c0)
+- [Linux arm64](https://get.helm.sh/helm-v4.3.2-linux-arm64.tar.gz) ([checksum](https://get.helm.sh/helm-v4.3.2-linux-arm64.tar.gz.sha256sum) / 0a1b)
+- [macOS amd64](https://get.helm.sh/helm-v4.3.2-darwin-amd64.tar.gz)`
+    const t = task('helm')
+    t.github!.parse_release_notes = true
+    const assets = rankAssets(t, releaseAssets(t, { tag_name: 'v4.3.2', body } as never))
+    expect(assets.map((a) => a.name)).toEqual(['helm-v4.3.2-linux-amd64.tar.gz'])
+    expect(assets[0].url).toBe('https://get.helm.sh/helm-v4.3.2-linux-amd64.tar.gz')
   })
 })
 
