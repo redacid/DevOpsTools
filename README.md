@@ -11,18 +11,23 @@ branch. Configuration is compatible with it: `~/.devopstools/settings.json` and
 ## Features
 
 - **Packages**: install or update tools from GitHub releases (deb, rpm, archive or binary,
-  picked for this system) or package links; installed vs selected vs latest versions; update
-  everything outdated in one go (the menu shows how many); download the package list from the
-  `tasks` branch
-- **Network**: subnet calculator, WHOIS, DNS lookup (with resolver comparison), port check,
-  TLS certificate chain
+  picked for this system) or package links (optionally checksum-verified); quick add from a
+  GitHub URL; update everything outdated in one go; uninstall and roll back to one of the last
+  3 versions; background checks with desktop notifications and a tray icon
+- **System information**: OS and hardware, network interfaces, routes, listening ports with
+  their processes, DNS servers, ARP table
+- **Network**: subnet calculator with VLSM planner and CIDR overlap check, WHOIS, DNS lookup
+  (with resolver comparison), port check, ping and traceroute, TLS certificate chain, HTTP
+  client with timing breakdown
 - **Security**: JWT decoder and signature check, hashes and checksums, password / UUID /
   secret / SSH key generators, Kubernetes Secret decoder and builder
 - **Data & text**: format converter (JSON, JSONL, YAML, XML, TOML, INI, .env, CSV, TSV), text
-  and JSON/YAML diff, regex tester with pattern generation, Base64, number bases, Unix
-  timestamps, cron expressions
-- **Other**: colour picker with screen eyedropper, spiral antenna calculator
-- Ctrl+K to jump to any page; light / dark / system theme
+  and JSON/YAML diff, regex tester with pattern generation, Base64, URL encoding and parsing,
+  number bases, units and transfer time, Unix timestamps, cron expressions
+- **Other**: colour picker with screen eyedropper, QR codes (text, Wi-Fi), spiral antenna
+  calculator
+- Ctrl+K (or a global shortcut) to jump to any page, favorites and recent tools, light / dark /
+  system theme, English and Ukrainian
 - Updates itself (deb, rpm or AppImage): checks at startup and every 2 hours, then asks,
   installs automatically or stays off, as chosen in Settings
 - System information, logs, settings
