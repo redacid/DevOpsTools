@@ -1,5 +1,16 @@
-import { useState, type ComponentType } from 'react'
-import { AppShell, Burger, Group, NavLink, ScrollArea, Text, ThemeIcon, Title } from '@mantine/core'
+import { lazy, Suspense, useState, type ComponentType } from 'react'
+import {
+  AppShell,
+  Burger,
+  Center,
+  Group,
+  Loader,
+  NavLink,
+  ScrollArea,
+  Text,
+  ThemeIcon,
+  Title
+} from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import {
   IconAntenna,
@@ -20,15 +31,17 @@ import SystemInfoPage from './pages/SystemInfoPage'
 import LogsPage from './pages/LogsPage'
 import SettingsPage from './pages/SettingsPage'
 import TasksPage from './pages/tasks/TasksPage'
-import SubnetCalculatorPage from './pages/tools/SubnetCalculatorPage'
-import WhoisPage from './pages/tools/WhoisPage'
-import Base64Page from './pages/tools/Base64Page'
-import FormatConverterPage from './pages/tools/FormatConverterPage'
-import RegexTesterPage from './pages/tools/RegexTesterPage'
-import NumberBaseConverterPage from './pages/tools/NumberBaseConverterPage'
-import SpiralAntennaPage from './pages/tools/SpiralAntennaPage'
-import ColorPickerPage from './pages/tools/ColorPickerPage'
 import SudoPrompt from './SudoPrompt'
+
+// Tools are loaded on first open so their editors and parsers don't slow down startup.
+const SubnetCalculatorPage = lazy(() => import('./pages/tools/SubnetCalculatorPage'))
+const WhoisPage = lazy(() => import('./pages/tools/WhoisPage'))
+const Base64Page = lazy(() => import('./pages/tools/Base64Page'))
+const FormatConverterPage = lazy(() => import('./pages/tools/FormatConverterPage'))
+const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
+const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
+const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
+const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
 
 interface Page {
   id: string
@@ -39,9 +52,20 @@ interface Page {
   color: string
 }
 
-const SECTIONS: { title: string; pages: Page[] }[] = [
+interface Section {
+  title: string
+  /**
+   * Keep pages mounted (hidden) after leaving them, so their input survives switching pages.
+   * Installer pages remount instead, to reload tasks and settings from disk.
+   */
+  keepAlive: boolean
+  pages: Page[]
+}
+
+const SECTIONS: Section[] = [
   {
     title: 'Installer',
+    keepAlive: false,
     pages: [
       { id: 'packages', label: 'Packages', icon: IconPackage, component: TasksPage, color: 'blue' },
       {
@@ -63,6 +87,7 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
   },
   {
     title: 'Tools',
+    keepAlive: true,
     pages: [
       {
         id: 'subnet',
@@ -124,13 +149,31 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
   }
 ]
 
-const ALL_PAGES = SECTIONS.flatMap((s) => s.pages)
+const ALL_PAGES = SECTIONS.flatMap((s) => s.pages.map((p) => ({ ...p, keepAlive: s.keepAlive })))
+
+const loading = (
+  <Center h={200}>
+    <Loader size="sm" />
+  </Center>
+)
 
 export default function App(): React.JSX.Element {
   const [activeId, setActiveId] = useState('packages')
+  // Kept-alive pages opened so far; they stay mounted while hidden.
+  const [opened, setOpened] = useState<string[]>([])
   const [navOpened, { toggle }] = useDisclosure(true)
   const active = ALL_PAGES.find((p) => p.id === activeId) ?? ALL_PAGES[0]
-  const Content = active.component
+
+  const open = (id: string): void => {
+    setActiveId(id)
+    if (ALL_PAGES.find((p) => p.id === id)?.keepAlive) {
+      setOpened((o) => (o.includes(id) ? o : [...o, id]))
+    }
+  }
+
+  const mounted = ALL_PAGES.filter((p) =>
+    p.keepAlive ? opened.includes(p.id) || p.id === activeId : p.id === activeId
+  )
 
   return (
     <AppShell
@@ -170,9 +213,9 @@ export default function App(): React.JSX.Element {
                   color={p.color}
                   variant="light"
                   active={p.id === activeId}
+                  onClick={() => open(p.id)}
                   style={{ borderRadius: 'var(--mantine-radius-md)' }}
                   mb={2}
-                  onClick={() => setActiveId(p.id)}
                 />
               ))}
             </div>
@@ -181,7 +224,13 @@ export default function App(): React.JSX.Element {
       </AppShell.Navbar>
 
       <AppShell.Main>
-        <Content />
+        {mounted.map((p) => (
+          <div key={p.id} style={{ display: p.id === activeId ? undefined : 'none' }}>
+            <Suspense fallback={loading}>
+              <p.component />
+            </Suspense>
+          </div>
+        ))}
       </AppShell.Main>
       <SudoPrompt />
     </AppShell>
