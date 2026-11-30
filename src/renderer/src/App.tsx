@@ -26,6 +26,7 @@ import WhoisPage from './pages/tools/WhoisPage'
 import Base64Page from './pages/tools/Base64Page'
 import FormatConverterPage from './pages/tools/FormatConverterPage'
 import RegexTesterPage from './pages/tools/RegexTesterPage'
+import NumberBaseConverterPage from './pages/tools/NumberBaseConverterPage'
 import SudoPrompt from './SudoPrompt'
 
 interface Page {
@@ -64,7 +65,12 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
         component: FormatConverterPage
       },
       { id: 'regex', label: 'Regex Tester', icon: IconRegex, component: RegexTesterPage },
-      { id: 'numbase', label: 'Number Base Converter', icon: IconBinary },
+      {
+        id: 'numbase',
+        label: 'Number Base Converter',
+        icon: IconBinary,
+        component: NumberBaseConverterPage
+      },
       { id: 'antenna', label: 'Spiral Antenna Calculator', icon: IconAntenna }
     ]
   }
