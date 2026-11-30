@@ -41,6 +41,8 @@ import {
   IconPlugConnected,
   IconCalendarTime,
   IconClockHour4,
+  IconFingerprint,
+  IconDice5,
   type Icon
 } from '@tabler/icons-react'
 import SystemInfoPage from './pages/SystemInfoPage'
@@ -60,6 +62,8 @@ const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
 const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
 const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
 const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
+const GeneratorsPage = lazy(() => import('./pages/tools/GeneratorsPage'))
+const HashPage = lazy(() => import('./pages/tools/HashPage'))
 const TimestampPage = lazy(() => import('./pages/tools/TimestampPage'))
 const CronPage = lazy(() => import('./pages/tools/CronPage'))
 const PortCheckPage = lazy(() => import('./pages/tools/PortCheckPage'))
@@ -168,6 +172,20 @@ const SECTIONS: Section[] = [
         icon: IconAntenna,
         component: SpiralAntennaPage,
         color: 'red'
+      },
+      {
+        id: 'generators',
+        label: 'Generators',
+        icon: IconDice5,
+        component: GeneratorsPage,
+        color: 'pink'
+      },
+      {
+        id: 'hash',
+        label: 'Hash & Checksum',
+        icon: IconFingerprint,
+        component: HashPage,
+        color: 'teal'
       },
       {
         id: 'timestamp',

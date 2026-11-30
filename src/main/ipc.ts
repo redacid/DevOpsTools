@@ -1,6 +1,7 @@
-import { ipcMain } from 'electron'
+import { BrowserWindow, dialog, ipcMain } from 'electron'
 import type { DnsType, InstallPlan, LoadStrategy, Settings, Task } from '../shared/types'
 import { getInstallableAssets } from './assets'
+import { generateSshKey, hashFile, hashText } from './cryptotools'
 import { lookup } from './dns'
 import { answerPasswordPrompt } from './elevate'
 import { installTask, planInstall } from './installer'
@@ -44,6 +45,16 @@ export function registerIpc(): void {
   ipcMain.handle('dns:lookup', (_e, name: string, types: DnsType[], server?: string) =>
     lookup(name, types, server)
   )
+  ipcMain.handle('hash:text', (_e, text: string, key?: string) => hashText(text, key))
+  ipcMain.handle('hash:file', (_e, path: string) => hashFile(path))
+  ipcMain.handle('ssh:generate', (_e, comment: string) => generateSshKey(comment))
+  ipcMain.handle('dialog:openFile', async (e) => {
+    const win = BrowserWindow.fromWebContents(e.sender)
+    const r = await (win
+      ? dialog.showOpenDialog(win, { properties: ['openFile'] })
+      : dialog.showOpenDialog({ properties: ['openFile'] }))
+    return r.canceled ? undefined : r.filePaths[0]
+  })
   ipcMain.handle('tls:parsePem', (_e, text: string) => parsePem(text))
   ipcMain.handle('net:checkPort', (_e, host: string, port: number, timeoutMs?: number) =>
     checkPort(host, port, timeoutMs)

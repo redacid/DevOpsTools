@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type {
   CertInfo,
   DnsAnswer,
@@ -49,6 +49,23 @@ const api = {
     inspect: (host: string, port: number, servername?: string): Promise<TlsResult> =>
       ipcRenderer.invoke('tls:inspect', host, port, servername),
     parsePem: (text: string): Promise<CertInfo[]> => ipcRenderer.invoke('tls:parsePem', text)
+  },
+  hash: {
+    text: (text: string, key?: string): Promise<Record<string, string>> =>
+      ipcRenderer.invoke('hash:text', text, key),
+    file: (path: string): Promise<{ size: number; digests: Record<string, string> }> =>
+      ipcRenderer.invoke('hash:file', path)
+  },
+  ssh: {
+    generate: (
+      comment: string
+    ): Promise<{ publicKey: string; privateKey: string; fingerprint: string }> =>
+      ipcRenderer.invoke('ssh:generate', comment)
+  },
+  files: {
+    /** Path of a file dropped onto the page. */
+    pathFor: (file: File): string => webUtils.getPathForFile(file),
+    open: (): Promise<string | undefined> => ipcRenderer.invoke('dialog:openFile')
   },
   dns: {
     lookup: (name: string, types: DnsType[], server?: string): Promise<DnsAnswer[]> =>
