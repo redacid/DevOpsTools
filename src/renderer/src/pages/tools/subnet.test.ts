@@ -45,3 +45,67 @@ describe('parsePrefix', () => {
     expect(() => parsePrefix('255.0.255.0')).toThrow(/contiguous/)
   })
 })
+
+import { allocate, cidr, findOverlaps, parseCidr, prefixForHosts, splitEqual } from './subnet'
+
+describe('planner', () => {
+  it('parses aligned CIDRs only', () => {
+    expect(parseCidr('10.0.0.0/16')).toEqual({ network: 0x0a000000, prefix: 16 })
+    expect(() => parseCidr('10.0.1.0/16')).toThrow(/host bits set; the network is 10.0.0.0\/16/)
+    expect(() => parseCidr('10.0.0.0')).toThrow(/needs a prefix/)
+  })
+
+  it('sizes subnets for host counts', () => {
+    expect(prefixForHosts(254)).toBe(24)
+    expect(prefixForHosts(255)).toBe(23)
+    expect(prefixForHosts(2)).toBe(30)
+    expect(prefixForHosts(1)).toBe(32)
+  })
+
+  it('allocates VLSM, largest first, in address order', () => {
+    const a = allocate(parseCidr('10.0.0.0/24'), [
+      { name: 'dmz', hosts: 10 },
+      { name: 'users', hosts: 100 },
+      { name: 'p2p', hosts: 2 }
+    ])
+    expect(a.map((x) => `${x.name} ${cidr(x)}`)).toEqual([
+      'users 10.0.0.0/25',
+      'dmz 10.0.0.128/28',
+      'p2p 10.0.0.144/30'
+    ])
+    expect(() => allocate(parseCidr('10.0.0.0/24'), [{ name: 'big', hosts: 300 }])).toThrow(
+      /larger than/
+    )
+    expect(() =>
+      allocate(parseCidr('10.0.0.0/24'), [
+        { name: 'a', hosts: 120 },
+        { name: 'b', hosts: 120 },
+        { name: 'c', hosts: 2 }
+      ])
+    ).toThrow(/c \(\/30\) does not fit/)
+  })
+
+  it('splits evenly', () => {
+    expect(splitEqual(parseCidr('10.0.0.0/22'), 3).map(cidr)).toEqual([
+      '10.0.0.0/24',
+      '10.0.1.0/24',
+      '10.0.2.0/24',
+      '10.0.3.0/24'
+    ])
+  })
+
+  it('finds overlapping CIDRs', () => {
+    const r = findOverlaps([
+      '10.0.0.0/16  # vpc',
+      '10.0.4.0/22',
+      '192.168.0.0/24',
+      '10.0.4.0/22',
+      '172.16.0.0/12'
+    ])
+    expect(r.overlaps).toEqual([
+      { a: '10.0.0.0/16', b: '10.0.4.0/22', kind: 'contains' },
+      { a: '10.0.0.0/16', b: '10.0.4.0/22', kind: 'contains' },
+      { a: '10.0.4.0/22', b: '10.0.4.0/22', kind: 'same' }
+    ])
+  })
+})

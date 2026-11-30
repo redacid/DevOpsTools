@@ -6,6 +6,7 @@ import {
   Card,
   CopyButton,
   Group,
+  SegmentedControl,
   SimpleGrid,
   Stack,
   Table,
@@ -15,6 +16,7 @@ import {
   UnstyledButton
 } from '@mantine/core'
 import { IconCheck, IconCopy } from '@tabler/icons-react'
+import { OverlapCheck, SubnetPlanner } from './SubnetPlanner'
 import { calculateSubnet, Subnet, toIp } from './subnet'
 
 const NET = 'var(--mantine-color-blue-filled)'
@@ -181,7 +183,7 @@ function SubnetView({
   )
 }
 
-export default function SubnetCalculatorPage(): React.JSX.Element {
+function Calculator(): React.JSX.Element {
   const [ip, setIp] = useState('192.168.1.1')
   const [mask, setMask] = useState('24')
 
@@ -252,6 +254,27 @@ export default function SubnetCalculatorPage(): React.JSX.Element {
           </Card>
         </>
       )}
+    </Stack>
+  )
+}
+
+export default function SubnetCalculatorPage(): React.JSX.Element {
+  const [view, setView] = useState('calc')
+  return (
+    <Stack maw={1000}>
+      <SegmentedControl
+        w={420}
+        value={view}
+        onChange={setView}
+        data={[
+          { value: 'calc', label: 'Calculator' },
+          { value: 'plan', label: 'Planner' },
+          { value: 'overlap', label: 'Overlaps' }
+        ]}
+      />
+      {view === 'calc' && <Calculator />}
+      {view === 'plan' && <SubnetPlanner />}
+      {view === 'overlap' && <OverlapCheck />}
     </Stack>
   )
 }
