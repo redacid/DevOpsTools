@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from 'react'
-import { AppShell, Burger, Group, NavLink, ScrollArea, Text, Title } from '@mantine/core'
+import { AppShell, Burger, Group, NavLink, ScrollArea, Text, ThemeIcon, Title } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import {
   IconAntenna,
@@ -35,16 +35,30 @@ interface Page {
   label: string
   icon: Icon
   component: ComponentType
+  /** Mantine palette colour for the icon and active highlight. */
+  color: string
 }
 
 const SECTIONS: { title: string; pages: Page[] }[] = [
   {
     title: 'Installer',
     pages: [
-      { id: 'packages', label: 'Packages', icon: IconPackage, component: TasksPage },
-      { id: 'sysinfo', label: 'System information', icon: IconCpu, component: SystemInfoPage },
-      { id: 'logs', label: 'Logs', icon: IconListDetails, component: LogsPage },
-      { id: 'settings', label: 'Settings', icon: IconSettings, component: SettingsPage }
+      { id: 'packages', label: 'Packages', icon: IconPackage, component: TasksPage, color: 'blue' },
+      {
+        id: 'sysinfo',
+        label: 'System information',
+        icon: IconCpu,
+        component: SystemInfoPage,
+        color: 'cyan'
+      },
+      { id: 'logs', label: 'Logs', icon: IconListDetails, component: LogsPage, color: 'indigo' },
+      {
+        id: 'settings',
+        label: 'Settings',
+        icon: IconSettings,
+        component: SettingsPage,
+        color: 'gray'
+      }
     ]
   },
   {
@@ -54,29 +68,57 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
         id: 'subnet',
         label: 'Subnet Calculator',
         icon: IconNetwork,
-        component: SubnetCalculatorPage
+        component: SubnetCalculatorPage,
+        color: 'teal'
       },
-      { id: 'whois', label: 'WHOIS Lookup', icon: IconWorldSearch, component: WhoisPage },
-      { id: 'base64', label: 'Base64 Tool', icon: IconTransform, component: Base64Page },
-      { id: 'color', label: 'Color Picker', icon: IconColorPicker, component: ColorPickerPage },
+      {
+        id: 'whois',
+        label: 'WHOIS Lookup',
+        icon: IconWorldSearch,
+        component: WhoisPage,
+        color: 'violet'
+      },
+      {
+        id: 'base64',
+        label: 'Base64 Tool',
+        icon: IconTransform,
+        component: Base64Page,
+        color: 'orange'
+      },
+      {
+        id: 'color',
+        label: 'Color Picker',
+        icon: IconColorPicker,
+        component: ColorPickerPage,
+        color: 'pink'
+      },
       {
         id: 'converter',
         label: 'Format Converter',
         icon: IconFileCode,
-        component: FormatConverterPage
+        component: FormatConverterPage,
+        color: 'yellow'
       },
-      { id: 'regex', label: 'Regex Tester', icon: IconRegex, component: RegexTesterPage },
+      {
+        id: 'regex',
+        label: 'Regex Tester',
+        icon: IconRegex,
+        component: RegexTesterPage,
+        color: 'grape'
+      },
       {
         id: 'numbase',
         label: 'Number Base Converter',
         icon: IconBinary,
-        component: NumberBaseConverterPage
+        component: NumberBaseConverterPage,
+        color: 'lime'
       },
       {
         id: 'antenna',
         label: 'Spiral Antenna Calculator',
         icon: IconAntenna,
-        component: SpiralAntennaPage
+        component: SpiralAntennaPage,
+        color: 'red'
       }
     ]
   }
@@ -100,7 +142,10 @@ export default function App(): React.JSX.Element {
         <Group h="100%" px="md" gap="sm">
           <Burger opened={navOpened} onClick={toggle} size="sm" />
           <Title order={4}>DevOps Tools</Title>
-          <Text c="dimmed" size="sm">
+          <ThemeIcon variant="light" color={active.color} size="md" radius="md">
+            <active.icon size={16} stroke={1.6} />
+          </ThemeIcon>
+          <Text c="dimmed" size="sm" ml={-4}>
             {active.label}
           </Text>
         </Group>
@@ -117,8 +162,16 @@ export default function App(): React.JSX.Element {
                 <NavLink
                   key={p.id}
                   label={p.label}
-                  leftSection={<p.icon size={18} stroke={1.5} />}
+                  leftSection={
+                    <ThemeIcon variant="light" color={p.color} size={28} radius="md">
+                      <p.icon size={18} stroke={1.6} />
+                    </ThemeIcon>
+                  }
+                  color={p.color}
+                  variant="light"
                   active={p.id === activeId}
+                  style={{ borderRadius: 'var(--mantine-radius-md)' }}
+                  mb={2}
                   onClick={() => setActiveId(p.id)}
                 />
               ))}
