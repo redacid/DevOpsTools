@@ -6,7 +6,6 @@ import {
   Checkbox,
   CopyButton,
   Group,
-  SegmentedControl,
   Select,
   SimpleGrid,
   Stack,
@@ -19,16 +18,28 @@ import CodeMirror, { EditorView, type Extension } from '@uiw/react-codemirror'
 import { json } from '@codemirror/lang-json'
 import { yaml } from '@codemirror/lang-yaml'
 import { xml } from '@codemirror/lang-xml'
-import { convert, type ConvertOptions, type Format } from './convert'
+import { StreamLanguage } from '@codemirror/language'
+import { properties } from '@codemirror/legacy-modes/mode/properties'
+import { toml } from '@codemirror/legacy-modes/mode/toml'
+import { convert, FORMAT_LABELS, type ConvertOptions, type Format } from './convert'
 
-const FORMATS = [
-  { value: 'json', label: 'JSON' },
-  { value: 'jsonl', label: 'JSONL' },
-  { value: 'yaml', label: 'YAML' },
-  { value: 'xml', label: 'XML' }
-]
+const FORMATS = Object.entries(FORMAT_LABELS).map(([value, label]) => ({ value, label }))
 
-const LANG: Record<Format, () => Extension> = { json, jsonl: json, yaml, xml }
+const tomlLang = (): Extension => StreamLanguage.define(toml)
+const propertiesLang = (): Extension => StreamLanguage.define(properties)
+const plain = (): Extension => []
+
+const LANG: Record<Format, () => Extension> = {
+  json,
+  jsonl: json,
+  yaml,
+  xml,
+  toml: tomlLang,
+  ini: propertiesLang,
+  env: propertiesLang,
+  csv: plain,
+  tsv: plain
+}
 
 const SAMPLE = `{
   "apiVersion": "v1",
@@ -67,7 +78,7 @@ function Editor(props: {
   )
 }
 
-export default function JsonConverterPage(): React.JSX.Element {
+export default function FormatConverterPage(): React.JSX.Element {
   const [input, setInput] = useState(SAMPLE)
   const [from, setFrom] = useState<Format>('json')
   const [to, setTo] = useState<Format>('yaml')
@@ -98,13 +109,27 @@ export default function JsonConverterPage(): React.JSX.Element {
   return (
     <Stack gap="sm">
       <Group gap="lg">
-        <SegmentedControl data={FORMATS} value={from} onChange={(v) => setFrom(v as Format)} />
+        <Select
+          w={110}
+          data={FORMATS}
+          value={from}
+          onChange={(v) => v && setFrom(v as Format)}
+          allowDeselect={false}
+          aria-label="Input format"
+        />
         <Tooltip label="Use output as input">
           <ActionIcon variant="light" disabled={!output} onClick={swap} aria-label="Swap">
             <IconArrowsExchange size={18} />
           </ActionIcon>
         </Tooltip>
-        <SegmentedControl data={FORMATS} value={to} onChange={(v) => setTo(v as Format)} />
+        <Select
+          w={110}
+          data={FORMATS}
+          value={to}
+          onChange={(v) => v && setTo(v as Format)}
+          allowDeselect={false}
+          aria-label="Output format"
+        />
         <Select
           w={110}
           size="xs"
