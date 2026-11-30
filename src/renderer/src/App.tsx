@@ -24,6 +24,7 @@ import TasksPage from './pages/tasks/TasksPage'
 import SubnetCalculatorPage from './pages/tools/SubnetCalculatorPage'
 import WhoisPage from './pages/tools/WhoisPage'
 import Base64Page from './pages/tools/Base64Page'
+import JsonConverterPage from './pages/tools/JsonConverterPage'
 import SudoPrompt from './SudoPrompt'
 
 interface Page {
@@ -55,7 +56,7 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
       { id: 'whois', label: 'WHOIS Lookup', icon: IconWorldSearch, component: WhoisPage },
       { id: 'base64', label: 'Base64 Tool', icon: IconTransform, component: Base64Page },
       { id: 'color', label: 'Color Picker', icon: IconColorPicker },
-      { id: 'json', label: 'JSON Converter', icon: IconFileCode },
+      { id: 'json', label: 'JSON Converter', icon: IconFileCode, component: JsonConverterPage },
       { id: 'regex', label: 'Regex Tester', icon: IconRegex },
       { id: 'numbase', label: 'Number Base Converter', icon: IconBinary },
       { id: 'antenna', label: 'Spiral Antenna Calculator', icon: IconAntenna }
