@@ -1,30 +1,38 @@
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import {
+  ActionIcon,
   AppShell,
   Badge,
+  Button,
   Burger,
   Center,
   Group,
+  Kbd,
   Loader,
   NavLink,
   ScrollArea,
   Text,
   ThemeIcon,
   Title,
-  Tooltip
+  Tooltip,
+  useMantineColorScheme
 } from '@mantine/core'
-import { useDisclosure } from '@mantine/hooks'
+import { useDisclosure, useHotkeys } from '@mantine/hooks'
 import {
   IconAntenna,
   IconBinary,
   IconColorPicker,
   IconCpu,
+  IconDeviceDesktop,
   IconFileCode,
   IconPackage,
   IconListDetails,
+  IconMoon,
   IconNetwork,
   IconRegex,
+  IconSearch,
   IconSettings,
+  IconSun,
   IconTransform,
   IconWorldSearch,
   type Icon
@@ -34,6 +42,7 @@ import LogsPage from './pages/LogsPage'
 import SettingsPage from './pages/SettingsPage'
 import TasksPage from './pages/tasks/TasksPage'
 import SudoPrompt from './SudoPrompt'
+import CommandPalette from './CommandPalette'
 import { checkUpdates, useUpdateCount } from './updates'
 
 // Tools are loaded on first open so their editors and parsers don't slow down startup.
@@ -152,7 +161,35 @@ const SECTIONS: Section[] = [
   }
 ]
 
-const ALL_PAGES = SECTIONS.flatMap((s) => s.pages.map((p) => ({ ...p, keepAlive: s.keepAlive })))
+const ALL_PAGES = SECTIONS.flatMap((s) =>
+  s.pages.map((p) => ({ ...p, keepAlive: s.keepAlive, section: s.title }))
+)
+
+const SCHEMES = [
+  { value: 'auto', label: 'System theme', icon: IconDeviceDesktop },
+  { value: 'light', label: 'Light theme', icon: IconSun },
+  { value: 'dark', label: 'Dark theme', icon: IconMoon }
+] as const
+
+/** Cycles system → light → dark; Mantine keeps the choice in localStorage. */
+function ThemeToggle(): React.JSX.Element {
+  const { colorScheme, setColorScheme } = useMantineColorScheme()
+  const i = SCHEMES.findIndex((s) => s.value === colorScheme)
+  const cur = SCHEMES[Math.max(0, i)]
+  const next = SCHEMES[(Math.max(0, i) + 1) % SCHEMES.length]
+  return (
+    <Tooltip label={`${cur.label} · click for ${next.label.toLowerCase()}`}>
+      <ActionIcon
+        variant="default"
+        size="lg"
+        onClick={() => setColorScheme(next.value)}
+        aria-label="Theme"
+      >
+        <cur.icon size={18} stroke={1.6} />
+      </ActionIcon>
+    </Tooltip>
+  )
+}
 
 const loading = (
   <Center h={200}>
@@ -166,6 +203,9 @@ export default function App(): React.JSX.Element {
   const [opened, setOpened] = useState<string[]>([])
   const [navOpened, { toggle }] = useDisclosure(true)
   const updates = useUpdateCount()
+  const [paletteOpened, palette] = useDisclosure(false)
+  // Also from inside text fields: tools are mostly inputs.
+  useHotkeys([['mod+K', palette.toggle]], [])
 
   useEffect(() => {
     checkUpdates()
@@ -196,9 +236,21 @@ export default function App(): React.JSX.Element {
           <ThemeIcon variant="light" color={active.color} size="md" radius="md">
             <active.icon size={16} stroke={1.6} />
           </ThemeIcon>
-          <Text c="dimmed" size="sm" ml={-4}>
+          <Text c="dimmed" size="sm" ml={-4} style={{ flex: 1 }}>
             {active.label}
           </Text>
+          <Button
+            variant="default"
+            size="xs"
+            leftSection={<IconSearch size={14} />}
+            rightSection={<Kbd size="xs">Ctrl K</Kbd>}
+            onClick={palette.open}
+            c="dimmed"
+            fw={400}
+          >
+            Go to page
+          </Button>
+          <ThemeToggle />
         </Group>
       </AppShell.Header>
 
@@ -250,6 +302,12 @@ export default function App(): React.JSX.Element {
         ))}
       </AppShell.Main>
       <SudoPrompt />
+      <CommandPalette
+        opened={paletteOpened}
+        items={ALL_PAGES}
+        onClose={palette.close}
+        onPick={open}
+      />
     </AppShell>
   )
 }
