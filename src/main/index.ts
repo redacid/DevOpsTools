@@ -5,10 +5,11 @@ import icon from '../../resources/icon.png?asset'
 import { registerIpc } from './ipc'
 import { logger, setLogLevel } from './logger'
 import { startUpdateChecks } from './selfupdate'
+import { setupTray, showWindow } from './tray'
 import { loadSettings } from './settings'
 import { loadTasks } from './tasks'
 
-function createWindow(): void {
+function createWindow(): BrowserWindow {
   const mainWindow = new BrowserWindow({
     width: 1280,
     height: 864,
@@ -36,6 +37,7 @@ function createWindow(): void {
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
+  return mainWindow
 }
 
 // `devopstools --version` prints and exits without opening a window, so the Packages list can
@@ -43,6 +45,13 @@ function createWindow(): void {
 if (process.argv.includes('--version')) {
   process.stdout.write(`${app.getVersion()}\n`)
   app.exit(0)
+}
+
+// One instance: a second launch (e.g. from the menu while hidden in the tray) shows the first.
+if (!process.argv.includes('--version') && !app.requestSingleInstanceLock()) {
+  app.exit(0)
+} else {
+  app.on('second-instance', () => showWindow())
 }
 
 app.whenReady().then(() => {
@@ -55,7 +64,7 @@ app.whenReady().then(() => {
   loadTasks()
 
   registerIpc()
-  createWindow()
+  setupTray(createWindow())
   startUpdateChecks()
 
   app.on('activate', () => {

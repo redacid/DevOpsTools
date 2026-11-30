@@ -3,6 +3,7 @@ import {
   Alert,
   Button,
   Card,
+  Checkbox,
   Group,
   JsonInput,
   Loader,
@@ -142,6 +143,25 @@ export default function SettingsPage(): React.JSX.Element {
           </Stack>
         </Radio.Group>
         <UpdateStatus />
+      </Card>
+      <Card withBorder p="sm">
+        <Text size="sm" fw={500} mb="xs">
+          Background
+        </Text>
+        <Stack gap="xs">
+          <Checkbox
+            label="Notify about package updates"
+            description="Desktop notification when new versions of your packages appear (checked every 2 hours)"
+            checked={s.notify_package_updates ?? true}
+            onChange={(e) => set({ notify_package_updates: e.currentTarget.checked })}
+          />
+          <Checkbox
+            label="Keep running in the tray when the window is closed"
+            description="Quit from the tray menu. Needs a desktop with a system tray"
+            checked={s.tray_on_close ?? false}
+            onChange={(e) => set({ tray_on_close: e.currentTarget.checked })}
+          />
+        </Stack>
       </Card>
       <JsonInput
         label="Application patterns"

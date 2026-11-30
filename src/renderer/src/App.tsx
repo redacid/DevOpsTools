@@ -54,7 +54,7 @@ import TasksPage from './pages/tasks/TasksPage'
 import SudoPrompt from './SudoPrompt'
 import CommandPalette from './CommandPalette'
 import UpdateNotifier from './UpdateNotifier'
-import { checkUpdates, useUpdateCount } from './updates'
+import { setUpdateCount, useUpdateCount } from './updates'
 
 // Tools are loaded on first open so their editors and parsers don't slow down startup.
 const SubnetCalculatorPage = lazy(() => import('./pages/tools/SubnetCalculatorPage'))
@@ -316,9 +316,12 @@ export default function App(): React.JSX.Element {
   // Also from inside text fields: tools are mostly inputs.
   useHotkeys([['mod+K', palette.toggle]], [])
 
+  // The main process checks packages in the background and pushes the count.
   useEffect(() => {
-    checkUpdates()
+    window.api.packages.updateCount().then((n) => n && setUpdateCount(n))
+    return window.api.packages.onUpdateCount(setUpdateCount)
   }, [])
+
   const active = ALL_PAGES.find((p) => p.id === activeId) ?? ALL_PAGES[0]
 
   const open = (id: string): void => {
@@ -327,6 +330,9 @@ export default function App(): React.JSX.Element {
       setOpened((o) => (o.includes(id) ? o : [...o, id]))
     }
   }
+
+  // Tray menu and notifications can ask for a page.
+  useEffect(() => window.api.onNavigate((id) => open(id)))
 
   const mounted = ALL_PAGES.filter((p) =>
     p.keepAlive ? opened.includes(p.id) || p.id === activeId : p.id === activeId

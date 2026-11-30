@@ -26,6 +26,10 @@ export interface Settings {
     package_installers: Record<string, Record<string, string>>
     /** Self-update: off, notify (ask before updating) or auto. Missing in older files = notify. */
     update_mode?: UpdateMode
+    /** Closing the window keeps the app in the tray (default off) */
+    tray_on_close?: boolean
+    /** Desktop notification when package updates appear (default on) */
+    notify_package_updates?: boolean
   }
 }
 

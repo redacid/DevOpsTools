@@ -25,6 +25,7 @@ import {
   restart
 } from './selfupdate'
 import { getSettings, saveSettings } from './settings'
+import { checkPackageUpdates, packageUpdateCount } from './tray'
 import { getSystemInfo } from './sysinfo'
 import { addTask, downloadTasks, getTasks, removeTask, updateTask } from './tasks'
 import { getInstalledVersion } from './version'
@@ -56,6 +57,8 @@ export function registerIpc(): void {
   ipcMain.handle('tasks:download', (_e, strategy: LoadStrategy) => downloadTasks(strategy))
   ipcMain.handle('tasks:installedVersion', (_e, task: Task) => getInstalledVersion(task))
 
+  ipcMain.handle('packages:updateCount', () => packageUpdateCount())
+  ipcMain.handle('packages:checkUpdates', async () => (await checkPackageUpdates()).length)
   ipcMain.handle('tasks:history', (_e, name: string) => ({
     records: listInstalls(name),
     size: historySize(name)

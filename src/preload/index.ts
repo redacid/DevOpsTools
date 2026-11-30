@@ -96,6 +96,22 @@ const api = {
     assets: (t: Task, tag: string): Promise<ReleaseAsset[]> =>
       ipcRenderer.invoke('github:assets', t, tag)
   },
+  packages: {
+    /** Outdated package count from the main process' background check. */
+    updateCount: (): Promise<number> => ipcRenderer.invoke('packages:updateCount'),
+    checkUpdates: (): Promise<number> => ipcRenderer.invoke('packages:checkUpdates'),
+    onUpdateCount: (cb: (n: number) => void): (() => void) => {
+      const l = (_: unknown, n: number): void => cb(n)
+      ipcRenderer.on('packages:updates', l)
+      return () => ipcRenderer.removeListener('packages:updates', l)
+    }
+  },
+  /** Page to open, sent from the tray menu or a notification. */
+  onNavigate: (cb: (page: string) => void): (() => void) => {
+    const l = (_: unknown, page: string): void => cb(page)
+    ipcRenderer.on('nav:open', l)
+    return () => ipcRenderer.removeListener('nav:open', l)
+  },
   update: {
     check: (): Promise<UpdateInfo> => ipcRenderer.invoke('update:check'),
     status: (): Promise<{ info?: UpdateInfo; installed?: string }> =>

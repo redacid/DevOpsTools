@@ -132,6 +132,8 @@ export async function installUpdate(): Promise<InstallResult> {
  * runs from the old image, which is unmounted as soon as this process exits.
  */
 export function restart(): void {
+  // Let the new process take the single-instance lock while this one is still exiting.
+  app.releaseSingleInstanceLock()
   const image = process.env.APPIMAGE
   if (image) {
     const env = { ...process.env }
