@@ -1,5 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
+  InstallPlan,
+  InstallProgress,
+  InstallResult,
   LoadStrategy,
   LogEntry,
   ReleaseAsset,
@@ -16,6 +19,25 @@ const api = {
     remove: (name: string): Promise<void> => ipcRenderer.invoke('tasks:remove', name),
     download: (s: LoadStrategy): Promise<number> => ipcRenderer.invoke('tasks:download', s),
     installedVersion: (t: Task): Promise<string> => ipcRenderer.invoke('tasks:installedVersion', t)
+  },
+  install: {
+    plan: (t: Task): Promise<InstallPlan> => ipcRenderer.invoke('install:plan', t),
+    run: (t: Task, plan: InstallPlan): Promise<InstallResult> =>
+      ipcRenderer.invoke('install:run', t, plan),
+    onProgress: (cb: (p: InstallProgress) => void): (() => void) => {
+      const listener = (_: unknown, p: InstallProgress): void => cb(p)
+      ipcRenderer.on('install:progress', listener)
+      return () => ipcRenderer.removeListener('install:progress', listener)
+    }
+  },
+  sudo: {
+    onPrompt: (cb: (req: { id: number; retry: boolean }) => void): (() => void) => {
+      const listener = (_: unknown, req: { id: number; retry: boolean }): void => cb(req)
+      ipcRenderer.on('sudo:prompt', listener)
+      return () => ipcRenderer.removeListener('sudo:prompt', listener)
+    },
+    reply: (id: number, password: string | null): Promise<void> =>
+      ipcRenderer.invoke('sudo:reply', id, password)
   },
   github: {
     apiUrl: (url: string): Promise<string> => ipcRenderer.invoke('github:apiUrl', url),

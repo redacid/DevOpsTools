@@ -21,6 +21,7 @@ import LogsPage from './pages/LogsPage'
 import SettingsPage from './pages/SettingsPage'
 import Placeholder from './pages/Placeholder'
 import TasksPage from './pages/tasks/TasksPage'
+import SudoPrompt from './SudoPrompt'
 
 interface Page {
   id: string
@@ -100,6 +101,7 @@ export default function App(): React.JSX.Element {
       </AppShell.Navbar>
 
       <AppShell.Main>{Content ? <Content /> : <Placeholder title={active.label} />}</AppShell.Main>
+      <SudoPrompt />
     </AppShell>
   )
 }

@@ -1,6 +1,8 @@
 import { ipcMain } from 'electron'
-import type { LoadStrategy, Settings, Task } from '../shared/types'
+import type { InstallPlan, LoadStrategy, Settings, Task } from '../shared/types'
 import { getInstallableAssets } from './assets'
+import { answerPasswordPrompt } from './elevate'
+import { installTask, planInstall } from './installer'
 import { getLatestTag, getReleases, toApiUrl } from './github'
 import { logger, setLogLevel } from './logger'
 import { getSettings, saveSettings } from './settings'
@@ -25,6 +27,12 @@ export function registerIpc(): void {
   ipcMain.handle('tasks:remove', (_e, name: string) => removeTask(name))
   ipcMain.handle('tasks:download', (_e, strategy: LoadStrategy) => downloadTasks(strategy))
   ipcMain.handle('tasks:installedVersion', (_e, task: Task) => getInstalledVersion(task))
+
+  ipcMain.handle('install:plan', (_e, task: Task) => planInstall(task))
+  ipcMain.handle('install:run', (_e, task: Task, plan: InstallPlan) => installTask(task, plan))
+  ipcMain.handle('sudo:reply', (_e, id: number, password: string | null) =>
+    answerPasswordPrompt(id, password)
+  )
 
   ipcMain.handle('github:apiUrl', (_e, url: string) => toApiUrl(url))
   ipcMain.handle('github:latestTag', (_e, apiUrl: string) => getLatestTag(apiUrl))

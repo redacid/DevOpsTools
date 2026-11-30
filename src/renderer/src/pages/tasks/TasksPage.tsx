@@ -18,6 +18,7 @@ import {
 } from '@mantine/core'
 import {
   IconDownload,
+  IconPlayerPlay,
   IconEdit,
   IconPlus,
   IconRefresh,
@@ -26,6 +27,7 @@ import {
 } from '@tabler/icons-react'
 import type { LoadStrategy, Task } from '../../../../shared/types'
 import { ipcError } from '../../ipcError'
+import InstallDialog from './InstallDialog'
 import TaskDialog from './TaskDialog'
 
 const STRATEGIES: [LoadStrategy, string][] = [
@@ -97,6 +99,7 @@ export default function TasksPage(): React.JSX.Element {
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Task | 'new'>()
   const [deleting, setDeleting] = useState<Task>()
+  const [installing, setInstalling] = useState<Task>()
   const [downloading, setDownloading] = useState(false)
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>()
 
@@ -185,16 +188,16 @@ export default function TasksPage(): React.JSX.Element {
           <Text c="dimmed">Task list is empty — download it or add a task.</Text>
         </Center>
       ) : (
-        <Table striped highlightOnHover verticalSpacing={4}>
+        <Table striped highlightOnHover verticalSpacing={4} layout="fixed">
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>Name</Table.Th>
+              <Table.Th w="16%">Name</Table.Th>
               <Table.Th>Description</Table.Th>
-              <Table.Th>Type</Table.Th>
-              <Table.Th>Selected version</Table.Th>
-              <Table.Th>Installed</Table.Th>
-              <Table.Th>Enabled</Table.Th>
-              <Table.Th />
+              <Table.Th w={80}>Type</Table.Th>
+              <Table.Th w={150}>Version</Table.Th>
+              <Table.Th w={120}>Installed</Table.Th>
+              <Table.Th w={80}>Enabled</Table.Th>
+              <Table.Th w={110} />
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -234,7 +237,7 @@ export default function TasksPage(): React.JSX.Element {
                   <Table.Td>
                     <Text
                       size="sm"
-                      c={installedColor(installed[t.name])}
+                      c={installedColor(installed[t.name])} truncate
                       style={{ whiteSpace: 'nowrap' }}
                     >
                       {installed[t.name] ?? 'Checking...'}
@@ -248,6 +251,17 @@ export default function TasksPage(): React.JSX.Element {
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4} wrap="nowrap">
+                      <Tooltip label={t.enabled ? 'Install' : 'Enable the task to install'}>
+                        <ActionIcon
+                          variant="subtle"
+                          color="green"
+                          disabled={!t.enabled || !['github', 'package'].includes(t.install_type)}
+                          onClick={() => setInstalling(t)}
+                          aria-label="Install"
+                        >
+                          <IconPlayerPlay size={18} />
+                        </ActionIcon>
+                      </Tooltip>
                       <ActionIcon variant="subtle" onClick={() => setEditing(t)} aria-label="Edit">
                         <IconEdit size={18} />
                       </ActionIcon>
@@ -266,6 +280,20 @@ export default function TasksPage(): React.JSX.Element {
             })}
           </Table.Tbody>
         </Table>
+      )}
+
+      {installing && (
+        <InstallDialog
+          task={installing}
+          onClose={(ok) => {
+            setInstalling(undefined)
+            if (ok) {
+              window.api.tasks
+                .installedVersion(installing)
+                .then((v) => setInstalled((cur) => ({ ...cur, [installing.name]: v })))
+            }
+          }}
+        />
       )}
 
       {editing && (

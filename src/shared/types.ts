@@ -71,6 +71,30 @@ export interface ReleaseAsset {
   score: number
 }
 
+/** What an install will do; shown to the user before anything runs. */
+export interface InstallPlan {
+  url: string
+  fileName: string
+  type: AssetType
+  version: string
+  /** Human-readable steps, privileged ones prefixed with "sudo". */
+  steps: string[]
+}
+
+export interface InstallProgress {
+  task: string
+  stage?: string
+  /** 0..1 while downloading */
+  percent?: number
+  line?: string
+}
+
+export interface InstallResult {
+  ok: boolean
+  message: string
+  installedVersion?: string
+}
+
 export type OsFamily = 'linux' | 'windows' | 'macos' | 'unix' | 'unknown'
 
 export interface SystemInfo {
