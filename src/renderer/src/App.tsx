@@ -21,6 +21,7 @@ import LogsPage from './pages/LogsPage'
 import SettingsPage from './pages/SettingsPage'
 import Placeholder from './pages/Placeholder'
 import TasksPage from './pages/tasks/TasksPage'
+import SubnetCalculatorPage from './pages/tools/SubnetCalculatorPage'
 import SudoPrompt from './SudoPrompt'
 
 interface Page {
@@ -43,7 +44,12 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
   {
     title: 'Tools',
     pages: [
-      { id: 'subnet', label: 'Subnet Calculator', icon: IconNetwork },
+      {
+        id: 'subnet',
+        label: 'Subnet Calculator',
+        icon: IconNetwork,
+        component: SubnetCalculatorPage
+      },
       { id: 'whois', label: 'WHOIS Lookup', icon: IconWorldSearch },
       { id: 'base64', label: 'Base64 Tool', icon: IconTransform },
       { id: 'color', label: 'Color Picker', icon: IconColorPicker },
