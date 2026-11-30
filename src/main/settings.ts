@@ -47,7 +47,8 @@ const DEFAULTS: Settings = {
     package_installers: {
       dpkg: { install_cmd: '--install', remove_cmd: '--remove' },
       rpm: { install_cmd: '--install', remove_cmd: '--erase' }
-    }
+    },
+    update_mode: 'notify'
   }
 }
 

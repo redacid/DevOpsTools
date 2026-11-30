@@ -7,6 +7,14 @@ import { answerPasswordPrompt } from './elevate'
 import { installTask, planInstall } from './installer'
 import { getLatestTag, getReleases, toApiUrl } from './github'
 import { logger, setLogLevel } from './logger'
+import {
+  checkForUpdate,
+  installedUpdate,
+  installUpdate,
+  lastUpdateInfo,
+  onUpdateModeChanged,
+  restart
+} from './selfupdate'
 import { getSettings, saveSettings } from './settings'
 import { getSystemInfo } from './sysinfo'
 import { addTask, downloadTasks, getTasks, removeTask, updateTask } from './tasks'
@@ -20,7 +28,12 @@ export function registerIpc(): void {
     saveSettings(next)
     setLogLevel(next.settings.log_level)
     logger.i('settings', 'Settings saved')
+    onUpdateModeChanged()
   })
+  ipcMain.handle('update:check', () => checkForUpdate())
+  ipcMain.handle('update:status', () => ({ info: lastUpdateInfo(), installed: installedUpdate() }))
+  ipcMain.handle('update:install', () => installUpdate())
+  ipcMain.handle('update:restart', () => restart())
   ipcMain.handle('sys:info', () => getSystemInfo())
   ipcMain.handle('logs:get', () => logger.getAll())
   ipcMain.handle('logs:clear', () => logger.clear())

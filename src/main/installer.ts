@@ -3,16 +3,18 @@ import { createHash } from 'crypto'
 import { homedir } from 'os'
 import {
   chmodSync,
+  copyFileSync,
   createReadStream,
   createWriteStream,
   lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  renameSync,
   rmSync,
   statSync
 } from 'fs'
-import { basename, join, resolve } from 'path'
+import { basename, dirname, join, resolve } from 'path'
 import { Readable, Transform } from 'stream'
 import { pipeline } from 'stream/promises'
 import { createGunzip } from 'zlib'
@@ -309,5 +311,44 @@ export async function installTask(task: Task, plan: InstallPlan): Promise<Instal
     } catch (err) {
       logger.w('install', `Could not remove ${dir}`, err)
     }
+  }
+}
+
+/**
+ * Replaces a running AppImage with a newer one: download (checksum verified) into the private
+ * temp dir, copy next to the target and rename over it, so the swap is atomic and the running
+ * process keeps its mounted old image until restart. No root: the AppImage's folder must be
+ * writable by the user.
+ */
+export async function replaceAppImage(
+  name: string,
+  plan: Pick<InstallPlan, 'url' | 'fileName' | 'sha256'>,
+  target: string
+): Promise<InstallResult> {
+  if (busy) return { ok: false, message: 'Another installation is running' }
+  busy = true
+  let dir: string | undefined
+  try {
+    dir = mkdtempSync(join(privateTempRoot(), `${name}-`))
+    emit({ task: name, stage: `Downloading ${plan.fileName}` })
+    const file = await download(plan.url, dir, plan.fileName, plan.sha256, (percent) =>
+      emit({ task: name, percent })
+    )
+    emit({ task: name, stage: `Replacing ${target}` })
+    const tmp = join(dirname(target), `.${basename(target)}.new`)
+    copyFileSync(file, tmp)
+    chmodSync(tmp, 0o755)
+    renameSync(tmp, target)
+    logger.i('install', `${name}: replaced ${target} with ${plan.fileName}`)
+    emit({ task: name, stage: 'Done' })
+    return { ok: true, message: `${name} updated` }
+  } catch (err) {
+    const message = (err as Error).message
+    logger.e('install', `${name}: ${message}`)
+    emit({ task: name, stage: `Failed: ${message}` })
+    return { ok: false, message }
+  } finally {
+    busy = false
+    if (dir) rmSync(dir, { recursive: true, force: true })
   }
 }

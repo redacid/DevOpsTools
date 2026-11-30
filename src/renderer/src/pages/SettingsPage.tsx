@@ -2,15 +2,71 @@ import { useEffect, useState } from 'react'
 import {
   Alert,
   Button,
+  Card,
   Group,
   JsonInput,
   Loader,
   PasswordInput,
+  Radio,
   Select,
   Stack,
+  Text,
   TextInput
 } from '@mantine/core'
-import type { Settings } from '../../../shared/types'
+import type { Settings, UpdateInfo, UpdateMode } from '../../../shared/types'
+import { ipcError } from '../ipcError'
+
+const UPDATE_MODES: [UpdateMode, string, string][] = [
+  ['off', "Don't check for updates", ''],
+  ['notify', 'Check and offer to update', 'At startup and every 2 hours'],
+  [
+    'auto',
+    'Update automatically',
+    'Installs new versions as they appear; deb/rpm may ask for your sudo password, restart when convenient'
+  ]
+]
+
+const KIND_LABEL: Record<UpdateInfo['kind'], string> = {
+  deb: 'deb package',
+  rpm: 'rpm package',
+  appimage: 'AppImage',
+  dev: 'source checkout',
+  unknown: 'unknown install'
+}
+
+/** Current/latest version and a manual check, next to the update mode. */
+function UpdateStatus(): React.JSX.Element {
+  const [info, setInfo] = useState<UpdateInfo>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  useEffect(() => {
+    window.api.update.status().then((s) => setInfo(s.info))
+  }, [])
+  const check = async (): Promise<void> => {
+    setBusy(true)
+    setError(undefined)
+    try {
+      setInfo(await window.api.update.check())
+    } catch (err) {
+      setError(ipcError(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Group gap="sm">
+      <Button size="xs" variant="default" loading={busy} onClick={check}>
+        Check now
+      </Button>
+      <Text size="sm" c={error ? 'red' : 'dimmed'}>
+        {error ??
+          (info
+            ? `${info.current} (${KIND_LABEL[info.kind]}) · latest ${info.latest}${info.available ? ' · update available' : ' · up to date'}`
+            : 'Not checked yet')}
+      </Text>
+    </Group>
+  )
+}
 
 type Field = 'install_path' | 'temp_path' | 'tasks_url'
 
@@ -73,6 +129,20 @@ export default function SettingsPage(): React.JSX.Element {
         value={s.log_level === 'DEV' ? 'DEBUG' : s.log_level}
         onChange={(v) => v && set({ log_level: v as Settings['settings']['log_level'] })}
       />
+      <Card withBorder p="sm">
+        <Radio.Group
+          label="Updates"
+          value={s.update_mode ?? 'notify'}
+          onChange={(v) => set({ update_mode: v as UpdateMode })}
+        >
+          <Stack gap="xs" mt="xs" mb="sm">
+            {UPDATE_MODES.map(([value, label, hint]) => (
+              <Radio key={value} value={value} label={label} description={hint || undefined} />
+            ))}
+          </Stack>
+        </Radio.Group>
+        <UpdateStatus />
+      </Card>
       <JsonInput
         label="Application patterns"
         description="Asset glob patterns per OS / arch / install type"

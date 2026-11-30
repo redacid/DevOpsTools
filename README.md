@@ -23,6 +23,8 @@ branch. Configuration is compatible with it: `~/.devopstools/settings.json` and
   timestamps, cron expressions
 - **Other**: colour picker with screen eyedropper, spiral antenna calculator
 - Ctrl+K to jump to any page; light / dark / system theme
+- Updates itself (deb, rpm or AppImage): checks at startup and every 2 hours, then asks,
+  installs automatically or stays off, as chosen in Settings
 - System information, logs, settings
 
 ## Development

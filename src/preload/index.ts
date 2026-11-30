@@ -12,7 +12,8 @@ import type {
   Settings,
   SystemInfo,
   Task,
-  TlsResult
+  TlsResult,
+  UpdateInfo
 } from '../shared/types'
 
 const api = {
@@ -82,6 +83,30 @@ const api = {
     tags: (apiUrl: string): Promise<string[]> => ipcRenderer.invoke('github:tags', apiUrl),
     assets: (t: Task, tag: string): Promise<ReleaseAsset[]> =>
       ipcRenderer.invoke('github:assets', t, tag)
+  },
+  update: {
+    check: (): Promise<UpdateInfo> => ipcRenderer.invoke('update:check'),
+    status: (): Promise<{ info?: UpdateInfo; installed?: string }> =>
+      ipcRenderer.invoke('update:status'),
+    install: (): Promise<InstallResult> => ipcRenderer.invoke('update:install'),
+    restart: (): Promise<void> => ipcRenderer.invoke('update:restart'),
+    /** A newer version was found (mode "notify", or "auto" when installing failed). */
+    onAvailable: (cb: (info: UpdateInfo & { error?: string }) => void): (() => void) => {
+      const l = (_: unknown, info: UpdateInfo & { error?: string }): void => cb(info)
+      ipcRenderer.on('update:available', l)
+      return () => ipcRenderer.removeListener('update:available', l)
+    },
+    /** Mode "auto" started installing. */
+    onInstalling: (cb: (info: UpdateInfo) => void): (() => void) => {
+      const l = (_: unknown, info: UpdateInfo): void => cb(info)
+      ipcRenderer.on('update:installing', l)
+      return () => ipcRenderer.removeListener('update:installing', l)
+    },
+    onInstalled: (cb: (version: string) => void): (() => void) => {
+      const l = (_: unknown, v: string): void => cb(v)
+      ipcRenderer.on('update:installed', l)
+      return () => ipcRenderer.removeListener('update:installed', l)
+    }
   },
   settings: {
     get: (): Promise<Settings> => ipcRenderer.invoke('settings:get'),

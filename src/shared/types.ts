@@ -24,7 +24,26 @@ export interface Settings {
     }
     package_managers: Record<string, Record<string, string>>
     package_installers: Record<string, Record<string, string>>
+    /** Self-update: off, notify (ask before updating) or auto. Missing in older files = notify. */
+    update_mode?: UpdateMode
   }
+}
+
+export type UpdateMode = 'off' | 'notify' | 'auto'
+
+/** How this copy of the app was installed, which decides how it updates itself. */
+export type InstallKind = 'deb' | 'rpm' | 'appimage' | 'dev' | 'unknown'
+
+export interface UpdateInfo {
+  current: string
+  latest: string
+  available: boolean
+  kind: InstallKind
+  /** Why this copy can't update itself, when it can't */
+  unsupported?: string
+  releaseUrl: string
+  notes: string
+  checkedAt: number
 }
 
 export interface AfterCmd {

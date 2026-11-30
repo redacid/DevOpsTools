@@ -4,6 +4,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerIpc } from './ipc'
 import { logger, setLogLevel } from './logger'
+import { startUpdateChecks } from './selfupdate'
 import { loadSettings } from './settings'
 import { loadTasks } from './tasks'
 
@@ -53,6 +54,7 @@ app.whenReady().then(() => {
 
   registerIpc()
   createWindow()
+  startUpdateChecks()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()

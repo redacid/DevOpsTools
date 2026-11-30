@@ -53,6 +53,7 @@ import SettingsPage from './pages/SettingsPage'
 import TasksPage from './pages/tasks/TasksPage'
 import SudoPrompt from './SudoPrompt'
 import CommandPalette from './CommandPalette'
+import UpdateNotifier from './UpdateNotifier'
 import { checkUpdates, useUpdateCount } from './updates'
 
 // Tools are loaded on first open so their editors and parsers don't slow down startup.
@@ -410,6 +411,7 @@ export default function App(): React.JSX.Element {
         ))}
       </AppShell.Main>
       <SudoPrompt />
+      <UpdateNotifier />
       <CommandPalette
         opened={paletteOpened}
         items={ALL_PAGES}
