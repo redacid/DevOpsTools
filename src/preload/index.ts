@@ -3,6 +3,8 @@ import type {
   CertInfo,
   DnsAnswer,
   DnsType,
+  HttpRequestSpec,
+  HttpResult,
   InstallPlan,
   InstallProgress,
   InstallRecord,
@@ -77,6 +79,10 @@ const api = {
     /** Path of a file dropped onto the page. */
     pathFor: (file: File): string => webUtils.getPathForFile(file),
     open: (): Promise<string | undefined> => ipcRenderer.invoke('dialog:openFile')
+  },
+  http: {
+    send: (spec: HttpRequestSpec): Promise<HttpResult> => ipcRenderer.invoke('http:send', spec),
+    curl: (spec: HttpRequestSpec): Promise<string> => ipcRenderer.invoke('http:curl', spec)
   },
   dns: {
     lookup: (name: string, types: DnsType[], server?: string): Promise<DnsAnswer[]> =>

@@ -1,6 +1,7 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron'
 import type {
   DnsType,
+  HttpRequestSpec,
   InstallPlan,
   ListenSocket,
   LoadStrategy,
@@ -10,6 +11,7 @@ import type {
 import { getInstallableAssets, suggestFromRepo } from './assets'
 import { generateSshKey, hashFile, hashText } from './cryptotools'
 import { lookup } from './dns'
+import { sendHttp, toCurl } from './http'
 import { getNetworkInfo, resolveAllOwners } from './netinfo'
 import { answerPasswordPrompt } from './elevate'
 import { historySize, listInstalls } from './history'
@@ -90,6 +92,8 @@ export function registerIpc(): void {
       : dialog.showOpenDialog({ properties: ['openFile'] }))
     return r.canceled ? undefined : r.filePaths[0]
   })
+  ipcMain.handle('http:send', (_e, spec: HttpRequestSpec) => sendHttp(spec))
+  ipcMain.handle('http:curl', (_e, spec: HttpRequestSpec) => toCurl(spec))
   ipcMain.handle('tls:parsePem', (_e, text: string) => parsePem(text))
   ipcMain.handle('net:checkPort', (_e, host: string, port: number, timeoutMs?: number) =>
     checkPort(host, port, timeoutMs)

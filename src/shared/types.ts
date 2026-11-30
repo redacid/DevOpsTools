@@ -276,3 +276,45 @@ export interface InstallRecord {
   /** deb/rpm package name */
   packageName?: string
 }
+
+export interface HttpRequestSpec {
+  method: string
+  url: string
+  /** "Name: value" lines */
+  headers: string
+  body: string
+  followRedirects: boolean
+  /** Skip TLS certificate checks (self-signed test servers) */
+  insecure: boolean
+  timeoutMs: number
+}
+
+export interface HttpHop {
+  url: string
+  status: number
+  statusText: string
+  httpVersion: string
+  remoteAddress: string
+  headers: [string, string][]
+  /** ms from the start of this hop; 0 for phases that didn't happen (reused or plain HTTP) */
+  timings: { dns: number; connect: number; tls: number; ttfb: number; total: number }
+  tls?: {
+    protocol: string
+    cipher: string
+    subject: string
+    issuer: string
+    validTo: number
+    authorized: boolean
+    error?: string
+  }
+}
+
+export interface HttpResult {
+  hops: HttpHop[]
+  /** Response body of the last hop, decoded as UTF-8 (base64 when binary) */
+  body: string
+  bodyBase64: boolean
+  size: number
+  truncated: boolean
+  contentType: string
+}

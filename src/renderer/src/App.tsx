@@ -45,6 +45,7 @@ import {
   IconDice5,
   IconGitCompare,
   IconLock,
+  IconWorldUpload,
   type Icon
 } from '@tabler/icons-react'
 import SystemInfoPage from './pages/SystemInfoPage'
@@ -65,6 +66,7 @@ const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
 const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
 const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
 const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
+const HttpClientPage = lazy(() => import('./pages/tools/HttpClientPage'))
 const K8sSecretPage = lazy(() => import('./pages/tools/K8sSecretPage'))
 const DiffPage = lazy(() => import('./pages/tools/DiffPage'))
 const GeneratorsPage = lazy(() => import('./pages/tools/GeneratorsPage'))
@@ -156,6 +158,13 @@ const SECTIONS: Section[] = [
         icon: IconCertificate,
         component: TlsPage,
         color: 'green'
+      },
+      {
+        id: 'http',
+        label: 'HTTP Client',
+        icon: IconWorldUpload,
+        component: HttpClientPage,
+        color: 'blue'
       }
     ]
   },
