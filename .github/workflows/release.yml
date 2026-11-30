@@ -25,6 +25,22 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Verify the tag is signed by a release signer
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          # checkout gives the commit; fetch the annotated tag object itself to check its signature.
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          GNUPGHOME="$RUNNER_TEMP/gnupg"
+          export GNUPGHOME
+          mkdir -m 700 "$GNUPGHOME"
+          # Only the committed signer keys are in this keyring, so any good signature is theirs.
+          gpg --batch --quiet --import .github/release-signers.asc
+          if ! git verify-tag "$TAG"; then
+            echo "::error::Tag $TAG is not signed by a key in .github/release-signers.asc (use make release)"
+            exit 1
+          fi
+
       - name: Check tag matches package.json version
         run: |
           version=$(node -p "require('./package.json').version")

@@ -1,5 +1,7 @@
 APP_NAME := devopstools
 GH_REPO ?= redacid/DevOpsTools
+# GPG key that signs release tags; its public key is in .github/release-signers.asc for CI.
+GPG_KEY ?= E4EBB456A31DF880
 # Single source of truth for the version: package.json (change it with `make set-version`).
 RELEASE_VERSION := $(shell node -p "require('./package.json').version")
 DIST := dist
@@ -62,10 +64,11 @@ set-version:
 	@test -n "$(V)" || (echo "usage: make set-version V=x.y.z" && exit 1)
 	npm version --no-git-tag-version $(V)
 
-## Tag the package.json version and push the tag; CI builds and publishes the release
+## Sign a tag for the package.json version with GPG_KEY and push it; CI verifies, builds and publishes
 release:
 	@test -z "$$(git status --porcelain)" || (echo "Working tree is not clean; commit first" && exit 1)
-	git tag $(RELEASE_VERSION)
+	git tag -s -u $(GPG_KEY) -m "Release $(RELEASE_VERSION)" $(RELEASE_VERSION)
+	git verify-tag $(RELEASE_VERSION)
 	git push origin $(RELEASE_VERSION)
 
 ## Build, package and publish a GitHub release locally (without CI)

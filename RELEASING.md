@@ -27,14 +27,17 @@ They are built by CI when a version tag is pushed.
    make release
    ```
 
-   `make release` refuses to run with uncommitted changes, creates the tag from the
-   `package.json` version and pushes it.
+   `make release` refuses to run with uncommitted changes, creates a GPG-signed tag for the
+   `package.json` version (`git tag -s -u $GPG_KEY`, default `E4EBB456A31DF880`), verifies it and
+   pushes it. Use another key with `make release GPG_KEY=<id>`.
 
 3. The [Release workflow](.github/workflows/release.yml) then:
-   1. checks that the tag equals the `package.json` version;
-   2. runs `npm ci`, typecheck, ESLint, the unit tests and the UI tests (under Xvfb);
-   3. builds the deb, rpm and AppImage packages with electron-builder;
-   4. creates the GitHub release with auto-generated notes and uploads the packages. If a
+   1. verifies the tag signature against `.github/release-signers.asc` (an unsigned tag, or one
+      signed by any other key, stops the release);
+   2. checks that the tag equals the `package.json` version;
+   3. runs `npm ci`, typecheck, ESLint, the unit tests and the UI tests (under Xvfb);
+   4. builds the deb, rpm and AppImage packages with electron-builder;
+   5. creates the GitHub release with auto-generated notes and uploads the packages. If a
       release for the tag already exists, it only re-uploads the files (`--clobber`).
 
 4. Check the run under **Actions → Release** and the files on the release page.
@@ -54,6 +57,19 @@ app can update itself. The deb/rpm package name is `devopstools`, so a new versi
 the installed one, including the old Kotlin 0.3.0 package.
 
 ## Signing
+
+### Release tags (GPG)
+
+Only tags signed by a key in `.github/release-signers.asc` are built. To add a signer, append
+the public key to that file and commit it:
+
+```bash
+gpg --export --armor <key id> >> .github/release-signers.asc
+```
+
+Check a tag by hand with `git verify-tag 0.6.0`.
+
+### Release files (Ed25519)
 
 Releases carry `SHA256SUMS` and `SHA256SUMS.sig`, an Ed25519 signature of it. The public key is
 built into the app (`resources/release-signing.pub.pem`), and self-update refuses a release
@@ -85,7 +101,7 @@ sha256sum -c SHA256SUMS --ignore-missing
   tag to the fixed commit and push it again. This re-runs the workflow:
 
   ```bash
-  git tag -f 0.4.1
+  git tag -f -s -u E4EBB456A31DF880 -m "Release 0.4.1" 0.4.1
   git push -f origin 0.4.1
   ```
 
