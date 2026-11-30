@@ -11,6 +11,7 @@ import type {
 import { getInstallableAssets, suggestFromRepo } from './assets'
 import { generateSshKey, hashFile, hashText } from './cryptotools'
 import { lookup } from './dns'
+import { registerHotkey } from './hotkey'
 import { startPing, startTrace, stopDiag } from './netdiag'
 import { sendHttp, toCurl } from './http'
 import { getNetworkInfo, resolveAllOwners } from './netinfo'
@@ -42,6 +43,7 @@ export function registerIpc(): void {
     setLogLevel(next.settings.log_level)
     logger.i('settings', 'Settings saved')
     onUpdateModeChanged()
+    return { hotkeyError: registerHotkey() }
   })
   ipcMain.handle('update:check', () => checkForUpdate())
   ipcMain.handle('update:status', () => ({ info: lastUpdateInfo(), installed: installedUpdate() }))

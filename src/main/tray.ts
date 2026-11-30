@@ -19,13 +19,13 @@ const announced = new Set<string>()
 const window = (): BrowserWindow | undefined => BrowserWindow.getAllWindows()[0]
 
 /** Brings the window back (from the tray or behind others) and optionally opens a page. */
-export function showWindow(page?: string): void {
+export function showWindow(page?: string, channel = 'nav:open'): void {
   const w = window()
   if (!w) return
   if (w.isMinimized()) w.restore()
   w.show()
   w.focus()
-  if (page) w.webContents.send('nav:open', page)
+  if (page !== undefined && (page || channel !== 'nav:open')) w.webContents.send(channel, page)
 }
 
 /** Enabled GitHub packages whose installed version is older than the latest release. */

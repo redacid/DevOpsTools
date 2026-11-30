@@ -50,7 +50,8 @@ const DEFAULTS: Settings = {
     },
     update_mode: 'notify',
     tray_on_close: false,
-    notify_package_updates: true
+    notify_package_updates: true,
+    global_hotkey: 'CommandOrControl+Alt+D'
   }
 }
 

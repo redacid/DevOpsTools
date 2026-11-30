@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSaved } from '../../saved'
 import {
   Card,
   Group,
@@ -25,8 +25,8 @@ const SIZE_NAMES = SIZE_UNITS.map(([u]) => u)
 const RATE_NAMES = RATE_UNITS.map(([u]) => u)
 
 function SizeConverter(): React.JSX.Element {
-  const [value, setValue] = useState<number | string>(1)
-  const [unit, setUnit] = useState('GiB')
+  const [value, setValue] = useSaved<number | string>('Units.value', 1)
+  const [unit, setUnit] = useSaved('Units.unit', 'GiB')
   const bytes = toBytes(Number(value) || 0, unit)
   return (
     <Card withBorder p="sm">
@@ -73,11 +73,11 @@ function SizeConverter(): React.JSX.Element {
 }
 
 function TransferTime(): React.JSX.Element {
-  const [size, setSize] = useState<number | string>(50)
-  const [sizeUnit, setSizeUnit] = useState('GB')
-  const [rate, setRate] = useState<number | string>(100)
-  const [rateUnit, setRateUnit] = useState('Mbit/s')
-  const [eff, setEff] = useState<number | string>(90)
+  const [size, setSize] = useSaved<number | string>('Units.size', 50)
+  const [sizeUnit, setSizeUnit] = useSaved('Units.sizeUnit', 'GB')
+  const [rate, setRate] = useSaved<number | string>('Units.rate', 100)
+  const [rateUnit, setRateUnit] = useSaved('Units.rateUnit', 'Mbit/s')
+  const [eff, setEff] = useSaved<number | string>('Units.eff', 90)
   const bytes = toBytes(Number(size) || 0, sizeUnit)
   const bps = rateToBytes(Number(rate) || 0, rateUnit) * ((Number(eff) || 100) / 100)
   const secs = transferSeconds(bytes, bps)
@@ -143,8 +143,8 @@ function TransferTime(): React.JSX.Element {
 }
 
 function RateConverter(): React.JSX.Element {
-  const [value, setValue] = useState<number | string>(1)
-  const [unit, setUnit] = useState('Gbit/s')
+  const [value, setValue] = useSaved<number | string>('Units.value2', 1)
+  const [unit, setUnit] = useSaved('Units.unit2', 'Gbit/s')
   const bps = rateToBytes(Number(value) || 0, unit)
   return (
     <Card withBorder p="sm">

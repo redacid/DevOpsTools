@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSaved } from '../../saved'
 import {
   Alert,
   Card,
@@ -40,7 +40,7 @@ function Section({ title, rows }: { title: string; rows: Row[] }): React.JSX.Ele
 }
 
 export default function SpiralAntennaPage(): React.JSX.Element {
-  const [input, setInput] = useState<AntennaInput>({
+  const [input, setInput] = useSaved<AntennaInput>('SpiralAntenna.input', {
     frequencyMHz: 433.92,
     wireDiameterMm: 0.75,
     powerW: 0.01,

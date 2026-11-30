@@ -32,6 +32,8 @@ import {
   IconRegex,
   IconSearch,
   IconSettings,
+  IconStar,
+  IconStarFilled,
   IconSun,
   IconTransform,
   IconWorldSearch,
@@ -57,6 +59,8 @@ import LogsPage from './pages/LogsPage'
 import SettingsPage from './pages/SettingsPage'
 import TasksPage from './pages/tasks/TasksPage'
 import SudoPrompt from './SudoPrompt'
+import { useSaved } from './saved'
+import './app.css'
 import CommandPalette from './CommandPalette'
 import UpdateNotifier from './UpdateNotifier'
 import { setUpdateCount, useUpdateCount } from './updates'
@@ -358,6 +362,12 @@ export default function App(): React.JSX.Element {
   const [navOpened, { toggle }] = useDisclosure(true)
   const updates = useUpdateCount()
   const [paletteOpened, palette] = useDisclosure(false)
+  const [favorites, setFavorites] = useSaved<string[]>('nav.favorites', [])
+  const [recent, setRecent] = useSaved<string[]>('nav.recent', [])
+  const toggleFavorite = (id: string): void =>
+    setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
+  // The global hotkey (Settings) brings the window up with the page switcher open.
+  useEffect(() => window.api.onOpenPalette(palette.open), [palette.open])
   // Also from inside text fields: tools are mostly inputs.
   useHotkeys([['mod+K', palette.toggle]], [])
 
@@ -371,6 +381,9 @@ export default function App(): React.JSX.Element {
 
   const open = (id: string): void => {
     setActiveId(id)
+    if (ALL_PAGES.find((p) => p.id === id)?.keepAlive) {
+      setRecent((r) => [id, ...r.filter((x) => x !== id)].slice(0, 5))
+    }
     if (ALL_PAGES.find((p) => p.id === id)?.keepAlive) {
       setOpened((o) => (o.includes(id) ? o : [...o, id]))
     }
@@ -421,7 +434,19 @@ export default function App(): React.JSX.Element {
 
       <AppShell.Navbar p="xs">
         <ScrollArea>
-          {SECTIONS.map((section) => (
+          {[
+            ...(favorites.length
+              ? [
+                  {
+                    title: 'Favorites',
+                    pages: favorites
+                      .map((id) => ALL_PAGES.find((p) => p.id === id))
+                      .filter((p): p is (typeof ALL_PAGES)[number] => !!p)
+                  }
+                ]
+              : []),
+            ...SECTIONS
+          ].map((section) => (
             <div key={section.title}>
               <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="sm" mt="sm" mb={4}>
                 {section.title}
@@ -442,8 +467,30 @@ export default function App(): React.JSX.Element {
                           {updates}
                         </Badge>
                       </Tooltip>
+                    ) : section.title !== 'Installer' ? (
+                      <ActionIcon
+                        component="span"
+                        className={favorites.includes(p.id) ? undefined : 'fav-star'}
+                        variant="transparent"
+                        size="sm"
+                        color={favorites.includes(p.id) ? 'yellow' : 'gray'}
+                        aria-label={
+                          favorites.includes(p.id) ? 'Remove from favorites' : 'Add to favorites'
+                        }
+                        onClick={(e: React.MouseEvent) => {
+                          e.stopPropagation()
+                          toggleFavorite(p.id)
+                        }}
+                      >
+                        {favorites.includes(p.id) ? (
+                          <IconStarFilled size={14} />
+                        ) : (
+                          <IconStar size={14} />
+                        )}
+                      </ActionIcon>
                     ) : undefined
                   }
+                  className="nav-item"
                   color={p.color}
                   variant="light"
                   active={p.id === activeId}
@@ -471,6 +518,7 @@ export default function App(): React.JSX.Element {
       <CommandPalette
         opened={paletteOpened}
         items={ALL_PAGES}
+        recent={recent}
         onClose={palette.close}
         onPick={open}
       />

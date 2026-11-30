@@ -126,6 +126,12 @@ const api = {
       return () => ipcRenderer.removeListener('packages:updates', l)
     }
   },
+  /** The global hotkey was pressed: open the page switcher. */
+  onOpenPalette: (cb: () => void): (() => void) => {
+    const l = (): void => cb()
+    ipcRenderer.on('palette:open', l)
+    return () => ipcRenderer.removeListener('palette:open', l)
+  },
   /** Page to open, sent from the tray menu or a notification. */
   onNavigate: (cb: (page: string) => void): (() => void) => {
     const l = (_: unknown, page: string): void => cb(page)
@@ -158,7 +164,8 @@ const api = {
   },
   settings: {
     get: (): Promise<Settings> => ipcRenderer.invoke('settings:get'),
-    save: (s: Settings): Promise<void> => ipcRenderer.invoke('settings:save', s)
+    /** Saves; hotkeyError tells when the global shortcut couldn't be registered. */
+    save: (s: Settings): Promise<{ hotkeyError?: string }> => ipcRenderer.invoke('settings:save', s)
   },
   sys: {
     info: (): Promise<SystemInfo> => ipcRenderer.invoke('sys:info'),

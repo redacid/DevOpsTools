@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useState } from 'react'
 import {
   Alert,
@@ -137,9 +138,9 @@ function Breakdown({ text, urlSafe }: { text: string; urlSafe: boolean }): React
 }
 
 export default function Base64Page(): React.JSX.Element {
-  const [mode, setMode] = useState<Mode>('encode')
+  const [mode, setMode] = useSaved<Mode>('Base64.mode', 'encode')
   const [input, setInput] = useState('')
-  const [urlSafe, setUrlSafe] = useState(false)
+  const [urlSafe, setUrlSafe] = useSaved('Base64.urlSafe', false)
 
   let output = ''
   let error = ''

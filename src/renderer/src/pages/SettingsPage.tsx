@@ -16,6 +16,7 @@ import {
 } from '@mantine/core'
 import type { Settings, UpdateInfo, UpdateMode } from '../../../shared/types'
 import { ipcError } from '../ipcError'
+import { clearSaved } from '../saved'
 
 const UPDATE_MODES: [UpdateMode, string, string][] = [
   ['off', "Don't check for updates", ''],
@@ -104,8 +105,12 @@ export default function SettingsPage(): React.JSX.Element {
       setStatus({ ok: false, text: 'Application patterns: invalid JSON' })
       return
     }
-    await window.api.settings.save({ settings: { ...s, application_patterns } })
-    setStatus({ ok: true, text: 'Saved' })
+    const r = await window.api.settings.save({ settings: { ...s, application_patterns } })
+    setStatus(
+      r.hotkeyError
+        ? { ok: false, text: `Saved, but ${r.hotkeyError}` }
+        : { ok: true, text: 'Saved' }
+    )
   }
 
   return (
@@ -161,6 +166,23 @@ export default function SettingsPage(): React.JSX.Element {
             checked={s.tray_on_close ?? false}
             onChange={(e) => set({ tray_on_close: e.currentTarget.checked })}
           />
+          <TextInput
+            label="Global shortcut"
+            description="Shows the window with the page switcher from anywhere. Electron accelerator, e.g. CommandOrControl+Alt+D; empty to turn off. May not work under Wayland."
+            w={420}
+            value={s.global_hotkey ?? 'CommandOrControl+Alt+D'}
+            onChange={(e) => set({ global_hotkey: e.currentTarget.value })}
+          />
+          <Button
+            size="xs"
+            variant="default"
+            w="fit-content"
+            onClick={() =>
+              setStatus({ ok: true, text: `Forgot ${clearSaved()} remembered tool inputs` })
+            }
+          >
+            Forget remembered tool inputs
+          </Button>
         </Stack>
       </Card>
       <JsonInput

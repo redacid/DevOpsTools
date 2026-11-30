@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useState } from 'react'
 import {
   Alert,
@@ -152,7 +153,7 @@ function SummaryCard({ hops, now }: { hops: Hop[]; now: number }): React.JSX.Ele
 }
 
 export default function WhoisPage(): React.JSX.Element {
-  const [query, setQuery] = useState('google.com')
+  const [query, setQuery] = useSaved('Whois.query', 'google.com')
   const [hops, setHops] = useState<Hop[]>([])
   const [tab, setTab] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)

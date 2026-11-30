@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useMemo, useState } from 'react'
 import {
   Alert,
@@ -108,8 +109,8 @@ function WeekHeatmap(props: { runs: Date[]; from: Date; utc: boolean }): React.J
 }
 
 export default function CronPage(): React.JSX.Element {
-  const [expr, setExpr] = useState('30 2 * * 1-5')
-  const [zone, setZone] = useState<'local' | 'utc'>('local')
+  const [expr, setExpr] = useSaved('Cron.expr', '30 2 * * 1-5')
+  const [zone, setZone] = useSaved<'local' | 'utc'>('Cron.zone', 'local')
   const [now] = useState(() => new Date())
   const utc = zone === 'utc'
 

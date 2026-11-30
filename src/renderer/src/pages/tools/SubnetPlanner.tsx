@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useSaved } from '../../saved'
+import { useMemo } from 'react'
 import {
   ActionIcon,
   Alert,
@@ -99,10 +100,10 @@ function SpaceBar({
 }
 
 export function SubnetPlanner(): React.JSX.Element {
-  const [baseText, setBaseText] = useState('10.0.0.0/22')
-  const [mode, setMode] = useState<'vlsm' | 'equal'>('vlsm')
-  const [count, setCount] = useState<number | string>(4)
-  const [rows, setRows] = useState([
+  const [baseText, setBaseText] = useSaved('SubnetPlanner.baseText', '10.0.0.0/22')
+  const [mode, setMode] = useSaved<'vlsm' | 'equal'>('SubnetPlanner.mode', 'vlsm')
+  const [count, setCount] = useSaved<number | string>('SubnetPlanner.count', 4)
+  const [rows, setRows] = useSaved('SubnetPlanner.rows', [
     { name: 'users', hosts: 300 },
     { name: 'servers', hosts: 100 },
     { name: 'dmz', hosts: 20 },
@@ -277,7 +278,8 @@ export function SubnetPlanner(): React.JSX.Element {
 }
 
 export function OverlapCheck(): React.JSX.Element {
-  const [text, setText] = useState(
+  const [text, setText] = useSaved(
+    'SubnetPlanner.text',
     '10.0.0.0/16   # VPC\n10.0.4.0/22   # private subnet\n10.244.0.0/16 # pod CIDR\n10.96.0.0/12  # service CIDR\n10.100.0.0/16 # peer VPC'
   )
   const { result, error } = useMemo(() => {

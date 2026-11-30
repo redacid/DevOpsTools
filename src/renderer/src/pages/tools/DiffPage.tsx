@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -117,9 +118,9 @@ function sideBySide(lines: DiffLine[]): [DiffLine | undefined, DiffLine | undefi
 export default function DiffPage(): React.JSX.Element {
   const [left, setLeft] = useState(LEFT)
   const [right, setRight] = useState(RIGHT)
-  const [mode, setMode] = useState<'text' | 'data'>('text')
-  const [view, setView] = useState<'unified' | 'split'>('split')
-  const [ignoreWs, setIgnoreWs] = useState(false)
+  const [mode, setMode] = useSaved<'text' | 'data'>('Diff.mode', 'text')
+  const [view, setView] = useSaved<'unified' | 'split'>('Diff.view', 'split')
+  const [ignoreWs, setIgnoreWs] = useSaved('Diff.ignoreWs', false)
 
   const { lines, error } = useMemo(() => {
     try {

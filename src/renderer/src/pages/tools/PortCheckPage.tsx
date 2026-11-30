@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useState } from 'react'
 import {
   Alert,
@@ -95,9 +96,9 @@ function classify(err: string): 'closed' | 'timeout' | 'error' {
 }
 
 export default function PortCheckPage(): React.JSX.Element {
-  const [host, setHost] = useState('github.com')
-  const [ports, setPorts] = useState('22, 80, 443, 3306, 5432, 6379, 8080')
-  const [timeout, setTimeoutMs] = useState<number | string>(3000)
+  const [host, setHost] = useSaved('PortCheck.host', 'github.com')
+  const [ports, setPorts] = useSaved('PortCheck.ports', '22, 80, 443, 3306, 5432, 6379, 8080')
+  const [timeout, setTimeoutMs] = useSaved<number | string>('PortCheck.timeout', 3000)
   const [results, setResults] = useState<Result[]>([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()

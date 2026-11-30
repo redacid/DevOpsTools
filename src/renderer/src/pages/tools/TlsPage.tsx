@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useState } from 'react'
 import {
   Alert,
@@ -201,10 +202,10 @@ function Chain({ chain, now }: { chain: CertInfo[]; now: number }): React.JSX.El
 }
 
 export default function TlsPage(): React.JSX.Element {
-  const [mode, setMode] = useState<'server' | 'pem'>('server')
-  const [target, setTarget] = useState('github.com')
-  const [port, setPort] = useState<number | string>(443)
-  const [sni, setSni] = useState('')
+  const [mode, setMode] = useSaved<'server' | 'pem'>('Tls.mode', 'server')
+  const [target, setTarget] = useSaved('Tls.target', 'github.com')
+  const [port, setPort] = useSaved<number | string>('Tls.port', 443)
+  const [sni, setSni] = useSaved('Tls.sni', '')
   const [pem, setPem] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()

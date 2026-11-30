@@ -1,9 +1,10 @@
-import { app, shell, BrowserWindow } from 'electron'
+import { app, globalShortcut, shell, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { registerIpc } from './ipc'
 import { logger, setLogLevel } from './logger'
+import { registerHotkey } from './hotkey'
 import { startUpdateChecks } from './selfupdate'
 import { setupTray, showWindow } from './tray'
 import { loadSettings } from './settings'
@@ -65,12 +66,15 @@ app.whenReady().then(() => {
 
   registerIpc()
   setupTray(createWindow())
+  registerHotkey()
   startUpdateChecks()
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
+
+app.on('will-quit', () => globalShortcut.unregisterAll())
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

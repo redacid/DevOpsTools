@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useEffect, useRef, useState } from 'react'
 import {
   Alert,
@@ -182,11 +183,11 @@ function TraceTable({ hops }: { hops: TraceHop[] }): React.JSX.Element {
 }
 
 export default function PingPage(): React.JSX.Element {
-  const [mode, setMode] = useState<'ping' | 'trace'>('ping')
-  const [host, setHost] = useState('1.1.1.1')
-  const [count, setCount] = useState<number | string>(20)
-  const [interval, setIntervalS] = useState<number | string>(0.5)
-  const [maxHops, setMaxHops] = useState<number | string>(30)
+  const [mode, setMode] = useSaved<'ping' | 'trace'>('Ping.mode', 'ping')
+  const [host, setHost] = useSaved('Ping.host', '1.1.1.1')
+  const [count, setCount] = useSaved<number | string>('Ping.count', 20)
+  const [interval, setIntervalS] = useSaved<number | string>('Ping.interval', 0.5)
+  const [maxHops, setMaxHops] = useSaved<number | string>('Ping.maxHops', 30)
   const [replies, setReplies] = useState<PingReply[]>([])
   const [hops, setHops] = useState<TraceHop[]>([])
   const [runId, setRunId] = useState<number>()

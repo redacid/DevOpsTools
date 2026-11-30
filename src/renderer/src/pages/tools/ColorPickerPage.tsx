@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useState } from 'react'
 import {
   ActionIcon,
@@ -174,9 +175,9 @@ function PaletteCard({ rgb, onPick }: { rgb: Rgb; onPick: (c: Rgb) => void }): R
 }
 
 export default function ColorPickerPage(): React.JSX.Element {
-  const [rgb, setRgb] = useState<Rgb>({ r: 25, g: 118, b: 210 })
+  const [rgb, setRgb] = useSaved<Rgb>('ColorPicker.rgb', { r: 25, g: 118, b: 210 })
   const [hexDraft, setHexDraft] = useState<string>()
-  const [blindness, setBlindness] = useState<Blindness>('protanopia')
+  const [blindness, setBlindness] = useSaved<Blindness>('ColorPicker.blindness', 'protanopia')
   const [pickError, setPickError] = useState<string>()
 
   const hex = rgbToHex(rgb)

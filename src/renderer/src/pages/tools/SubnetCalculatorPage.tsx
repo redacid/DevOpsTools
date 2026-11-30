@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSaved } from '../../saved'
 import {
   ActionIcon,
   Alert,
@@ -184,8 +184,8 @@ function SubnetView({
 }
 
 function Calculator(): React.JSX.Element {
-  const [ip, setIp] = useState('192.168.1.1')
-  const [mask, setMask] = useState('24')
+  const [ip, setIp] = useSaved('SubnetCalculator.ip', '192.168.1.1')
+  const [mask, setMask] = useSaved('SubnetCalculator.mask', '24')
 
   let rows: [string, string][] = []
   let subnet: Subnet | undefined
@@ -259,7 +259,7 @@ function Calculator(): React.JSX.Element {
 }
 
 export default function SubnetCalculatorPage(): React.JSX.Element {
-  const [view, setView] = useState('calc')
+  const [view, setView] = useSaved('SubnetCalculator.view', 'calc')
   return (
     <Stack maw={1000}>
       <SegmentedControl

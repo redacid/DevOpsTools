@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useMemo, useState } from 'react'
 import {
   Alert,
@@ -66,10 +67,13 @@ function highlight(re: RegExp | undefined): ViewPlugin<{ decorations: Decoration
 
 export default function RegexTesterPage(): React.JSX.Element {
   const scheme = useComputedColorScheme('dark')
-  const [pattern, setPattern] = useState(String.raw`(?<level>INFO|WARN|ERROR)\s+(?<host>[\w-]+)`)
-  const [flags, setFlags] = useState<string[]>([])
+  const [pattern, setPattern] = useSaved(
+    'RegexTester.pattern',
+    String.raw`(?<level>INFO|WARN|ERROR)\s+(?<host>[\w-]+)`
+  )
+  const [flags, setFlags] = useSaved<string[]>('RegexTester.flags', [])
   const [text, setText] = useState(SAMPLE)
-  const [capture, setCapture] = useState(false)
+  const [capture, setCapture] = useSaved('RegexTester.capture', false)
 
   const { re, error } = useMemo(() => {
     if (!pattern) return { re: undefined, error: '' }

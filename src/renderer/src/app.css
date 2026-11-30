@@ -1,0 +1,8 @@
+/* Favorite stars on menu items appear on hover; set ones stay visible. */
+.nav-item .fav-star {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.nav-item:hover .fav-star {
+  opacity: 1;
+}

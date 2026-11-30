@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -80,15 +81,15 @@ function Editor(props: {
 
 export default function FormatConverterPage(): React.JSX.Element {
   const [input, setInput] = useState(SAMPLE)
-  const [from, setFrom] = useState<Format>('json')
-  const [to, setTo] = useState<Format>('yaml')
-  const [opts, setOpts] = useState<ConvertOptions>({
+  const [from, setFrom] = useSaved<Format>('FormatConverter.from', 'json')
+  const [to, setTo] = useSaved<Format>('FormatConverter.to', 'yaml')
+  const [opts, setOpts] = useSaved<ConvertOptions>('FormatConverter.opts', {
     indent: 2,
     compact: false,
     sortKeys: false,
     xmlDeclaration: true
   })
-  const [wrap, setWrap] = useState(false)
+  const [wrap, setWrap] = useSaved('FormatConverter.wrap', false)
   const set = (patch: Partial<ConvertOptions>): void => setOpts((o) => ({ ...o, ...patch }))
 
   // Same input/output format still runs: it validates and reformats (indent, sort, compact).

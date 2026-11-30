@@ -30,6 +30,8 @@ export interface Settings {
     tray_on_close?: boolean
     /** Desktop notification when package updates appear (default on) */
     notify_package_updates?: boolean
+    /** Electron accelerator that shows the window with the page switcher; '' disables */
+    global_hotkey?: string
   }
 }
 

@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -79,7 +80,7 @@ function NowCard({ now, onUse }: { now: number; onUse: (v: string) => void }): R
 
 export default function TimestampPage(): React.JSX.Element {
   const [input, setInput] = useState('1764497702')
-  const [zones, setZones] = useState(DEFAULT_ZONES)
+  const [zones, setZones] = useSaved('Timestamp.zones', DEFAULT_ZONES)
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {

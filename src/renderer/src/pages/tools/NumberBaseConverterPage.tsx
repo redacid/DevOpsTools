@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSaved } from '../../saved'
 import {
   ActionIcon,
   Alert,
@@ -118,9 +118,9 @@ function BitGrid(props: {
 
 export default function NumberBaseConverterPage(): React.JSX.Element {
   // The row being edited keeps the user's raw text; every other row shows the converted value.
-  const [active, setActive] = useState({ id: '10', text: '255' })
-  const [customBase, setCustomBase] = useState(3)
-  const [widthSel, setWidthSel] = useState('auto')
+  const [active, setActive] = useSaved('NumberBaseConverter.active', { id: '10', text: '255' })
+  const [customBase, setCustomBase] = useSaved('NumberBaseConverter.customBase', 3)
+  const [widthSel, setWidthSel] = useSaved('NumberBaseConverter.widthSel', 'auto')
 
   const rows: Row[] = [
     ...FIXED_ROWS,

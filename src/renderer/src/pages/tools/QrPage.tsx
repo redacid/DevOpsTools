@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useMemo, useState } from 'react'
 import {
   Alert,
@@ -52,13 +53,13 @@ function pngDataUrl(m: boolean[][], scale = 10, margin = 4): string {
 }
 
 export default function QrPage(): React.JSX.Element {
-  const [mode, setMode] = useState<'text' | 'wifi'>('text')
+  const [mode, setMode] = useSaved<'text' | 'wifi'>('Qr.mode', 'text')
   const [text, setText] = useState('https://github.com/redacid/DevOpsTools')
   const [ssid, setSsid] = useState('')
   const [pass, setPass] = useState('')
-  const [security, setSecurity] = useState<string | null>('WPA')
-  const [hidden, setHidden] = useState(false)
-  const [level, setLevel] = useState<Level>('M')
+  const [security, setSecurity] = useSaved<string | null>('Qr.security', 'WPA')
+  const [hidden, setHidden] = useSaved('Qr.hidden', false)
+  const [level, setLevel] = useSaved<Level>('Qr.level', 'M')
 
   const payload = mode === 'wifi' ? wifiPayload(ssid, pass, security ?? 'WPA', hidden) : text
   const { m, error } = useMemo(() => {

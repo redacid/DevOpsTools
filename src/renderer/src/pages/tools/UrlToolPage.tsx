@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useMemo, useState } from 'react'
 import {
   ActionIcon,
@@ -56,8 +57,8 @@ function Copy({ value }: { value: string }): React.JSX.Element {
 
 function EncodeView(): React.JSX.Element {
   const [input, setInput] = useState('name=Jane Doe&q=ключ/value?')
-  const [kind, setKind] = useState<Kind>('component')
-  const [dir, setDir] = useState<'encode' | 'decode'>('encode')
+  const [kind, setKind] = useSaved<Kind>('UrlTool.kind', 'component')
+  const [dir, setDir] = useSaved<'encode' | 'decode'>('UrlTool.dir', 'encode')
   let output = ''
   let error = ''
   try {
@@ -252,7 +253,7 @@ function ParseView(): React.JSX.Element {
 }
 
 export default function UrlToolPage(): React.JSX.Element {
-  const [view, setView] = useState('encode')
+  const [view, setView] = useSaved('UrlTool.view', 'encode')
   return (
     <Stack maw={1100}>
       <SegmentedControl

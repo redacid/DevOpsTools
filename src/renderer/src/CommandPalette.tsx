@@ -13,6 +13,8 @@ export interface PaletteItem {
 interface Props {
   opened: boolean
   items: PaletteItem[]
+  /** Recently opened page ids, listed first when nothing is typed */
+  recent?: string[]
   onClose: () => void
   onPick: (id: string) => void
 }
@@ -31,12 +33,19 @@ function matches(item: PaletteItem, query: string): boolean {
 export default function CommandPalette({
   opened,
   items,
+  recent = [],
   onClose,
   onPick
 }: Props): React.JSX.Element {
   const [query, setQuery] = useState('')
   const [index, setIndex] = useState(0)
-  const found = items.filter((i) => matches(i, query))
+  const rank = (i: PaletteItem): number => {
+    const r = recent.indexOf(i.id)
+    return r < 0 ? recent.length : r
+  }
+  const found = items
+    .filter((i) => matches(i, query))
+    .sort((a, b) => (query ? 0 : rank(a) - rank(b)))
   const current = Math.min(index, found.length - 1)
 
   const pick = (id: string): void => {
@@ -99,7 +108,7 @@ export default function CommandPalette({
                 {item.label}
               </Text>
               <Text size="xs" c="dimmed">
-                {item.section}
+                {!query && recent.includes(item.id) ? 'recent' : item.section}
               </Text>
             </Group>
           </UnstyledButton>

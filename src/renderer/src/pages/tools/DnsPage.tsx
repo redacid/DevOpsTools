@@ -1,3 +1,4 @@
+import { useSaved } from '../../saved'
 import { useState } from 'react'
 import {
   Alert,
@@ -155,14 +156,14 @@ function CompareTable({ rows }: { rows: Comparison }): React.JSX.Element {
 }
 
 export default function DnsPage(): React.JSX.Element {
-  const [name, setName] = useState('github.com')
-  const [types, setTypes] = useState<string[]>(DEFAULT_TYPES)
-  const [resolver, setResolver] = useState<string | null>('')
-  const [custom, setCustom] = useState('')
+  const [name, setName] = useSaved('Dns.name', 'github.com')
+  const [types, setTypes] = useSaved<string[]>('Dns.types', DEFAULT_TYPES)
+  const [resolver, setResolver] = useSaved<string | null>('Dns.resolver', '')
+  const [custom, setCustom] = useSaved('Dns.custom', '')
   const [busy, setBusy] = useState<'lookup' | 'compare'>()
   const [error, setError] = useState<string>()
   const [answers, setAnswers] = useState<DnsAnswer[]>()
-  const [compareType, setCompareType] = useState<DnsType>('A')
+  const [compareType, setCompareType] = useSaved<DnsType>('Dns.compareType', 'A')
   const [comparison, setComparison] = useState<Comparison>()
 
   const server = resolver === 'custom' ? custom : (resolver ?? '')
