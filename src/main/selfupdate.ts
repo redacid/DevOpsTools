@@ -2,10 +2,11 @@ import { spawn } from 'child_process'
 import { app, BrowserWindow } from 'electron'
 import type { InstallKind, InstallResult, Task, UpdateInfo } from '../shared/types'
 import { releaseAssets } from './assets'
-import { getLatestTag, getReleaseByTag } from './github'
+import { getLatestTag, getReleaseByTag, type GithubRelease } from './github'
 import { installTask, planInstall, replaceAppImage } from './installer'
 import { logger } from './logger'
 import { getSettings } from './settings'
+import { RELEASE_PUBLIC_KEY, verifySums } from './signature'
 import { systemInfo } from './sysinfo'
 
 const REPO_URL = 'https://github.com/redacid/DevOpsTools'
@@ -97,8 +98,49 @@ export async function checkForUpdate(): Promise<UpdateInfo> {
 export const lastUpdateInfo = (): UpdateInfo | undefined => last
 export const installedUpdate = (): string | undefined => installed
 
+async function fetchText(url: string): Promise<string> {
+  if (!url.startsWith('https://')) throw new Error(`Refusing non-HTTPS download: ${url}`)
+  const res = await fetch(url)
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`)
+  return res.text()
+}
+
+/**
+ * The sha256 of `fileName` from the release's signed SHA256SUMS. With a release key built in,
+ * an unsigned or wrongly signed release is refused; without one, undefined (GitHub's own asset
+ * digests are used instead).
+ */
+export async function signedSha256(
+  release: GithubRelease,
+  fileName: string
+): Promise<string | undefined> {
+  if (!RELEASE_PUBLIC_KEY) return undefined
+  const asset = (name: string): string | undefined =>
+    release.assets?.find((a) => a.name === name)?.browser_download_url
+  const sumsUrl = asset('SHA256SUMS')
+  const sigUrl = asset('SHA256SUMS.sig')
+  if (!sumsUrl || !sigUrl)
+    throw new Error(`Release ${release.tag_name} is not signed; not installing it`)
+  const sums = verifySums(await fetchText(sumsUrl), await fetchText(sigUrl), RELEASE_PUBLIC_KEY)
+  const sha = sums.get(fileName)
+  if (!sha)
+    throw new Error(`${fileName} is not listed in the signed SHA256SUMS of ${release.tag_name}`)
+  logger.i('update', `Signature of ${release.tag_name} verified; ${fileName} sha256 ${sha}`)
+  return sha
+}
+
 /** Installs the latest release the same way this copy was installed. */
 export async function installUpdate(): Promise<InstallResult> {
+  try {
+    return await installLatest()
+  } catch (err) {
+    // Signature and download problems come back as a result the UI can show.
+    logger.e('update', 'Update failed', err)
+    return { ok: false, message: (err as Error).message }
+  }
+}
+
+async function installLatest(): Promise<InstallResult> {
   const info = last ?? (await checkForUpdate())
   if (info.unsupported) return { ok: false, message: info.unsupported }
   if (!info.available) return { ok: false, message: `${info.current} is the latest version` }
@@ -110,15 +152,17 @@ export async function installUpdate(): Promise<InstallResult> {
       /x86_64\.AppImage$/i.test(a.name)
     )
     if (!asset) return { ok: false, message: `No AppImage in release ${info.latest}` }
+    const sha256 = (await signedSha256(release, asset.name)) ?? asset.sha256
     res = await replaceAppImage(
       NAME,
-      { url: asset.url, fileName: asset.name, sha256: asset.sha256 },
+      { url: asset.url, fileName: asset.name, sha256 },
       process.env.APPIMAGE!
     )
   } else {
     const task = selfTask(info.kind)
     const plan = await planInstall(task)
-    res = await installTask(task, plan)
+    const signed = await signedSha256(await getReleaseByTag(API_URL, plan.version), plan.fileName)
+    res = await installTask(task, signed ? { ...plan, sha256: signed } : plan)
   }
   if (res.ok) {
     installed = info.latest

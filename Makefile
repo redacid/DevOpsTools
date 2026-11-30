@@ -53,6 +53,10 @@ backup_tasks:
 backup_settings:
 	cp $(CONFIG_DIR)/settings.json $(CONFIG_DIR)/settings_$(CURRENT_DATE).json
 
+## Create the release signing key pair (once); then set the RELEASE_SIGNING_KEY secret
+signing-key:
+	node scripts/gen-signing-key.mjs
+
 ## Set the version in package.json, e.g. make set-version V=0.5.0 | Build and Publish
 set-version:
 	@test -n "$(V)" || (echo "usage: make set-version V=x.y.z" && exit 1)
@@ -102,7 +106,7 @@ git-release:
 git-upload-release:
 	gh release upload $(RELEASE_VERSION) $(DEB) $(RPM) $(APPIMAGE) --repo $(GH_REPO) $(CLOBBER)
 
-.PHONY: all deps dev check test test-e2e copy_my_tasks backup_tasks backup_settings set-version release git-publish \
+.PHONY: all deps dev check test test-e2e signing-key copy_my_tasks backup_tasks backup_settings set-version release git-publish \
 	clean-workspace build package package-deb package-rpm package-appimage install-deb \
 	git-release git-upload-release help
 

@@ -46,11 +46,38 @@ They are built by CI when a version tag is pushed.
 | `devopstools_<version>_amd64.deb`       | Debian / Ubuntu / Mint   |
 | `devopstools_<version>_x86_64.rpm`      | Fedora / RHEL / openSUSE |
 | `devopstools_<version>_x86_64.AppImage` | Any distro, no install   |
+| `SHA256SUMS`, `SHA256SUMS.sig`          | Checksums and signature  |
 
 Keep these names as they are. The `devopstools` entry in the package list (`tasks` branch,
 `tasks.json`) finds the right file with the asset pattern `*devopstools*amd64*.deb`, so the
 app can update itself. The deb/rpm package name is `devopstools`, so a new version upgrades
 the installed one, including the old Kotlin 0.3.0 package.
+
+## Signing
+
+Releases carry `SHA256SUMS` and `SHA256SUMS.sig`, an Ed25519 signature of it. The public key is
+built into the app (`resources/release-signing.pub.pem`), and self-update refuses a release
+whose signature or checksum doesn't match. Without a committed public key, releases are unsigned
+and updates rely on GitHub's asset checksums.
+
+One-time setup:
+
+```bash
+make signing-key   # writes resources/release-signing.pub.pem and the private key under ~/.config/devopstools/
+gh secret set RELEASE_SIGNING_KEY --repo redacid/DevOpsTools < ~/.config/devopstools/release-signing.key.pem
+git add resources/release-signing.pub.pem && git commit -m "Add release signing key"
+```
+
+Back up the private key. The workflow fails if the public key is committed but the secret is
+missing, since installed apps would then refuse the update.
+
+Verify a release by hand:
+
+```bash
+openssl pkeyutl -verify -pubin -inkey resources/release-signing.pub.pem -rawin \
+  -in SHA256SUMS -sigfile <(base64 -d SHA256SUMS.sig)
+sha256sum -c SHA256SUMS --ignore-missing
+```
 
 ## Fixing a failed release
 
