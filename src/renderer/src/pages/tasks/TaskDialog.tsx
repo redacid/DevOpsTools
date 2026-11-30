@@ -13,6 +13,7 @@ import {
   Text,
   TextInput
 } from '@mantine/core'
+import { IconBrandGithub, IconWand } from '@tabler/icons-react'
 import type { AfterCmd, ReleaseAsset, Task } from '../../../../shared/types'
 import { ipcError } from '../../ipcError'
 
@@ -143,6 +144,51 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const [quickUrl, setQuickUrl] = useState('')
+  const [quickNote, setQuickNote] = useState<{ ok: boolean; text: string }>()
+
+  /** New package from a repo URL: fills the form, then loads versions and files as usual. */
+  const quickFill = async (): Promise<void> => {
+    setError(undefined)
+    setQuickNote(undefined)
+    setBusy('Reading repository...')
+    try {
+      const s = await window.api.github.suggest(quickUrl)
+      const next = withTypeBlock({
+        ...task,
+        name: s.name,
+        binary_name: s.name,
+        description: s.description,
+        install_type: 'github',
+        install_version: s.latest,
+        github: {
+          url: s.url,
+          api_url: s.apiUrl,
+          parse_release_notes: s.parseReleaseNotes,
+          asset: s.asset?.name,
+          asset_type: s.asset?.type
+        }
+      })
+      setTask(next)
+      setQuickNote(
+        s.asset
+          ? {
+              ok: true,
+              text: `Latest ${s.latest}: ${s.asset.name}${s.parseReleaseNotes ? ' (from the release notes)' : ''}. Check the binary name and version command.`
+            }
+          : {
+              ok: false,
+              text: `Latest ${s.latest} has no file matching this system; pick one below or adjust the application patterns in Settings.`
+            }
+      )
+      setBusy(undefined)
+      await loadVersions(next)
+    } catch (err) {
+      setError(ipcError(err))
+      setBusy(undefined)
+    }
+  }
+
   const onRepoUrlBlur = async (): Promise<void> => {
     if (gh?.url) setGh({ api_url: await window.api.github.apiUrl(gh.url) })
   }
@@ -170,6 +216,34 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
       size="xl"
     >
       <Stack>
+        {!original && (
+          <Stack gap={6}>
+            <Group align="end" wrap="nowrap">
+              <TextInput
+                style={{ flex: 1 }}
+                label="Quick add from GitHub"
+                placeholder="https://github.com/owner/repo"
+                leftSection={<IconBrandGithub size={16} />}
+                value={quickUrl}
+                onChange={(e) => setQuickUrl(e.currentTarget.value)}
+                onKeyDown={(e) => e.key === 'Enter' && quickUrl.trim() && quickFill()}
+              />
+              <Button
+                variant="light"
+                leftSection={<IconWand size={16} />}
+                disabled={!quickUrl.trim() || !!busy}
+                onClick={quickFill}
+              >
+                Fill in
+              </Button>
+            </Group>
+            {quickNote && (
+              <Text size="sm" c={quickNote.ok ? 'green' : 'orange'}>
+                {quickNote.text}
+              </Text>
+            )}
+          </Stack>
+        )}
         <SimpleGrid cols={2}>
           <TextInput
             label="Name"

@@ -244,3 +244,14 @@ export interface NetworkInfo {
   neighbors: Neighbor[]
   dns: { nameservers: string[]; search: string[]; upstream: string[] }
 }
+
+export interface RepoSuggestion {
+  name: string
+  description: string
+  url: string
+  apiUrl: string
+  latest: string
+  parseReleaseNotes: boolean
+  /** Best file for this system in the latest release, if any */
+  asset?: ReleaseAsset
+}

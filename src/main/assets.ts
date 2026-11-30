@@ -1,5 +1,5 @@
-import type { AssetType, ReleaseAsset, Task } from '../shared/types'
-import { getReleaseByTag, type GithubRelease } from './github'
+import type { AssetType, ReleaseAsset, RepoSuggestion, Task } from '../shared/types'
+import { getLatestTag, getReleaseByTag, getRepo, toApiUrl, type GithubRelease } from './github'
 import { getSettings } from './settings'
 import { systemInfo } from './sysinfo'
 
@@ -89,4 +89,50 @@ export async function getInstallableAssets(task: Task, tag: string): Promise<Rel
   if (!task.github?.api_url) return []
   const release = await getReleaseByTag(task.github.api_url, tag)
   return rankAssets(task, releaseAssets(task, release))
+}
+
+/**
+ * Fills a new package from a repository URL: name and description from the repo, and whether
+ * its latest release has a file for this system as an asset or only as a link in the notes.
+ */
+export async function suggestFromRepo(url: string): Promise<RepoSuggestion> {
+  const apiUrl = toApiUrl(url.trim())
+  if (!apiUrl)
+    throw new Error('Expected a GitHub repository URL like https://github.com/owner/repo')
+  const repo = await getRepo(apiUrl)
+  const latest = await getLatestTag(apiUrl)
+  const release = await getReleaseByTag(apiUrl, latest)
+  const base: Task = {
+    name: repo.name.toLowerCase(),
+    description: repo.description ?? '',
+    binary_name: repo.name.toLowerCase(),
+    install_type: 'github',
+    version_cmd: '--version',
+    enabled: true,
+    install_version: latest,
+    github: { url: repo.html_url, api_url: apiUrl, parse_release_notes: false }
+  }
+  for (const parseReleaseNotes of [false, true]) {
+    const t = { ...base, github: { ...base.github!, parse_release_notes: parseReleaseNotes } }
+    const asset = rankAssets(t, releaseAssets(t, release))[0]
+    if (asset) {
+      return {
+        name: base.name,
+        description: base.description,
+        url: repo.html_url,
+        apiUrl,
+        latest,
+        parseReleaseNotes,
+        asset
+      }
+    }
+  }
+  return {
+    name: base.name,
+    description: base.description,
+    url: repo.html_url,
+    apiUrl,
+    latest,
+    parseReleaseNotes: false
+  }
 }

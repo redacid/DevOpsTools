@@ -7,7 +7,7 @@ import type {
   Settings,
   Task
 } from '../shared/types'
-import { getInstallableAssets } from './assets'
+import { getInstallableAssets, suggestFromRepo } from './assets'
 import { generateSshKey, hashFile, hashText } from './cryptotools'
 import { lookup } from './dns'
 import { getNetworkInfo, resolveAllOwners } from './netinfo'
@@ -83,6 +83,7 @@ export function registerIpc(): void {
     checkPort(host, port, timeoutMs)
   )
 
+  ipcMain.handle('github:suggest', (_e, url: string) => suggestFromRepo(url))
   ipcMain.handle('github:apiUrl', (_e, url: string) => toApiUrl(url))
   ipcMain.handle('github:latestTag', (_e, apiUrl: string) => getLatestTag(apiUrl))
   ipcMain.handle('github:tags', async (_e, apiUrl: string) =>

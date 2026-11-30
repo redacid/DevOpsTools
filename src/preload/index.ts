@@ -11,6 +11,7 @@ import type {
   LogEntry,
   NetworkInfo,
   ReleaseAsset,
+  RepoSuggestion,
   Settings,
   SystemInfo,
   Task,
@@ -81,6 +82,8 @@ const api = {
   },
   github: {
     apiUrl: (url: string): Promise<string> => ipcRenderer.invoke('github:apiUrl', url),
+    /** Package fields guessed from a repository URL and its latest release. */
+    suggest: (url: string): Promise<RepoSuggestion> => ipcRenderer.invoke('github:suggest', url),
     latestTag: (apiUrl: string): Promise<string> => ipcRenderer.invoke('github:latestTag', apiUrl),
     tags: (apiUrl: string): Promise<string[]> => ipcRenderer.invoke('github:tags', apiUrl),
     assets: (t: Task, tag: string): Promise<ReleaseAsset[]> =>

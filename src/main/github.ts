@@ -74,3 +74,9 @@ export async function getLatestTag(apiUrl: string): Promise<string> {
 export async function getReleaseByTag(apiUrl: string, tag: string): Promise<GithubRelease> {
   return (await ghGet<GithubRelease>(`${apiUrl}/releases/tags/${encodeURIComponent(tag)}`)).data
 }
+
+export async function getRepo(
+  apiUrl: string
+): Promise<{ name: string; description: string | null; html_url: string }> {
+  return (await ghGet<{ name: string; description: string | null; html_url: string }>(apiUrl)).data
+}
