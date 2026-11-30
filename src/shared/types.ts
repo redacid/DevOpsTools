@@ -135,6 +135,11 @@ export interface SystemInfo {
   freeMemory: number
   cpuCount: number
   cpuModel: string
+  kernel: string
+  /** seconds */
+  uptime: number
+  /** 1, 5 and 15 minute load averages */
+  loadavg: number[]
 }
 
 export interface CertInfo {
@@ -179,4 +184,63 @@ export interface DnsAnswer {
   records: { value: string; ttl?: number }[]
   error?: string
   ms: number
+}
+
+export interface NetAddress {
+  family: 'IPv4' | 'IPv6'
+  address: string
+  netmask: string
+  cidr: string
+}
+
+export interface NetInterface {
+  name: string
+  /** up, down, unknown… from /sys/class/net/<if>/operstate */
+  state: string
+  mac: string
+  mtu: number
+  /** Link speed in Mbit/s when the driver reports it */
+  speed?: number
+  /** Software device (bridge, veth, tun, loopback) rather than hardware */
+  virtual: boolean
+  rxBytes: number
+  txBytes: number
+  addresses: NetAddress[]
+}
+
+export interface RouteEntry {
+  family: 4 | 6
+  /** CIDR, e.g. 0.0.0.0/0 */
+  destination: string
+  gateway: string
+  iface: string
+  metric: number
+  /** U up, G gateway, H host, R reject */
+  flags: string
+}
+
+export interface ListenSocket {
+  proto: 'tcp' | 'tcp6' | 'udp' | 'udp6'
+  address: string
+  port: number
+  user: string
+  inode: number
+  pid?: number
+  process?: string
+  cmdline?: string
+}
+
+export interface Neighbor {
+  ip: string
+  mac: string
+  iface: string
+}
+
+export interface NetworkInfo {
+  hostname: string
+  interfaces: NetInterface[]
+  routes: RouteEntry[]
+  sockets: ListenSocket[]
+  neighbors: Neighbor[]
+  dns: { nameservers: string[]; search: string[]; upstream: string[] }
 }

@@ -6,8 +6,10 @@ import type {
   InstallPlan,
   InstallProgress,
   InstallResult,
+  ListenSocket,
   LoadStrategy,
   LogEntry,
+  NetworkInfo,
   ReleaseAsset,
   Settings,
   SystemInfo,
@@ -113,7 +115,11 @@ const api = {
     save: (s: Settings): Promise<void> => ipcRenderer.invoke('settings:save', s)
   },
   sys: {
-    info: (): Promise<SystemInfo> => ipcRenderer.invoke('sys:info')
+    info: (): Promise<SystemInfo> => ipcRenderer.invoke('sys:info'),
+    network: (): Promise<NetworkInfo> => ipcRenderer.invoke('sys:network'),
+    /** Fills in owners of other users' sockets via `sudo ss`. */
+    resolveOwners: (sockets: ListenSocket[]): Promise<ListenSocket[]> =>
+      ipcRenderer.invoke('sys:resolveOwners', sockets)
   },
   logs: {
     get: (): Promise<LogEntry[]> => ipcRenderer.invoke('logs:get'),

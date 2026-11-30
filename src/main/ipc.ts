@@ -1,8 +1,16 @@
 import { BrowserWindow, dialog, ipcMain } from 'electron'
-import type { DnsType, InstallPlan, LoadStrategy, Settings, Task } from '../shared/types'
+import type {
+  DnsType,
+  InstallPlan,
+  ListenSocket,
+  LoadStrategy,
+  Settings,
+  Task
+} from '../shared/types'
 import { getInstallableAssets } from './assets'
 import { generateSshKey, hashFile, hashText } from './cryptotools'
 import { lookup } from './dns'
+import { getNetworkInfo, resolveAllOwners } from './netinfo'
 import { answerPasswordPrompt } from './elevate'
 import { installTask, planInstall } from './installer'
 import { getLatestTag, getReleases, toApiUrl } from './github'
@@ -35,6 +43,8 @@ export function registerIpc(): void {
   ipcMain.handle('update:install', () => installUpdate())
   ipcMain.handle('update:restart', () => restart())
   ipcMain.handle('sys:info', () => getSystemInfo())
+  ipcMain.handle('sys:network', () => getNetworkInfo())
+  ipcMain.handle('sys:resolveOwners', (_e, sockets: ListenSocket[]) => resolveAllOwners(sockets))
   ipcMain.handle('logs:get', () => logger.getAll())
   ipcMain.handle('logs:clear', () => logger.clear())
 

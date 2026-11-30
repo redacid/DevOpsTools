@@ -54,6 +54,9 @@ export function getSystemInfo(): SystemInfo {
     userName: user.username,
     totalMemory: os.totalmem(),
     freeMemory: os.freemem(),
+    kernel: os.release(),
+    uptime: os.uptime(),
+    loadavg: os.loadavg(),
     cpuCount: os.cpus().length,
     cpuModel: os.cpus()[0]?.model.trim() || 'Unknown'
   }
