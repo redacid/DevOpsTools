@@ -5,6 +5,7 @@ import type {
   DnsType,
   InstallPlan,
   InstallProgress,
+  InstallRecord,
   InstallResult,
   ListenSocket,
   LoadStrategy,
@@ -26,12 +27,18 @@ const api = {
     update: (name: string, t: Task): Promise<void> => ipcRenderer.invoke('tasks:update', name, t),
     remove: (name: string): Promise<void> => ipcRenderer.invoke('tasks:remove', name),
     download: (s: LoadStrategy): Promise<number> => ipcRenderer.invoke('tasks:download', s),
-    installedVersion: (t: Task): Promise<string> => ipcRenderer.invoke('tasks:installedVersion', t)
+    installedVersion: (t: Task): Promise<string> => ipcRenderer.invoke('tasks:installedVersion', t),
+    /** Installs kept for rollback, newest first, and their total size in bytes. */
+    history: (name: string): Promise<{ records: InstallRecord[]; size: number }> =>
+      ipcRenderer.invoke('tasks:history', name)
   },
   install: {
     plan: (t: Task): Promise<InstallPlan> => ipcRenderer.invoke('install:plan', t),
     run: (t: Task, plan: InstallPlan): Promise<InstallResult> =>
       ipcRenderer.invoke('install:run', t, plan),
+    uninstall: (t: Task): Promise<InstallResult> => ipcRenderer.invoke('install:uninstall', t),
+    rollback: (t: Task, version: string): Promise<InstallResult> =>
+      ipcRenderer.invoke('install:rollback', t, version),
     onProgress: (cb: (p: InstallProgress) => void): (() => void) => {
       const listener = (_: unknown, p: InstallProgress): void => cb(p)
       ipcRenderer.on('install:progress', listener)

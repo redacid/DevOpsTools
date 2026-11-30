@@ -20,11 +20,9 @@ import {
   IconDownload,
   IconPlayerPlay,
   IconPlayerSkipForward,
-  IconEdit,
   IconPlus,
   IconRefresh,
   IconSearch,
-  IconTrash,
   IconUpload
 } from '@tabler/icons-react'
 import type { LoadStrategy, Task } from '../../../../shared/types'
@@ -32,6 +30,7 @@ import { ipcError } from '../../ipcError'
 import InstallDialog from './InstallDialog'
 import TaskDialog from './TaskDialog'
 import UpdateAllDialog from './UpdateAllDialog'
+import PackageMenu from './PackageMenu'
 import { hasUpdate, isRealVersion, setUpdateCount, versionCore } from '../../updates'
 
 const SOURCE_LABEL: Record<string, string> = { github: 'GitHub', package: 'Link' }
@@ -343,17 +342,13 @@ export default function TasksPage(): React.JSX.Element {
                           <IconPlayerSkipForward size={18} />
                         </ActionIcon>
                       </Tooltip>
-                      <ActionIcon variant="subtle" onClick={() => setEditing(t)} aria-label="Edit">
-                        <IconEdit size={18} />
-                      </ActionIcon>
-                      <ActionIcon
-                        variant="subtle"
-                        color="red"
-                        onClick={() => setDeleting(t)}
-                        aria-label="Delete"
-                      >
-                        <IconTrash size={18} />
-                      </ActionIcon>
+                      <PackageMenu
+                        task={t}
+                        installed={installed[t.name]}
+                        onEdit={() => setEditing(t)}
+                        onDelete={() => setDeleting(t)}
+                        onChanged={refresh}
+                      />
                     </Group>
                   </Table.Td>
                 </Table.Tr>

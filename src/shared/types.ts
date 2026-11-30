@@ -255,3 +255,18 @@ export interface RepoSuggestion {
   /** Best file for this system in the latest release, if any */
   asset?: ReleaseAsset
 }
+
+/** A kept install, for rollback and uninstall (~/.devopstools/history). */
+export interface InstallRecord {
+  name: string
+  version: string
+  type: AssetType
+  /** File name of the kept artifact */
+  file: string
+  /** ms since epoch */
+  at: number
+  /** Where a binary was installed */
+  target?: string
+  /** deb/rpm package name */
+  packageName?: string
+}

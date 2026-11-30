@@ -6,6 +6,7 @@ import {
   copyFileSync,
   createReadStream,
   createWriteStream,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -25,6 +26,7 @@ import { getLatestTag, getReleaseByTag } from './github'
 import { logger } from './logger'
 import { run, type RunResult } from './run'
 import { getSettings } from './settings'
+import { artifactPath, listInstalls, recordInstall } from './history'
 import { getInstalledVersion } from './version'
 
 const binName = (t: Task): string => t.binary_name || t.name
@@ -297,6 +299,7 @@ export async function installTask(task: Task, plan: InstallPlan): Promise<Instal
     }
 
     const installedVersion = await getInstalledVersion(task)
+    await keepForRollback(task, plan, type, file, target)
     stage(`Done: ${installedVersion}`)
     return { ok: true, message: `${name} installed`, installedVersion }
   } catch (err) {
@@ -351,4 +354,115 @@ export async function replaceAppImage(
     busy = false
     if (dir) rmSync(dir, { recursive: true, force: true })
   }
+}
+
+const pkgName = async (type: AssetType, file: string): Promise<string | undefined> => {
+  const r =
+    type === 'deb_based'
+      ? await run('dpkg-deb', ['-f', file, 'Package'])
+      : await run('rpm', ['-qp', '--qf', '%{NAME}', file])
+  return r.code === 0 ? r.out.trim() : undefined
+}
+
+/** Saves the installed artifact under ~/.devopstools/history for rollback and uninstall. */
+async function keepForRollback(
+  task: Task,
+  plan: InstallPlan,
+  type: AssetType,
+  downloaded: string,
+  target: string
+): Promise<void> {
+  if (task.package?.after_unpack_install_cmd?.flag && task.install_type === 'package') return
+  const version = plan.version || 'link'
+  if (type === 'deb_based' || type === 'rpm_based') {
+    recordInstall(task.name, version, type, downloaded, {
+      packageName: await pkgName(type, downloaded)
+    })
+  } else {
+    recordInstall(task.name, version, type, target, { target })
+  }
+}
+
+/** Runs one elevated step with progress, under the same lock as installs. */
+async function exclusive(
+  name: string,
+  steps: (stage: (s: string) => void, onLine: (l: string) => void) => Promise<string>
+): Promise<InstallResult> {
+  if (busy) return { ok: false, message: 'Another installation is running' }
+  busy = true
+  const stage = (s: string): void => {
+    logger.i('install', `${name}: ${s}`)
+    emit({ task: name, stage: s })
+  }
+  const onLine = (line: string): void => emit({ task: name, line })
+  try {
+    const message = await steps(stage, onLine)
+    stage(message)
+    return { ok: true, message }
+  } catch (err) {
+    const message = (err as Error).message
+    logger.e('install', `${name}: ${message}`)
+    emit({ task: name, stage: `Failed: ${message}` })
+    return { ok: false, message }
+  } finally {
+    busy = false
+  }
+}
+
+const check = (label: string, r: RunResult): void => {
+  if (r.code !== 0)
+    throw new Error(`${label} failed (exit ${r.code})${r.out ? `: ${r.out.slice(-500)}` : ''}`)
+}
+
+/**
+ * Removes a package: dpkg -r / rpm -e for native packages, otherwise the binary in install_path.
+ * Uses the last recorded install to know which; falls back to the binary path.
+ */
+export function uninstallTask(task: Task): Promise<InstallResult> {
+  return exclusive(task.name, async (stage, onLine) => {
+    const rec = listInstalls(task.name)[0]
+    if (rec?.packageName && rec.type === 'deb_based') {
+      stage(`Removing deb package ${rec.packageName}`)
+      check('dpkg -r', await runElevated(['dpkg', '-r', rec.packageName], { onLine }))
+    } else if (rec?.packageName && rec.type === 'rpm_based') {
+      stage(`Removing rpm package ${rec.packageName}`)
+      check('rpm -e', await runElevated(['rpm', '-e', rec.packageName], { onLine }))
+    } else {
+      const target = rec?.target ?? targetPath(task)
+      if (!existsSync(target)) {
+        throw new Error(
+          `${target} does not exist; nothing recorded about how ${task.name} was installed`
+        )
+      }
+      stage(`Removing ${target}`)
+      check('rm', await runElevated(['rm', '-f', target], { onLine }))
+    }
+    return `${task.name} removed`
+  })
+}
+
+/** Reinstalls a kept version from ~/.devopstools/history (downgrades allowed). */
+export function rollbackTask(task: Task, version: string): Promise<InstallResult> {
+  return exclusive(task.name, async (stage, onLine) => {
+    const rec = listInstalls(task.name).find((r) => r.version === version)
+    if (!rec) throw new Error(`${task.name} ${version} is not kept for rollback`)
+    const file = artifactPath(rec)
+    stage(`Reinstalling ${task.name} ${version}`)
+    if (rec.type === 'deb_based') {
+      check('dpkg -i', await runElevated(['dpkg', '-i', file], { onLine }))
+    } else if (rec.type === 'rpm_based') {
+      check(
+        'rpm -U',
+        await runElevated(['rpm', '-U', '--oldpackage', '--replacepkgs', file], { onLine })
+      )
+    } else {
+      check(
+        'install',
+        await runElevated(['install', '-m', '755', file, rec.target ?? targetPath(task)], {
+          onLine
+        })
+      )
+    }
+    return `${task.name} rolled back to ${version}`
+  })
 }

@@ -12,7 +12,8 @@ import { generateSshKey, hashFile, hashText } from './cryptotools'
 import { lookup } from './dns'
 import { getNetworkInfo, resolveAllOwners } from './netinfo'
 import { answerPasswordPrompt } from './elevate'
-import { installTask, planInstall } from './installer'
+import { historySize, listInstalls } from './history'
+import { installTask, planInstall, rollbackTask, uninstallTask } from './installer'
 import { getLatestTag, getReleases, toApiUrl } from './github'
 import { logger, setLogLevel } from './logger'
 import {
@@ -55,6 +56,14 @@ export function registerIpc(): void {
   ipcMain.handle('tasks:download', (_e, strategy: LoadStrategy) => downloadTasks(strategy))
   ipcMain.handle('tasks:installedVersion', (_e, task: Task) => getInstalledVersion(task))
 
+  ipcMain.handle('tasks:history', (_e, name: string) => ({
+    records: listInstalls(name),
+    size: historySize(name)
+  }))
+  ipcMain.handle('install:uninstall', (_e, task: Task) => uninstallTask(task))
+  ipcMain.handle('install:rollback', (_e, task: Task, version: string) =>
+    rollbackTask(task, version)
+  )
   ipcMain.handle('install:plan', (_e, task: Task) => planInstall(task))
   ipcMain.handle('install:run', (_e, task: Task, plan: InstallPlan) => installTask(task, plan))
   ipcMain.handle('sudo:reply', (_e, id: number, password: string | null) =>
