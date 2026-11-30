@@ -24,12 +24,15 @@ import {
   IconPlus,
   IconRefresh,
   IconSearch,
-  IconTrash
+  IconTrash,
+  IconUpload
 } from '@tabler/icons-react'
 import type { LoadStrategy, Task } from '../../../../shared/types'
 import { ipcError } from '../../ipcError'
 import InstallDialog from './InstallDialog'
 import TaskDialog from './TaskDialog'
+import UpdateAllDialog from './UpdateAllDialog'
+import { hasUpdate, isRealVersion, setUpdateCount, versionCore } from '../../updates'
 
 const SOURCE_LABEL: Record<string, string> = { github: 'GitHub', package: 'Link' }
 
@@ -40,14 +43,9 @@ const STRATEGIES: [LoadStrategy, string][] = [
   ['UPDATE_AND_ADD', 'Update existing and add new (keeps Enabled)']
 ]
 
-/** Numeric version core, so "v1.2.3", "jq-1.2.3" and "1.2.3" compare equal. */
-const versionCore = (v: string): string => v.match(/\d+(?:\.\d+)+/)?.[0] ?? v.trim()
-
 /** Installed differs from the version selected in the list ("latest" selects nothing specific). */
 function isVersionMismatch(installed: string | undefined, selected: string): boolean {
-  if (!installed || !selected || selected === 'latest') return false
-  if (['Not installed', 'Check disabled'].includes(installed)) return false
-  if (installed.startsWith('Check error')) return false
+  if (!isRealVersion(installed) || !selected || selected === 'latest') return false
   return versionCore(installed) !== versionCore(selected)
 }
 
@@ -117,6 +115,8 @@ export default function TasksPage(): React.JSX.Element {
   const [installing, setInstalling] = useState<{ task: Task; latest?: boolean }>()
   const [downloading, setDownloading] = useState(false)
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>()
+  const [onlyUpdates, setOnlyUpdates] = useState(false)
+  const [updatingAll, setUpdatingAll] = useState(false)
 
   const refresh = useCallback(async (): Promise<void> => {
     const list = await window.api.tasks.list()
@@ -131,7 +131,8 @@ export default function TasksPage(): React.JSX.Element {
         window.api.github
           .latestTag(t.github.api_url)
           .then((v) => setLatest((cur) => ({ ...cur, [t.name]: v })))
-          .catch(() => {}) // failures (rate limit) are in Logs; the column just stays empty
+          // Failures (rate limit) are in Logs; '' leaves the column empty but marks the check done.
+          .catch(() => setLatest((cur) => ({ ...cur, [t.name]: '' })))
       }
     }
   }, [])
@@ -142,12 +143,29 @@ export default function TasksPage(): React.JSX.Element {
     refresh()
   }, [refresh])
 
+  const outdated = useMemo(
+    () => tasks.filter((t) => hasUpdate(t, installed[t.name], latest[t.name])),
+    [tasks, installed, latest]
+  )
+
+  // Publish the count for the menu badge once every check it depends on has answered.
+  useEffect(() => {
+    const pending = tasks.some(
+      (t) =>
+        t.enabled &&
+        t.install_type === 'github' &&
+        (installed[t.name] === undefined || latest[t.name] === undefined)
+    )
+    if (!pending) setUpdateCount(outdated.length)
+  }, [tasks, installed, latest, outdated])
+
   const visible = useMemo(() => {
     const q = query.toLowerCase()
     return tasks
+      .filter((t) => !onlyUpdates || outdated.includes(t))
       .filter((t) => !q || `${t.name} ${t.description}`.toLowerCase().includes(q))
       .sort((a, b) => a.name.localeCompare(b.name))
-  }, [tasks, query])
+  }, [tasks, query, onlyUpdates, outdated])
 
   const toggleEnabled = async (t: Task, enabled: boolean): Promise<void> => {
     await window.api.tasks.update(t.name, { ...t, enabled })
@@ -178,13 +196,29 @@ export default function TasksPage(): React.JSX.Element {
           >
             Add
           </Button>
+          <Button
+            variant="light"
+            color="orange"
+            leftSection={<IconUpload size={16} />}
+            disabled={!outdated.length}
+            onClick={() => setUpdatingAll(true)}
+          >
+            Update all{outdated.length ? ` (${outdated.length})` : ''}
+          </Button>
         </Group>
-        <TextInput
-          placeholder="Filter"
-          leftSection={<IconSearch size={16} />}
-          value={query}
-          onChange={(e) => setQuery(e.currentTarget.value)}
-        />
+        <Group>
+          <Switch
+            label="Only updates"
+            checked={onlyUpdates}
+            onChange={(e) => setOnlyUpdates(e.currentTarget.checked)}
+          />
+          <TextInput
+            placeholder="Filter"
+            leftSection={<IconSearch size={16} />}
+            value={query}
+            onChange={(e) => setQuery(e.currentTarget.value)}
+          />
+        </Group>
       </Group>
 
       {notice && (
@@ -337,6 +371,20 @@ export default function TasksPage(): React.JSX.Element {
             setInstalling(undefined)
             // "latest" also rewrites install_version in the list, so reload rows, not just versions.
             if (ok) refresh()
+          }}
+        />
+      )}
+
+      {updatingAll && (
+        <UpdateAllDialog
+          tasks={outdated.map((t) => ({
+            task: t,
+            installed: installed[t.name],
+            latest: latest[t.name]
+          }))}
+          onClose={(changed) => {
+            setUpdatingAll(false)
+            if (changed) refresh()
           }}
         />
       )}

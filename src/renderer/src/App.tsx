@@ -1,6 +1,7 @@
-import { lazy, Suspense, useState, type ComponentType } from 'react'
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react'
 import {
   AppShell,
+  Badge,
   Burger,
   Center,
   Group,
@@ -9,7 +10,8 @@ import {
   ScrollArea,
   Text,
   ThemeIcon,
-  Title
+  Title,
+  Tooltip
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import {
@@ -32,6 +34,7 @@ import LogsPage from './pages/LogsPage'
 import SettingsPage from './pages/SettingsPage'
 import TasksPage from './pages/tasks/TasksPage'
 import SudoPrompt from './SudoPrompt'
+import { checkUpdates, useUpdateCount } from './updates'
 
 // Tools are loaded on first open so their editors and parsers don't slow down startup.
 const SubnetCalculatorPage = lazy(() => import('./pages/tools/SubnetCalculatorPage'))
@@ -162,6 +165,11 @@ export default function App(): React.JSX.Element {
   // Kept-alive pages opened so far; they stay mounted while hidden.
   const [opened, setOpened] = useState<string[]>([])
   const [navOpened, { toggle }] = useDisclosure(true)
+  const updates = useUpdateCount()
+
+  useEffect(() => {
+    checkUpdates()
+  }, [])
   const active = ALL_PAGES.find((p) => p.id === activeId) ?? ALL_PAGES[0]
 
   const open = (id: string): void => {
@@ -209,6 +217,15 @@ export default function App(): React.JSX.Element {
                     <ThemeIcon variant="light" color={p.color} size={28} radius="md">
                       <p.icon size={18} stroke={1.6} />
                     </ThemeIcon>
+                  }
+                  rightSection={
+                    p.id === 'packages' && !!updates ? (
+                      <Tooltip label={`${updates} package update${updates === 1 ? '' : 's'}`}>
+                        <Badge size="sm" color="orange" circle={updates < 10}>
+                          {updates}
+                        </Badge>
+                      </Tooltip>
+                    ) : undefined
                   }
                   color={p.color}
                   variant="light"
