@@ -11,6 +11,7 @@ import type {
 import { getInstallableAssets, suggestFromRepo } from './assets'
 import { generateSshKey, hashFile, hashText } from './cryptotools'
 import { lookup } from './dns'
+import { startPing, startTrace, stopDiag } from './netdiag'
 import { sendHttp, toCurl } from './http'
 import { getNetworkInfo, resolveAllOwners } from './netinfo'
 import { answerPasswordPrompt } from './elevate'
@@ -92,6 +93,11 @@ export function registerIpc(): void {
       : dialog.showOpenDialog({ properties: ['openFile'] }))
     return r.canceled ? undefined : r.filePaths[0]
   })
+  ipcMain.handle('diag:ping', (_e, host: string, count: number, interval: number) =>
+    startPing(host, count, interval)
+  )
+  ipcMain.handle('diag:trace', (_e, host: string, maxHops: number) => startTrace(host, maxHops))
+  ipcMain.handle('diag:stop', (_e, id: number) => stopDiag(id))
   ipcMain.handle('http:send', (_e, spec: HttpRequestSpec) => sendHttp(spec))
   ipcMain.handle('http:curl', (_e, spec: HttpRequestSpec) => toCurl(spec))
   ipcMain.handle('tls:parsePem', (_e, text: string) => parsePem(text))

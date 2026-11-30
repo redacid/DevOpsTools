@@ -318,3 +318,26 @@ export interface HttpResult {
   truncated: boolean
   contentType: string
 }
+
+export interface PingReply {
+  seq: number
+  /** ms; undefined = lost */
+  rtt?: number
+  ttl?: number
+  from?: string
+}
+
+export interface TraceHop {
+  hop: number
+  /** Responding addresses (several when routes are balanced) */
+  hosts: string[]
+  /** ms per probe; undefined = no answer */
+  rtts: (number | undefined)[]
+}
+
+/** Streamed to the renderer while a ping or trace runs. */
+export type DiagEvent =
+  | { id: number; kind: 'ping'; reply: PingReply }
+  | { id: number; kind: 'trace'; hop: TraceHop }
+  | { id: number; kind: 'line'; line: string }
+  | { id: number; kind: 'done'; code: number; error?: string }

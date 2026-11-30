@@ -46,6 +46,7 @@ import {
   IconGitCompare,
   IconLock,
   IconWorldUpload,
+  IconActivityHeartbeat,
   type Icon
 } from '@tabler/icons-react'
 import SystemInfoPage from './pages/SystemInfoPage'
@@ -66,6 +67,7 @@ const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
 const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
 const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
 const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
+const PingPage = lazy(() => import('./pages/tools/PingPage'))
 const HttpClientPage = lazy(() => import('./pages/tools/HttpClientPage'))
 const K8sSecretPage = lazy(() => import('./pages/tools/K8sSecretPage'))
 const DiffPage = lazy(() => import('./pages/tools/DiffPage'))
@@ -151,6 +153,13 @@ const SECTIONS: Section[] = [
         icon: IconPlugConnected,
         component: PortCheckPage,
         color: 'orange'
+      },
+      {
+        id: 'ping',
+        label: 'Ping & Traceroute',
+        icon: IconActivityHeartbeat,
+        component: PingPage,
+        color: 'red'
       },
       {
         id: 'tls',

@@ -12,12 +12,21 @@ export interface RunOptions {
   input?: string
   /** Called for every output line (both streams). */
   onLine?: (line: string) => void
+  /** Aborting kills the process. */
+  signal?: AbortSignal
+  /** Extra environment variables */
+  env?: Record<string, string>
 }
 
 /** Runs argv without a shell. Never rejects: spawn errors come back as code -1. */
 export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise<RunResult> {
   return new Promise((resolve) => {
-    const child = spawn(cmd, args, { cwd: opts.cwd, stdio: 'pipe' })
+    const child = spawn(cmd, args, {
+      cwd: opts.cwd,
+      stdio: 'pipe',
+      signal: opts.signal,
+      env: opts.env ? { ...process.env, ...opts.env } : undefined
+    })
     let out = ''
     let partial = ''
     const onData = (buf: Buffer): void => {
@@ -31,7 +40,8 @@ export function run(cmd: string, args: string[], opts: RunOptions = {}): Promise
     child.stderr.on('data', onData)
     child.stdin.on('error', () => {}) // child may exit before reading stdin
     child.stdin.end(opts.input)
-    child.on('error', (err) => resolve({ code: -1, out: err.message }))
+    // An abort also lands here (AbortError); 'close' still follows with the output so far.
+    child.on('error', (err) => err.name !== 'AbortError' && resolve({ code: -1, out: err.message }))
     child.on('close', (code) => {
       if (partial) opts.onLine?.(partial)
       resolve({ code: code ?? -1, out: out.trim() })

@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 import type {
   CertInfo,
+  DiagEvent,
   DnsAnswer,
   DnsType,
   HttpRequestSpec,
@@ -79,6 +80,19 @@ const api = {
     /** Path of a file dropped onto the page. */
     pathFor: (file: File): string => webUtils.getPathForFile(file),
     open: (): Promise<string | undefined> => ipcRenderer.invoke('dialog:openFile')
+  },
+  diag: {
+    /** Starts ping; replies arrive through onEvent. Returns the run id. */
+    ping: (host: string, count: number, intervalS: number): Promise<number> =>
+      ipcRenderer.invoke('diag:ping', host, count, intervalS),
+    trace: (host: string, maxHops: number): Promise<number> =>
+      ipcRenderer.invoke('diag:trace', host, maxHops),
+    stop: (id: number): Promise<void> => ipcRenderer.invoke('diag:stop', id),
+    onEvent: (cb: (e: DiagEvent) => void): (() => void) => {
+      const l = (_: unknown, e: DiagEvent): void => cb(e)
+      ipcRenderer.on('diag:event', l)
+      return () => ipcRenderer.removeListener('diag:event', l)
+    }
   },
   http: {
     send: (spec: HttpRequestSpec): Promise<HttpResult> => ipcRenderer.invoke('http:send', spec),
