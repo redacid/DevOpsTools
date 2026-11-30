@@ -38,6 +38,7 @@
     "fast-xml-parser": "^5.12.1",
     "ini": "^7.0.0",
     "papaparse": "^5.7.1",
+    "qrcode-generator": "^2.0.4",
     "smol-toml": "^1.9.1",
     "yaml": "^2.9.1"
   },

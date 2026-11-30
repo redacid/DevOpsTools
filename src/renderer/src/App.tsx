@@ -47,6 +47,9 @@ import {
   IconLock,
   IconWorldUpload,
   IconActivityHeartbeat,
+  IconLink,
+  IconRuler2,
+  IconQrcode,
   type Icon
 } from '@tabler/icons-react'
 import SystemInfoPage from './pages/SystemInfoPage'
@@ -67,6 +70,9 @@ const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
 const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
 const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
 const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
+const QrPage = lazy(() => import('./pages/tools/QrPage'))
+const UnitsPage = lazy(() => import('./pages/tools/UnitsPage'))
+const UrlToolPage = lazy(() => import('./pages/tools/UrlToolPage'))
 const PingPage = lazy(() => import('./pages/tools/PingPage'))
 const HttpClientPage = lazy(() => import('./pages/tools/HttpClientPage'))
 const K8sSecretPage = lazy(() => import('./pages/tools/K8sSecretPage'))
@@ -244,11 +250,25 @@ const SECTIONS: Section[] = [
         color: 'cyan'
       },
       {
+        id: 'url',
+        label: 'URL Encoder & Parser',
+        icon: IconLink,
+        component: UrlToolPage,
+        color: 'teal'
+      },
+      {
         id: 'numbase',
         label: 'Number Base Converter',
         icon: IconBinary,
         component: NumberBaseConverterPage,
         color: 'lime'
+      },
+      {
+        id: 'units',
+        label: 'Units & Transfer',
+        icon: IconRuler2,
+        component: UnitsPage,
+        color: 'orange'
       },
       {
         id: 'timestamp',
@@ -276,6 +296,13 @@ const SECTIONS: Section[] = [
         icon: IconColorPicker,
         component: ColorPickerPage,
         color: 'pink'
+      },
+      {
+        id: 'qr',
+        label: 'QR Code',
+        icon: IconQrcode,
+        component: QrPage,
+        color: 'dark'
       },
       {
         id: 'antenna',
