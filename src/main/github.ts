@@ -4,7 +4,8 @@ import { getSettings } from './settings'
 export interface GithubRelease {
   tag_name: string
   body?: string
-  assets?: { name: string; browser_download_url: string }[]
+  /** `digest` is "sha256:<hex>", provided by GitHub for assets uploaded since mid-2025. */
+  assets?: { name: string; browser_download_url: string; digest?: string | null }[]
 }
 
 /** https://github.com/owner/repo[.git|/...] -> https://api.github.com/repos/owner/repo */

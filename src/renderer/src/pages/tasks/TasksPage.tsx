@@ -237,7 +237,8 @@ export default function TasksPage(): React.JSX.Element {
                   <Table.Td>
                     <Text
                       size="sm"
-                      c={installedColor(installed[t.name])} truncate
+                      c={installedColor(installed[t.name])}
+                      truncate
                       style={{ whiteSpace: 'nowrap' }}
                     >
                       {installed[t.name] ?? 'Checking...'}

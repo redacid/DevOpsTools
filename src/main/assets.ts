@@ -50,7 +50,10 @@ const TYPE_SCORE: Record<AssetType, number> = {
  * Native packages win over archives over raw binaries; the task's saved asset_type gets a bonus
  * so a user's previous explicit choice survives version changes.
  */
-export function rankAssets(task: Task, assets: { name: string; url: string }[]): ReleaseAsset[] {
+export function rankAssets(
+  task: Task,
+  assets: { name: string; url: string; sha256?: string }[]
+): ReleaseAsset[] {
   const patterns = installPatterns(task.name).map(
     ([type, globs]) => [type, globs.map(globToRegex)] as const
   )
@@ -67,11 +70,18 @@ export function rankAssets(task: Task, assets: { name: string; url: string }[]):
   return ranked.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))
 }
 
-export function releaseAssets(task: Task, release: GithubRelease): { name: string; url: string }[] {
+export function releaseAssets(
+  task: Task,
+  release: GithubRelease
+): { name: string; url: string; sha256?: string }[] {
   if (task.github?.parse_release_notes && release.body) {
     return parseLinksFromReleaseNotes(release.body)
   }
-  return (release.assets ?? []).map((a) => ({ name: a.name, url: a.browser_download_url }))
+  return (release.assets ?? []).map((a) => ({
+    name: a.name,
+    url: a.browser_download_url,
+    sha256: a.digest?.startsWith('sha256:') ? a.digest.slice(7) : undefined
+  }))
 }
 
 export async function getInstallableAssets(task: Task, tag: string): Promise<ReleaseAsset[]> {

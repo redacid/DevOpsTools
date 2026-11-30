@@ -1,8 +1,11 @@
 import { BrowserWindow } from 'electron'
+import { createHash } from 'crypto'
+import { homedir } from 'os'
 import {
   chmodSync,
   createReadStream,
   createWriteStream,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -40,16 +43,22 @@ async function resolveGithub(task: Task): Promise<Omit<InstallPlan, 'steps'>> {
   const saved = assets.find((a) => a.name === gh.asset)
   if (saved) {
     const type = (gh.asset_type as AssetType) || getFileType(saved.name)
-    return { url: saved.url, fileName: saved.name, type, version }
+    return { url: saved.url, fileName: saved.name, type, version, sha256: saved.sha256 }
   }
   const best = rankAssets(task, assets)[0]
   if (!best) throw new Error(`No file for this system in release ${version}`)
-  return { url: best.url, fileName: best.name, type: best.type, version }
+  return { url: best.url, fileName: best.name, type: best.type, version, sha256: best.sha256 }
+}
+
+/** Downloads end up installed as root, so plain http (trivially tampered with) is refused. */
+function requireHttps(url: string): void {
+  if (new URL(url).protocol !== 'https:') throw new Error(`Refusing non-HTTPS download: ${url}`)
 }
 
 function resolvePackage(task: Task): Omit<InstallPlan, 'steps'> {
   const link = task.package?.link
   if (!link) throw new Error('Package link is not set')
+  requireHttps(link)
   const fileName = basename(new URL(link).pathname) || 'download'
   return { url: link, fileName, type: getFileType(fileName), version: task.install_version }
 }
@@ -61,7 +70,10 @@ function sh(cmd: string, sudo: boolean): string[] {
 export async function planInstall(task: Task): Promise<InstallPlan> {
   const base = task.install_type === 'github' ? await resolveGithub(task) : resolvePackage(task)
   const target = targetPath(task)
-  const steps = [`Download ${base.fileName}`]
+  const steps = [
+    `Download ${base.fileName}`,
+    base.sha256 ? `Verify sha256 ${base.sha256}` : 'No checksum published — integrity not verified'
+  ]
   const unpack = task.package?.after_unpack_install_cmd
   switch (base.type) {
     case 'deb_based':
@@ -97,10 +109,13 @@ async function download(
   url: string,
   dir: string,
   fallbackName: string,
+  sha256: string | undefined,
   onPct: (p: number) => void
 ): Promise<string> {
+  requireHttps(url)
   const res = await fetch(url)
   if (!res.ok || !res.body) throw new Error(`Download failed: HTTP ${res.status}`)
+  requireHttps(res.url) // a redirect may have downgraded the scheme
   const cd = res.headers.get('content-disposition') ?? ''
   const fromHeader =
     cd.match(/filename\*=(?:UTF-8'')?([^;]+)/i)?.[1] ?? cd.match(/filename="?([^";]+)"?/i)?.[1]
@@ -109,15 +124,21 @@ async function download(
   const file = join(dir, name)
   const total = Number(res.headers.get('content-length') ?? 0)
   let done = 0
+  const hash = createHash('sha256')
   const counter = new Transform({
     transform(chunk, _enc, cb) {
       done += chunk.length
+      hash.update(chunk)
       if (total) onPct(done / total)
       cb(null, chunk)
     }
   })
   await pipeline(Readable.fromWeb(res.body as never), counter, createWriteStream(file))
-  logger.i('install', `Downloaded ${url} -> ${file} (${done} bytes)`)
+  const actual = hash.digest('hex')
+  logger.i('install', `Downloaded ${url} -> ${file} (${done} bytes, sha256 ${actual})`)
+  if (sha256 && actual !== sha256.toLowerCase()) {
+    throw new Error(`Checksum mismatch for ${name}: expected ${sha256}, got ${actual}`)
+  }
   return file
 }
 
@@ -166,6 +187,22 @@ function findBinary(dir: string, name: string): string | undefined {
 
 let busy = false
 
+/**
+ * Downloaded files are later run/installed as root, so the temp root must be a real directory
+ * owned by us and closed to other users (e.g. a pre-created /tmp/devopstools from someone else
+ * would let them replace the file between download and `sudo install`).
+ */
+function privateTempRoot(): string {
+  const root = getSettings().settings.temp_path || join(homedir(), '.cache', 'devopstools')
+  mkdirSync(root, { recursive: true, mode: 0o700 })
+  const st = lstatSync(root)
+  if (!st.isDirectory() || st.uid !== process.getuid?.()) {
+    throw new Error(`temp_path ${root} must be a directory owned by you (not a symlink)`)
+  }
+  if (st.mode & 0o077) chmodSync(root, 0o700)
+  return root
+}
+
 export async function installTask(task: Task, plan: InstallPlan): Promise<InstallResult> {
   if (busy) return { ok: false, message: 'Another installation is running' }
   busy = true
@@ -185,14 +222,19 @@ export async function installTask(task: Task, plan: InstallPlan): Promise<Instal
       throw new Error(`${label} failed (exit ${r.code})${r.out ? `: ${r.out.slice(-500)}` : ''}`)
   }
 
-  const tempRoot = getSettings().settings.temp_path || '/tmp/devopstools'
-  mkdirSync(tempRoot, { recursive: true })
-  // Fresh dir per run: never collides with root-owned leftovers from the Kotlin app.
-  const dir = mkdtempSync(join(tempRoot, `${name.replace(/[^\w.-]/g, '_')}-`))
+  let dir: string
+  try {
+    // Fresh 0700 dir per run inside a private root: never collides with root-owned leftovers
+    // from the Kotlin app, and other local users can't swap files before they're installed as root.
+    dir = mkdtempSync(join(privateTempRoot(), `${name.replace(/[^\w.-]/g, '_')}-`))
+  } catch (err) {
+    busy = false
+    return { ok: false, message: (err as Error).message }
+  }
 
   try {
     stage(`Downloading ${plan.fileName}`)
-    const file = await download(plan.url, dir, plan.fileName, (percent) =>
+    const file = await download(plan.url, dir, plan.fileName, plan.sha256, (percent) =>
       emit({ task: name, percent })
     )
     const target = targetPath(task)

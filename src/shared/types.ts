@@ -67,6 +67,7 @@ export type LoadStrategy = 'REPLACE_ALL' | 'ADD_TO_EXISTING' | 'ADD_MISSING' | '
 export interface ReleaseAsset {
   name: string
   url: string
+  sha256?: string
   type: AssetType
   score: number
 }
@@ -77,6 +78,8 @@ export interface InstallPlan {
   fileName: string
   type: AssetType
   version: string
+  /** Expected hex sha256 of the download, when the source publishes one. */
+  sha256?: string
   /** Human-readable steps, privileged ones prefixed with "sudo". */
   steps: string[]
 }
