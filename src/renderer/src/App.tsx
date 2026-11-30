@@ -35,6 +35,7 @@ import {
   IconSun,
   IconTransform,
   IconWorldSearch,
+  IconKey,
   type Icon
 } from '@tabler/icons-react'
 import SystemInfoPage from './pages/SystemInfoPage'
@@ -54,6 +55,7 @@ const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
 const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
 const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
 const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
+const JwtPage = lazy(() => import('./pages/tools/JwtPage'))
 
 interface Page {
   id: string
@@ -156,6 +158,13 @@ const SECTIONS: Section[] = [
         icon: IconAntenna,
         component: SpiralAntennaPage,
         color: 'red'
+      },
+      {
+        id: 'jwt',
+        label: 'JWT Decoder',
+        icon: IconKey,
+        component: JwtPage,
+        color: 'indigo'
       }
     ]
   }
