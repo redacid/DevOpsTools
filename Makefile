@@ -49,7 +49,13 @@ set-version:
 	@test -n "$(V)" || (echo "usage: make set-version V=x.y.z" && exit 1)
 	npm version --no-git-tag-version $(V)
 
-## Build, package and publish a GitHub release for the package.json version
+## Tag the package.json version and push the tag; CI builds and publishes the release
+release:
+	@test -z "$$(git status --porcelain)" || (echo "Working tree is not clean; commit first" && exit 1)
+	git tag $(RELEASE_VERSION)
+	git push origin $(RELEASE_VERSION)
+
+## Build, package and publish a GitHub release locally (without CI)
 git-publish: clean-workspace package git-release git-upload-release
 
 ## Remove build output
@@ -87,7 +93,7 @@ git-release:
 git-upload-release:
 	gh release upload $(RELEASE_VERSION) $(DEB) $(RPM) $(APPIMAGE) --repo $(GH_REPO) $(CLOBBER)
 
-.PHONY: all deps dev check copy_my_tasks backup_tasks backup_settings set-version git-publish \
+.PHONY: all deps dev check copy_my_tasks backup_tasks backup_settings set-version release git-publish \
 	clean-workspace build package package-deb package-rpm package-appimage install-deb \
 	git-release git-upload-release help
 
