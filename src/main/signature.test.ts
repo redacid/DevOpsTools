@@ -9,14 +9,15 @@ import { verifySums } from './signature'
 const { publicKey, privateKey } = generateKeyPairSync('ed25519')
 const PUB = publicKey.export({ type: 'spki', format: 'pem' }).toString()
 const A = 'a'.repeat(64)
-const SUMS = `${A}  devopstools_1.0.0_amd64.deb\n${'b'.repeat(64)}  devopstools_1.0.0_x86_64.AppImage\n`
+const SUMS = `# devopstools 1.0.0\n${A}  devopstools_1.0.0_amd64.deb\n${'b'.repeat(64)}  devopstools_1.0.0_x86_64.AppImage\n`
 const sig = (text: string): string => sign(null, Buffer.from(text), privateKey).toString('base64')
 
 describe('verifySums', () => {
   it('accepts a good signature and maps files to sums', () => {
-    const m = verifySums(SUMS, sig(SUMS), PUB)
-    expect(m.get('devopstools_1.0.0_amd64.deb')).toBe(A)
-    expect(m.size).toBe(2)
+    const { version, files } = verifySums(SUMS, sig(SUMS), PUB)
+    expect(version).toBe('1.0.0')
+    expect(files.get('devopstools_1.0.0_amd64.deb')).toBe(A)
+    expect(files.size).toBe(2)
   })
 
   it('rejects a tampered list or a foreign key', () => {
@@ -40,8 +41,13 @@ describe('verifySums', () => {
       stdio: 'ignore'
     })
     const sums = readFileSync(join(dir, 'SHA256SUMS'), 'utf8')
-    const m = verifySums(sums, readFileSync(join(dir, 'SHA256SUMS.sig'), 'utf8'), PUB)
-    expect([...m.keys()]).toEqual(['devopstools_9.9.9_amd64.deb'])
+    const { version, files } = verifySums(
+      sums,
+      readFileSync(join(dir, 'SHA256SUMS.sig'), 'utf8'),
+      PUB
+    )
+    expect(version).toBe(JSON.parse(readFileSync('package.json', 'utf8')).version)
+    expect([...files.keys()]).toEqual(['devopstools_9.9.9_amd64.deb'])
     rmSync(dir, { recursive: true })
   })
 })

@@ -121,8 +121,23 @@ export async function signedSha256(
   const sigUrl = asset('SHA256SUMS.sig')
   if (!sumsUrl || !sigUrl)
     throw new Error(`Release ${release.tag_name} is not signed; not installing it`)
-  const sums = verifySums(await fetchText(sumsUrl), await fetchText(sigUrl), RELEASE_PUBLIC_KEY)
-  const sha = sums.get(fileName)
+  const { version, files } = verifySums(
+    await fetchText(sumsUrl),
+    await fetchText(sigUrl),
+    RELEASE_PUBLIC_KEY
+  )
+  // A validly signed but older list re-published under a new tag must not downgrade the app.
+  const tag = release.tag_name.replace(/^v/i, '')
+  if (version !== tag) {
+    throw new Error(`Signed SHA256SUMS is for version ${version ?? '(none)'}, not ${tag}`)
+  }
+  if (compareVersions(version, app.getVersion()) <= 0) {
+    throw new Error(`Signed release ${version} is not newer than ${app.getVersion()}`)
+  }
+  if (!fileName.includes(`_${version}_`)) {
+    throw new Error(`${fileName} does not belong to version ${version}`)
+  }
+  const sha = files.get(fileName)
   if (!sha)
     throw new Error(`${fileName} is not listed in the signed SHA256SUMS of ${release.tag_name}`)
   logger.i('update', `Signature of ${release.tag_name} verified; ${fileName} sha256 ${sha}`)
