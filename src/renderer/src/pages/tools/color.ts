@@ -145,3 +145,34 @@ export function formats(c: Rgb): [string, string][] {
     ['INT', String((0xff << 24) | (c.r << 16) | (c.g << 8) | c.b | 0)]
   ]
 }
+
+/** h in degrees, s/l in percent */
+export function hslToRgb(h: number, s: number, l: number): Rgb {
+  const S = s / 100
+  const L = l / 100
+  const f = (n: number): number => {
+    const k = (n + h / 30) % 12
+    return (L - S * Math.min(L, 1 - L) * Math.max(-1, Math.min(k - 3, 9 - k, 1))) * 255
+  }
+  return { r: clamp255(f(0)), g: clamp255(f(8)), b: clamp255(f(4)) }
+}
+
+/** Colour-wheel harmonies: hue offsets in degrees, same saturation and lightness. */
+export const HARMONIES: [string, number[]][] = [
+  ['Complementary', [0, 180]],
+  ['Analogous', [-30, 0, 30]],
+  ['Triadic', [0, 120, 240]],
+  ['Split complementary', [0, 150, 210]],
+  ['Tetradic', [0, 90, 180, 270]]
+]
+
+export function harmony(c: Rgb, offsets: number[]): Rgb[] {
+  const [h, s, l] = rgbToHsl(c)
+  return offsets.map((o) => (o === 0 ? c : hslToRgb((h + o + 360) % 360, s, l)))
+}
+
+/** Same hue and saturation from light to dark, in 10% lightness steps. */
+export function tonalScale(c: Rgb): Rgb[] {
+  const [h, s] = rgbToHsl(c)
+  return [95, 90, 80, 70, 60, 50, 40, 30, 20, 10].map((l) => hslToRgb(h, s, l))
+}

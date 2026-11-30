@@ -17,7 +17,8 @@ import {
   Text,
   TextInput,
   Title,
-  Tooltip
+  Tooltip,
+  UnstyledButton
 } from '@mantine/core'
 import { IconCheck, IconColorPicker, IconCopy } from '@tabler/icons-react'
 import {
@@ -25,11 +26,14 @@ import {
   cmykToRgb,
   contrastRatio,
   formats,
+  harmony,
+  HARMONIES,
   hexToRgb,
   parseCssColor,
   rgbToCmyk,
   rgbToHex,
   simulate,
+  tonalScale,
   wcagLevel,
   type Blindness,
   type Rgb
@@ -108,6 +112,64 @@ function ContrastRow({ bg, fg, name }: { bg: Rgb; fg: Rgb; name: string }): Reac
         {level}
       </Badge>
     </Group>
+  )
+}
+
+/** Row of clickable colour chips; the hex code shows on hover. */
+function ChipRow(props: {
+  colors: Rgb[]
+  current: Rgb
+  onPick: (c: Rgb) => void
+  height?: number
+}): React.JSX.Element {
+  const { colors, current, onPick, height = 28 } = props
+  const cur = rgbToHex(current)
+  return (
+    <Group gap={0} wrap="nowrap" style={{ borderRadius: 4, overflow: 'hidden' }}>
+      {colors.map((c, i) => {
+        const hex = rgbToHex(c)
+        return (
+          <Tooltip key={i} label={hex}>
+            <UnstyledButton
+              onClick={() => onPick(c)}
+              h={height}
+              style={{
+                flex: 1,
+                background: hex,
+                outline: hex === cur ? '2px solid var(--mantine-color-text)' : undefined,
+                outlineOffset: -2
+              }}
+            />
+          </Tooltip>
+        )
+      })}
+    </Group>
+  )
+}
+
+function PaletteCard({ rgb, onPick }: { rgb: Rgb; onPick: (c: Rgb) => void }): React.JSX.Element {
+  return (
+    <Card withBorder p="sm">
+      <Title order={6} mb={6}>
+        Palette · click a colour to select it
+      </Title>
+      <Stack gap="xs">
+        <Stack gap={2}>
+          <Text size="xs" c="dimmed">
+            Tints and shades
+          </Text>
+          <ChipRow colors={tonalScale(rgb)} current={rgb} onPick={onPick} />
+        </Stack>
+        {HARMONIES.map(([name, offsets]) => (
+          <Stack gap={2} key={name}>
+            <Text size="xs" c="dimmed">
+              {name}
+            </Text>
+            <ChipRow colors={harmony(rgb, offsets)} current={rgb} onPick={onPick} height={22} />
+          </Stack>
+        ))}
+      </Stack>
+    </Card>
   )
 }
 
@@ -218,6 +280,8 @@ export default function ColorPickerPage(): React.JSX.Element {
             </SimpleGrid>
           </Stack>
         </Card>
+
+        <PaletteCard rgb={rgb} onPick={setRgb} />
       </Stack>
 
       <Stack>
