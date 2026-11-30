@@ -43,6 +43,8 @@ import {
   IconClockHour4,
   IconFingerprint,
   IconDice5,
+  IconGitCompare,
+  IconLock,
   type Icon
 } from '@tabler/icons-react'
 import SystemInfoPage from './pages/SystemInfoPage'
@@ -62,6 +64,8 @@ const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
 const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
 const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
 const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
+const K8sSecretPage = lazy(() => import('./pages/tools/K8sSecretPage'))
+const DiffPage = lazy(() => import('./pages/tools/DiffPage'))
 const GeneratorsPage = lazy(() => import('./pages/tools/GeneratorsPage'))
 const HashPage = lazy(() => import('./pages/tools/HashPage'))
 const TimestampPage = lazy(() => import('./pages/tools/TimestampPage'))
@@ -172,6 +176,20 @@ const SECTIONS: Section[] = [
         icon: IconAntenna,
         component: SpiralAntennaPage,
         color: 'red'
+      },
+      {
+        id: 'k8ssecret',
+        label: 'Kubernetes Secret',
+        icon: IconLock,
+        component: K8sSecretPage,
+        color: 'blue'
+      },
+      {
+        id: 'diff',
+        label: 'Text Diff',
+        icon: IconGitCompare,
+        component: DiffPage,
+        color: 'orange'
       },
       {
         id: 'generators',
