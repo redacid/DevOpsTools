@@ -6,3 +6,13 @@
 .nav-item:hover .fav-star {
   opacity: 1;
 }
+
+/* Menu section headers: a tinted bar that reads as a group title and a toggle. */
+.nav-section {
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+}
+.nav-section:hover {
+  background: var(--mantine-color-default-border);
+}

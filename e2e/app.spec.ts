@@ -31,8 +31,16 @@ test.afterAll(async () => {
   rmSync(home, { recursive: true, force: true })
 })
 
+// Opens a page through the menu, unfolding its section first if needed.
 const go = async (label: string): Promise<void> => {
-  await page.locator('nav a', { hasText: label }).first().click()
+  const link = page.locator('nav a', { hasText: label }).first()
+  if (!(await link.isVisible())) {
+    const section = link.locator(
+      'xpath=ancestor::div[.//button[contains(@class,"nav-section")]][1]'
+    )
+    await section.locator('button.nav-section').first().click()
+  }
+  await link.click()
 }
 const main = (): ReturnType<Page['locator']> => page.locator('main')
 
@@ -42,6 +50,13 @@ test('starts on an empty package list with the version in the title', async () =
     BrowserWindow.getAllWindows()[0].getTitle()
   )
   expect(title).toMatch(/^DevOpsTools \d+\.\d+\.\d+ \(/)
+})
+
+test('only Installer is unfolded at start; sections unfold on click', async () => {
+  await expect(page.locator('nav a', { hasText: 'Packages' })).toBeVisible()
+  await expect(page.locator('nav a', { hasText: 'Subnet Calculator' })).toBeHidden()
+  await page.locator('nav button.nav-section', { hasText: 'Network' }).click()
+  await expect(page.locator('nav a', { hasText: 'Subnet Calculator' })).toBeVisible()
 })
 
 test('every page opens without errors', async () => {

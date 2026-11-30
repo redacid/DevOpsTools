@@ -4,6 +4,7 @@ import {
   ActionIcon,
   AppShell,
   Badge,
+  Collapse,
   Button,
   Burger,
   Center,
@@ -15,6 +16,7 @@ import {
   Text,
   ThemeIcon,
   Title,
+  UnstyledButton,
   Tooltip,
   useMantineColorScheme
 } from '@mantine/core'
@@ -23,6 +25,7 @@ import {
   IconAntenna,
   IconBinary,
   IconColorPicker,
+  IconChevronRight,
   IconCpu,
   IconDeviceDesktop,
   IconFileCode,
@@ -371,6 +374,16 @@ export default function App(): React.JSX.Element {
   const [paletteOpened, palette] = useDisclosure(false)
   const [favorites, setFavorites] = useSaved<string[]>('nav.favorites', [])
   const [recent, setRecent] = useSaved<string[]>('nav.recent', [])
+  // Only Installer (and Favorites) start open; the rest unfold on click or when one of their
+  // pages is opened from elsewhere (Ctrl+K, tray).
+  const [expanded, setExpanded] = useState(() => new Set([t('Installer'), t('Favorites')]))
+  const toggleSection = (title: string): void =>
+    setExpanded((cur) => {
+      const next = new Set(cur)
+      if (next.has(title)) next.delete(title)
+      else next.add(title)
+      return next
+    })
   const toggleFavorite = (id: string): void =>
     setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
   // The global hotkey (Settings) brings the window up with the page switcher open.
@@ -399,6 +412,11 @@ export default function App(): React.JSX.Element {
 
   const open = (id: string): void => {
     setActiveId(id)
+    const section = SECTIONS.find((s) => s.pages.some((p) => p.id === id))?.title
+    if (section)
+      setExpanded((cur) =>
+        cur.has(section) || favorites.includes(id) ? cur : new Set(cur).add(section)
+      )
     if (ALL_PAGES.find((p) => p.id === id)?.keepAlive) {
       setRecent((r) => [id, ...r.filter((x) => x !== id)].slice(0, 5))
     }
@@ -466,57 +484,88 @@ export default function App(): React.JSX.Element {
             ...SECTIONS
           ].map((section) => (
             <div key={section.title}>
-              <Text size="xs" fw={700} c="dimmed" tt="uppercase" px="sm" mt="sm" mb={4}>
-                {section.title}
-              </Text>
-              {section.pages.map((p) => (
-                <NavLink
-                  key={p.id}
-                  label={p.label}
-                  leftSection={
-                    <ThemeIcon variant="light" color={p.color} size={28} radius="md">
-                      <p.icon size={18} stroke={1.6} />
-                    </ThemeIcon>
-                  }
-                  rightSection={
-                    p.id === 'packages' && !!updates ? (
-                      <Tooltip label={`${updates} package update${updates === 1 ? '' : 's'}`}>
-                        <Badge size="sm" color="orange" circle={updates < 10}>
-                          {updates}
-                        </Badge>
-                      </Tooltip>
-                    ) : section.title !== t('Installer') ? (
-                      <ActionIcon
-                        component="span"
-                        className={favorites.includes(p.id) ? undefined : 'fav-star'}
-                        variant="transparent"
-                        size="sm"
-                        color={favorites.includes(p.id) ? 'yellow' : 'gray'}
-                        aria-label={
-                          favorites.includes(p.id) ? 'Remove from favorites' : 'Add to favorites'
-                        }
-                        onClick={(e: React.MouseEvent) => {
-                          e.stopPropagation()
-                          toggleFavorite(p.id)
-                        }}
-                      >
-                        {favorites.includes(p.id) ? (
-                          <IconStarFilled size={14} />
-                        ) : (
-                          <IconStar size={14} />
-                        )}
-                      </ActionIcon>
-                    ) : undefined
-                  }
-                  className="nav-item"
-                  color={p.color}
-                  variant="light"
-                  active={p.id === activeId}
-                  onClick={() => open(p.id)}
-                  style={{ borderRadius: 'var(--mantine-radius-md)' }}
-                  mb={2}
-                />
-              ))}
+              <UnstyledButton
+                onClick={() => toggleSection(section.title)}
+                w="100%"
+                px="sm"
+                py={6}
+                mt={6}
+                mb={2}
+                className="nav-section"
+                aria-expanded={expanded.has(section.title)}
+              >
+                <Group gap={6} wrap="nowrap">
+                  <IconChevronRight
+                    size={14}
+                    stroke={2.2}
+                    style={{
+                      transition: 'transform 150ms',
+                      transform: expanded.has(section.title) ? 'rotate(90deg)' : undefined
+                    }}
+                  />
+                  <Text size="xs" fw={800} tt="uppercase" style={{ flex: 1, letterSpacing: 0.6 }}>
+                    {section.title}
+                  </Text>
+                  {!expanded.has(section.title) && (
+                    <Badge
+                      size="xs"
+                      variant={section.pages.some((p) => p.id === activeId) ? 'filled' : 'default'}
+                    >
+                      {section.pages.length}
+                    </Badge>
+                  )}
+                </Group>
+              </UnstyledButton>
+              <Collapse in={expanded.has(section.title)}>
+                {section.pages.map((p) => (
+                  <NavLink
+                    key={p.id}
+                    label={p.label}
+                    leftSection={
+                      <ThemeIcon variant="light" color={p.color} size={28} radius="md">
+                        <p.icon size={18} stroke={1.6} />
+                      </ThemeIcon>
+                    }
+                    rightSection={
+                      p.id === 'packages' && !!updates ? (
+                        <Tooltip label={`${updates} package update${updates === 1 ? '' : 's'}`}>
+                          <Badge size="sm" color="orange" circle={updates < 10}>
+                            {updates}
+                          </Badge>
+                        </Tooltip>
+                      ) : section.title !== t('Installer') ? (
+                        <ActionIcon
+                          component="span"
+                          className={favorites.includes(p.id) ? undefined : 'fav-star'}
+                          variant="transparent"
+                          size="sm"
+                          color={favorites.includes(p.id) ? 'yellow' : 'gray'}
+                          aria-label={
+                            favorites.includes(p.id) ? 'Remove from favorites' : 'Add to favorites'
+                          }
+                          onClick={(e: React.MouseEvent) => {
+                            e.stopPropagation()
+                            toggleFavorite(p.id)
+                          }}
+                        >
+                          {favorites.includes(p.id) ? (
+                            <IconStarFilled size={14} />
+                          ) : (
+                            <IconStar size={14} />
+                          )}
+                        </ActionIcon>
+                      ) : undefined
+                    }
+                    className="nav-item"
+                    color={p.color}
+                    variant="light"
+                    active={p.id === activeId}
+                    onClick={() => open(p.id)}
+                    style={{ borderRadius: 'var(--mantine-radius-md)' }}
+                    mb={2}
+                  />
+                ))}
+              </Collapse>
             </div>
           ))}
         </ScrollArea>
