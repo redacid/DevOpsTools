@@ -36,6 +36,7 @@ import {
   IconTransform,
   IconWorldSearch,
   IconKey,
+  IconCertificate,
   type Icon
 } from '@tabler/icons-react'
 import SystemInfoPage from './pages/SystemInfoPage'
@@ -55,6 +56,7 @@ const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
 const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
 const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
 const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
+const TlsPage = lazy(() => import('./pages/tools/TlsPage'))
 const JwtPage = lazy(() => import('./pages/tools/JwtPage'))
 
 interface Page {
@@ -158,6 +160,13 @@ const SECTIONS: Section[] = [
         icon: IconAntenna,
         component: SpiralAntennaPage,
         color: 'red'
+      },
+      {
+        id: 'tls',
+        label: 'TLS Certificate',
+        icon: IconCertificate,
+        component: TlsPage,
+        color: 'green'
       },
       {
         id: 'jwt',

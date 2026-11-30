@@ -117,3 +117,36 @@ export interface SystemInfo {
   cpuCount: number
   cpuModel: string
 }
+
+export interface CertInfo {
+  subject: [string, string][]
+  issuer: [string, string][]
+  subjectCN: string
+  issuerCN: string
+  /** DNS names and IPs from subjectAltName */
+  san: string[]
+  /** ms since epoch */
+  validFrom: number
+  validTo: number
+  serial: string
+  fingerprint256: string
+  /** e.g. "RSA 2048 bit", "EC prime256v1" */
+  key: string
+  isCA: boolean
+  selfSigned: boolean
+  /** Leaf certificate only: whether it covers the requested host. */
+  hostMatches?: boolean
+  pem: string
+}
+
+export interface TlsResult {
+  address: string
+  protocol: string
+  cipher: string
+  alpn: string
+  /** Chain accepted by Node's CA store for this host */
+  authorized: boolean
+  authorizationError: string
+  /** Leaf first, as sent by the server */
+  chain: CertInfo[]
+}

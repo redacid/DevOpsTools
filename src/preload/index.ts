@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
+  CertInfo,
   InstallPlan,
   InstallProgress,
   InstallResult,
@@ -8,7 +9,8 @@ import type {
   ReleaseAsset,
   Settings,
   SystemInfo,
-  Task
+  Task,
+  TlsResult
 } from '../shared/types'
 
 const api = {
@@ -41,6 +43,16 @@ const api = {
   },
   whois: (q: string): Promise<{ server: string; response: string }[]> =>
     ipcRenderer.invoke('whois:lookup', q),
+  tls: {
+    inspect: (host: string, port: number, servername?: string): Promise<TlsResult> =>
+      ipcRenderer.invoke('tls:inspect', host, port, servername),
+    parsePem: (text: string): Promise<CertInfo[]> => ipcRenderer.invoke('tls:parsePem', text)
+  },
+  net: {
+    /** Resolves with the TCP connect time in ms. */
+    checkPort: (host: string, port: number, timeoutMs?: number): Promise<number> =>
+      ipcRenderer.invoke('net:checkPort', host, port, timeoutMs)
+  },
   github: {
     apiUrl: (url: string): Promise<string> => ipcRenderer.invoke('github:apiUrl', url),
     latestTag: (apiUrl: string): Promise<string> => ipcRenderer.invoke('github:latestTag', apiUrl),

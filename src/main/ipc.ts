@@ -9,6 +9,7 @@ import { getSettings, saveSettings } from './settings'
 import { getSystemInfo } from './sysinfo'
 import { addTask, downloadTasks, getTasks, removeTask, updateTask } from './tasks'
 import { getInstalledVersion } from './version'
+import { checkPort, inspectTls, parsePem } from './net'
 import { whois } from './whois'
 
 export function registerIpc(): void {
@@ -36,6 +37,13 @@ export function registerIpc(): void {
   )
 
   ipcMain.handle('whois:lookup', (_e, q: string) => whois(q))
+  ipcMain.handle('tls:inspect', (_e, host: string, port: number, servername?: string) =>
+    inspectTls(host, port, servername)
+  )
+  ipcMain.handle('tls:parsePem', (_e, text: string) => parsePem(text))
+  ipcMain.handle('net:checkPort', (_e, host: string, port: number, timeoutMs?: number) =>
+    checkPort(host, port, timeoutMs)
+  )
 
   ipcMain.handle('github:apiUrl', (_e, url: string) => toApiUrl(url))
   ipcMain.handle('github:latestTag', (_e, apiUrl: string) => getLatestTag(apiUrl))
