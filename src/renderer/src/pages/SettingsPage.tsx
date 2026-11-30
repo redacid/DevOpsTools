@@ -17,7 +17,7 @@ type Field = 'install_path' | 'temp_path' | 'tasks_url'
 const FIELDS: [Field, string][] = [
   ['install_path', 'Install path'],
   ['temp_path', 'Temp path'],
-  ['tasks_url', 'Tasks URL']
+  ['tasks_url', 'Package list URL']
 ]
 
 export default function SettingsPage(): React.JSX.Element {

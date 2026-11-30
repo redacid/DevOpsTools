@@ -7,7 +7,7 @@ import {
   IconColorPicker,
   IconCpu,
   IconFileCode,
-  IconList,
+  IconPackage,
   IconListDetails,
   IconNetwork,
   IconRegex,
@@ -34,7 +34,7 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
   {
     title: 'Installer',
     pages: [
-      { id: 'tasks', label: 'Tasks', icon: IconList, component: TasksPage },
+      { id: 'packages', label: 'Packages', icon: IconPackage, component: TasksPage },
       { id: 'sysinfo', label: 'System information', icon: IconCpu, component: SystemInfoPage },
       { id: 'logs', label: 'Logs', icon: IconListDetails, component: LogsPage },
       { id: 'settings', label: 'Settings', icon: IconSettings, component: SettingsPage }
@@ -58,7 +58,7 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
 const ALL_PAGES = SECTIONS.flatMap((s) => s.pages)
 
 export default function App(): React.JSX.Element {
-  const [activeId, setActiveId] = useState('tasks')
+  const [activeId, setActiveId] = useState('packages')
   const [navOpened, { toggle }] = useDisclosure(true)
   const active = ALL_PAGES.find((p) => p.id === activeId) ?? ALL_PAGES[0]
   const Content = active.component

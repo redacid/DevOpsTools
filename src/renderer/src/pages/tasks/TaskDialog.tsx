@@ -166,7 +166,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
     <Modal
       opened
       onClose={onClose}
-      title={original ? `Edit ${original.name}` : 'Add task'}
+      title={original ? `Edit ${original.name}` : 'Add package'}
       size="xl"
     >
       <Stack>
@@ -179,7 +179,7 @@ export default function TaskDialog({ original, onClose, onSaved }: Props): React
           />
           <TextInput
             label="Binary name"
-            placeholder="Leave empty to use task name"
+            placeholder="Leave empty to use package name"
             value={task.binary_name}
             onChange={(e) => set({ binary_name: e.currentTarget.value })}
           />

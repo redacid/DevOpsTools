@@ -32,7 +32,7 @@ export function loadTasks(): Task[] {
     if (fillApiUrls(tasks)) save()
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-      logger.e('tasks', `Cannot read ${TASKS_FILE}`, err)
+      logger.e('packages', `Cannot read ${TASKS_FILE}`, err)
     }
     tasks = []
   }
@@ -75,7 +75,7 @@ const toRawUrl = (url: string): string =>
 
 export async function downloadTasks(strategy: LoadStrategy): Promise<number> {
   const url = toRawUrl(getSettings().settings.tasks_url)
-  logger.i('tasks', `Downloading tasks from ${url} (${strategy})`)
+  logger.i('packages', `Downloading package list from ${url} (${strategy})`)
   const res = await fetch(url)
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`)
   const incoming: Task[] = ((await res.json()) as { tasks?: Task[] }).tasks ?? []
@@ -106,6 +106,9 @@ export async function downloadTasks(strategy: LoadStrategy): Promise<number> {
   }
   fillApiUrls(tasks)
   save()
-  logger.i('tasks', `Downloaded ${incoming.length} tasks, now ${tasks.length} (was ${before})`)
+  logger.i(
+    'packages',
+    `Downloaded ${incoming.length} packages, now ${tasks.length} (was ${before})`
+  )
   return incoming.length
 }

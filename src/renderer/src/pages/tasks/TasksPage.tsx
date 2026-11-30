@@ -19,6 +19,7 @@ import {
 import {
   IconDownload,
   IconPlayerPlay,
+  IconPlayerSkipForward,
   IconEdit,
   IconPlus,
   IconRefresh,
@@ -30,6 +31,8 @@ import { ipcError } from '../../ipcError'
 import InstallDialog from './InstallDialog'
 import TaskDialog from './TaskDialog'
 
+const SOURCE_LABEL: Record<string, string> = { github: 'GitHub', package: 'Link' }
+
 const STRATEGIES: [LoadStrategy, string][] = [
   ['REPLACE_ALL', 'Download and replace all'],
   ['ADD_TO_EXISTING', 'Download and add to current (may duplicate)'],
@@ -37,10 +40,22 @@ const STRATEGIES: [LoadStrategy, string][] = [
   ['UPDATE_AND_ADD', 'Update existing and add new (keeps Enabled)']
 ]
 
-function installedColor(v: string | undefined): string | undefined {
+/** Numeric version core, so "v1.2.3", "jq-1.2.3" and "1.2.3" compare equal. */
+const versionCore = (v: string): string => v.match(/\d+(?:\.\d+)+/)?.[0] ?? v.trim()
+
+/** Installed differs from the version selected in the list ("latest" selects nothing specific). */
+function isVersionMismatch(installed: string | undefined, selected: string): boolean {
+  if (!installed || !selected || selected === 'latest') return false
+  if (['Not installed', 'Check disabled'].includes(installed)) return false
+  if (installed.startsWith('Check error')) return false
+  return versionCore(installed) !== versionCore(selected)
+}
+
+function installedColor(v: string | undefined, selected: string): string | undefined {
   if (!v) return 'dimmed'
   if (v === 'Not installed' || v.startsWith('Check error')) return 'red'
   if (v === 'Check disabled') return 'dimmed'
+  if (isVersionMismatch(v, selected)) return 'yellow'
   return undefined
 }
 
@@ -57,7 +72,7 @@ function DownloadModal(props: {
     setError(undefined)
     try {
       const n = await window.api.tasks.download(strategy)
-      props.onDone(`Downloaded ${n} tasks`)
+      props.onDone(`Downloaded ${n} packages`)
     } catch (err) {
       setError(ipcError(err))
       setBusy(false)
@@ -65,7 +80,7 @@ function DownloadModal(props: {
   }
 
   return (
-    <Modal opened onClose={props.onClose} title="Download task list">
+    <Modal opened onClose={props.onClose} title="Download package list">
       <Stack>
         <Radio.Group value={strategy} onChange={(v) => setStrategy(v as LoadStrategy)}>
           <Stack gap="xs">
@@ -99,7 +114,7 @@ export default function TasksPage(): React.JSX.Element {
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<Task | 'new'>()
   const [deleting, setDeleting] = useState<Task>()
-  const [installing, setInstalling] = useState<Task>()
+  const [installing, setInstalling] = useState<{ task: Task; latest?: boolean }>()
   const [downloading, setDownloading] = useState(false)
   const [notice, setNotice] = useState<{ ok: boolean; text: string }>()
 
@@ -151,7 +166,7 @@ export default function TasksPage(): React.JSX.Element {
       <Group justify="space-between">
         <Group>
           <Button leftSection={<IconDownload size={16} />} onClick={() => setDownloading(true)}>
-            Download task list
+            Download package list
           </Button>
           <Button variant="default" leftSection={<IconRefresh size={16} />} onClick={refresh}>
             Refresh
@@ -185,7 +200,7 @@ export default function TasksPage(): React.JSX.Element {
 
       {tasks.length === 0 ? (
         <Center h={200}>
-          <Text c="dimmed">Task list is empty — download it or add a task.</Text>
+          <Text c="dimmed">Package list is empty — download it or add a package.</Text>
         </Center>
       ) : (
         <Table striped highlightOnHover verticalSpacing={4} layout="fixed">
@@ -193,11 +208,11 @@ export default function TasksPage(): React.JSX.Element {
             <Table.Tr>
               <Table.Th w="16%">Name</Table.Th>
               <Table.Th>Description</Table.Th>
-              <Table.Th w={80}>Type</Table.Th>
+              <Table.Th w={80}>Source</Table.Th>
               <Table.Th w={150}>Version</Table.Th>
               <Table.Th w={120}>Installed</Table.Th>
               <Table.Th w={80}>Enabled</Table.Th>
-              <Table.Th w={110} />
+              <Table.Th w={140} />
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -220,7 +235,7 @@ export default function TasksPage(): React.JSX.Element {
                     </Text>
                   </Table.Td>
                   <Table.Td>
-                    <Text size="sm">{t.install_type}</Text>
+                    <Text size="sm">{SOURCE_LABEL[t.install_type] ?? t.install_type}</Text>
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4} wrap="nowrap">
@@ -235,14 +250,22 @@ export default function TasksPage(): React.JSX.Element {
                     </Group>
                   </Table.Td>
                   <Table.Td>
-                    <Text
-                      size="sm"
-                      c={installedColor(installed[t.name])}
-                      truncate
-                      style={{ whiteSpace: 'nowrap' }}
+                    <Tooltip
+                      label={`Differs from selected version ${t.install_version}`}
+                      disabled={!isVersionMismatch(installed[t.name], t.install_version)}
                     >
-                      {installed[t.name] ?? 'Checking...'}
-                    </Text>
+                      <Text
+                        size="sm"
+                        fw={
+                          isVersionMismatch(installed[t.name], t.install_version) ? 700 : undefined
+                        }
+                        c={installedColor(installed[t.name], t.install_version)}
+                        truncate
+                        style={{ whiteSpace: 'nowrap' }}
+                      >
+                        {installed[t.name] ?? 'Checking...'}
+                      </Text>
+                    </Tooltip>
                   </Table.Td>
                   <Table.Td>
                     <Switch
@@ -252,15 +275,38 @@ export default function TasksPage(): React.JSX.Element {
                   </Table.Td>
                   <Table.Td>
                     <Group gap={4} wrap="nowrap">
-                      <Tooltip label={t.enabled ? 'Install' : 'Enable the task to install'}>
+                      <Tooltip label={t.enabled ? 'Install' : 'Enable the package to install'}>
                         <ActionIcon
                           variant="subtle"
                           color="green"
                           disabled={!t.enabled || !['github', 'package'].includes(t.install_type)}
-                          onClick={() => setInstalling(t)}
+                          onClick={() => setInstalling({ task: t })}
                           aria-label="Install"
                         >
                           <IconPlayerPlay size={18} />
+                        </ActionIcon>
+                      </Tooltip>
+                      <Tooltip
+                        label={
+                          t.install_type !== 'github'
+                            ? 'Only GitHub packages have releases'
+                            : latest[t.name] === t.install_version
+                              ? 'Already the latest release'
+                              : `Install latest${latest[t.name] ? ` (${latest[t.name]})` : ''} and update the list`
+                        }
+                      >
+                        <ActionIcon
+                          variant="subtle"
+                          color="orange"
+                          disabled={
+                            !t.enabled ||
+                            t.install_type !== 'github' ||
+                            latest[t.name] === t.install_version
+                          }
+                          onClick={() => setInstalling({ task: t, latest: true })}
+                          aria-label="Install latest"
+                        >
+                          <IconPlayerSkipForward size={18} />
                         </ActionIcon>
                       </Tooltip>
                       <ActionIcon variant="subtle" onClick={() => setEditing(t)} aria-label="Edit">
@@ -285,14 +331,12 @@ export default function TasksPage(): React.JSX.Element {
 
       {installing && (
         <InstallDialog
-          task={installing}
+          task={installing.task}
+          latest={installing.latest}
           onClose={(ok) => {
             setInstalling(undefined)
-            if (ok) {
-              window.api.tasks
-                .installedVersion(installing)
-                .then((v) => setInstalled((cur) => ({ ...cur, [installing.name]: v })))
-            }
+            // "latest" also rewrites install_version in the list, so reload rows, not just versions.
+            if (ok) refresh()
           }}
         />
       )}
@@ -319,9 +363,9 @@ export default function TasksPage(): React.JSX.Element {
         />
       )}
 
-      <Modal opened={!!deleting} onClose={() => setDeleting(undefined)} title="Delete task">
+      <Modal opened={!!deleting} onClose={() => setDeleting(undefined)} title="Delete package">
         <Text mb="md">
-          Delete task &quot;{deleting?.name}&quot;? This only removes it from the list.
+          Delete package &quot;{deleting?.name}&quot;? This only removes it from the list.
         </Text>
         <Group justify="flex-end">
           <Button variant="default" onClick={() => setDeleting(undefined)}>

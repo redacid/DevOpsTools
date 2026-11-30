@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Alert,
   Button,
@@ -17,10 +17,17 @@ import { ipcError } from '../../ipcError'
 
 interface Props {
   task: Task
+  /** Install the newest GitHub release instead of install_version, then save it to the list. */
+  latest?: boolean
   onClose: (installed: boolean) => void
 }
 
-export default function InstallDialog({ task, onClose }: Props): React.JSX.Element {
+export default function InstallDialog({ task, latest, onClose }: Props): React.JSX.Element {
+  // 'latest' makes the main process resolve the newest tag and re-pick the asset for it.
+  const target = useMemo(
+    () => (latest ? { ...task, install_version: 'latest' } : task),
+    [task, latest]
+  )
   const [plan, setPlan] = useState<InstallPlan>()
   const [error, setError] = useState<string>()
   const [running, setRunning] = useState(false)
@@ -28,15 +35,16 @@ export default function InstallDialog({ task, onClose }: Props): React.JSX.Eleme
   const [percent, setPercent] = useState<number>()
   const [lines, setLines] = useState<string[]>([])
   const [result, setResult] = useState<InstallResult>()
+  const [saveError, setSaveError] = useState<string>()
   const viewport = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     window.api.install
-      .plan(task)
+      .plan(target)
       .then(setPlan)
       .catch((err) => setError(ipcError(err)))
     return window.api.install.onProgress((p) => {
-      if (p.task !== task.name) return
+      if (p.task !== target.name) return
       if (p.stage) {
         setStage(p.stage)
         setPercent(undefined)
@@ -44,7 +52,7 @@ export default function InstallDialog({ task, onClose }: Props): React.JSX.Eleme
       if (p.percent !== undefined) setPercent(p.percent)
       if (p.line !== undefined) setLines((cur) => [...cur.slice(-500), p.line!])
     })
-  }, [task])
+  }, [target])
 
   useEffect(() => {
     viewport.current?.scrollTo({ top: viewport.current.scrollHeight })
@@ -53,15 +61,30 @@ export default function InstallDialog({ task, onClose }: Props): React.JSX.Eleme
   const start = async (): Promise<void> => {
     if (!plan) return
     setRunning(true)
-    setResult(await window.api.install.run(task, plan))
+    const res = await window.api.install.run(target, plan)
+    if (res.ok && latest && task.github) {
+      // Pin the list to what was actually installed, so the next plain Install repeats it.
+      try {
+        await window.api.tasks.update(task.name, {
+          ...task,
+          install_version: plan.version,
+          github: { ...task.github, asset: plan.fileName, asset_type: plan.type }
+        })
+      } catch (err) {
+        setSaveError(`Installed, but saving the new version failed: ${ipcError(err)}`)
+      }
+    }
+    setResult(res)
     setRunning(false)
   }
+
+  const bump = latest && plan && plan.version !== task.install_version
 
   return (
     <Modal
       opened
       size="lg"
-      title={`Install ${task.name}`}
+      title={`Install ${latest ? 'latest ' : ''}${task.name}`}
       onClose={() => !running && onClose(!!result?.ok)}
       closeOnClickOutside={!running}
       withCloseButton={!running}
@@ -80,6 +103,16 @@ export default function InstallDialog({ task, onClose }: Props): React.JSX.Eleme
             <Text size="sm">
               Version <b>{plan.version}</b>, file <Code>{plan.fileName}</Code> ({plan.type})
             </Text>
+            {bump && (
+              <Text size="sm" c="orange">
+                Package list will be updated: {task.install_version} → {plan.version}
+              </Text>
+            )}
+            {latest && !bump && (
+              <Text size="sm" c="dimmed">
+                {task.install_version} is already the latest release.
+              </Text>
+            )}
             <List size="sm" spacing={2}>
               {plan.steps.map((s) => (
                 <List.Item key={s}>
@@ -108,6 +141,7 @@ export default function InstallDialog({ task, onClose }: Props): React.JSX.Eleme
             {result.ok ? `Installed: ${result.installedVersion}` : result.message}
           </Alert>
         )}
+        {saveError && <Alert color="orange">{saveError}</Alert>}
 
         <Group justify="flex-end">
           {result || error ? (
