@@ -18,7 +18,7 @@ import {
   Tooltip,
   useMantineColorScheme
 } from '@mantine/core'
-import { useDisclosure, useHotkeys } from '@mantine/hooks'
+import { useDisclosure } from '@mantine/hooks'
 import {
   IconAntenna,
   IconBinary,
@@ -375,8 +375,19 @@ export default function App(): React.JSX.Element {
     setFavorites((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
   // The global hotkey (Settings) brings the window up with the page switcher open.
   useEffect(() => window.api.onOpenPalette(palette.open), [palette.open])
-  // Also from inside text fields: tools are mostly inputs.
-  useHotkeys([['mod+K', palette.toggle]], [])
+  // Ctrl+K from anywhere, including text fields and code editors (CodeMirror would otherwise take
+  // the key first), so the listener runs in the capture phase.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        e.stopPropagation()
+        palette.toggle()
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [palette])
 
   // The main process checks packages in the background and pushes the count.
   useEffect(() => {

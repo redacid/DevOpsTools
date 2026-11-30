@@ -43,6 +43,7 @@ make deps      # npm ci
 make dev       # run with hot reload
 make check     # typecheck + lint + tests
 make test      # unit tests (vitest)
+make test-e2e  # UI tests: builds the app and drives it with Playwright
 make package   # deb, rpm, AppImage -> dist/
 make help      # all targets
 ```

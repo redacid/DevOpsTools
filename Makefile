@@ -37,6 +37,10 @@ check:
 test:
 	npm test
 
+## Build and run the Electron UI tests (Playwright)
+test-e2e:
+	npm run test:e2e
+
 ## Copy your ~/.devopstools/tasks.json into the repo | Tasks and settings
 copy_my_tasks:
 	cp $(CONFIG_DIR)/tasks.json ./
@@ -98,7 +102,7 @@ git-release:
 git-upload-release:
 	gh release upload $(RELEASE_VERSION) $(DEB) $(RPM) $(APPIMAGE) --repo $(GH_REPO) $(CLOBBER)
 
-.PHONY: all deps dev check test copy_my_tasks backup_tasks backup_settings set-version release git-publish \
+.PHONY: all deps dev check test test-e2e copy_my_tasks backup_tasks backup_settings set-version release git-publish \
 	clean-workspace build package package-deb package-rpm package-appimage install-deb \
 	git-release git-upload-release help
 

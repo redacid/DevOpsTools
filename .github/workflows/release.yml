@@ -33,8 +33,8 @@ jobs:
             exit 1
           fi
 
-      - name: Install rpm tooling
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm
+      - name: Install rpm tooling and Xvfb
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm xvfb
 
       - run: npm ci
 
@@ -43,6 +43,9 @@ jobs:
           npm run typecheck
           npx eslint .
           npm test
+
+      - name: UI tests (Electron + Playwright)
+        run: xvfb-run -a npm run test:e2e
 
       - name: Build packages
         # --publish never: the release is created below with gh, not by electron-builder.

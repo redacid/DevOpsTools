@@ -22,7 +22,8 @@
     "build:unpack": "npm run build && electron-builder --dir",
     "build:win": "npm run build && electron-builder --win",
     "build:mac": "electron-vite build && electron-builder --mac",
-    "build:linux": "electron-vite build && electron-builder --linux"
+    "build:linux": "electron-vite build && electron-builder --linux",
+    "test:e2e": "electron-vite build && playwright test"
   },
   "dependencies": {
     "@codemirror/lang-json": "^6.0.2",
@@ -46,6 +47,7 @@
     "@electron-toolkit/eslint-config-prettier": "^3.0.1",
     "@electron-toolkit/eslint-config-ts": "^4.0.0",
     "@electron-toolkit/tsconfig": "^2.0.0",
+    "@playwright/test": "~1.65.1",
     "@types/ini": "^4.1.1",
     "@types/node": "^24.19.2",
     "@types/papaparse": "^5.5.2",

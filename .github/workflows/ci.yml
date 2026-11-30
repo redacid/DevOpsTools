@@ -1,0 +1,44 @@
+name: CI
+
+# Typecheck, lint, unit tests and Electron UI tests on every push and pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Xvfb for the UI tests
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb
+
+      - run: npm ci
+
+      - name: Typecheck, lint and unit tests
+        run: |
+          npm run typecheck
+          npx eslint .
+          npm test
+
+      - name: UI tests (Electron + Playwright)
+        run: xvfb-run -a npm run test:e2e
+
+      - name: Keep traces of failed UI tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

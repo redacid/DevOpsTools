@@ -32,7 +32,7 @@ They are built by CI when a version tag is pushed.
 
 3. The [Release workflow](.github/workflows/release.yml) then:
    1. checks that the tag equals the `package.json` version;
-   2. runs `npm ci`, typecheck, ESLint and the unit tests;
+   2. runs `npm ci`, typecheck, ESLint, the unit tests and the UI tests (under Xvfb);
    3. builds the deb, rpm and AppImage packages with electron-builder;
    4. creates the GitHub release with auto-generated notes and uploads the packages. If a
       release for the tag already exists, it only re-uploads the files (`--clobber`).
