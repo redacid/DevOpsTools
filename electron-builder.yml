@@ -1,0 +1,24 @@
+appId: ua.in.ios.devopstools
+productName: DevOpsTools
+executableName: devopstools
+directories:
+  buildResources: build
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,postcss.config.mjs,.prettierignore,.prettierrc.yaml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+asarUnpack:
+  - resources/**
+linux:
+  target:
+    - deb
+    - rpm
+    - AppImage
+  maintainer: Serhii Rudenko (https://github.com/redacid/DevOpsTools)
+  category: Development
+  synopsis: DevOps Tools Installer
+artifactName: ${name}_${version}_${arch}.${ext}
+npmRebuild: false

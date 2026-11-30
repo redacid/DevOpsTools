@@ -1,0 +1,92 @@
+export type LogLevel = 'DEBUG' | 'INFO' | 'WARNING' | 'ERROR'
+
+export interface LogEntry {
+  time: number
+  level: LogLevel
+  tag: string
+  message: string
+  error?: string
+}
+
+/** Arch-keyed asset glob patterns: deb_based / rpm_based / package / binary. */
+export type ArchPatterns = Record<string, string[]>
+
+/** Mirrors ~/.devopstools/settings.json from the Kotlin app (kept file-compatible). */
+export interface Settings {
+  settings: {
+    install_path: string
+    temp_path: string
+    tasks_url: string
+    github_token: string
+    log_level: LogLevel | 'DEV'
+    application_patterns: {
+      os: Record<string, { arch: Record<string, ArchPatterns> }>
+    }
+    package_managers: Record<string, Record<string, string>>
+    package_installers: Record<string, Record<string, string>>
+  }
+}
+
+export interface AfterCmd {
+  flag: boolean
+  sudo: boolean
+  cmd: string
+}
+
+/** Asset install kind, same keys as application_patterns. */
+export type AssetType = 'deb_based' | 'rpm_based' | 'package' | 'binary'
+
+/** One entry of ~/.devopstools/tasks.json (Kotlin-compatible). */
+export interface Task {
+  name: string
+  description: string
+  binary_name: string
+  install_type: string
+  version_cmd: string
+  version_pattern?: string
+  enabled: boolean
+  install_version: string
+  disable_version_check?: boolean
+  github?: {
+    url: string
+    api_url: string
+    parse_release_notes: boolean
+    asset?: string
+    asset_type?: string
+    after_install_cmd?: AfterCmd
+  }
+  package?: {
+    link: string
+    after_unpack_install_cmd?: AfterCmd
+    after_install_cmd?: AfterCmd
+  }
+}
+
+export type LoadStrategy = 'REPLACE_ALL' | 'ADD_TO_EXISTING' | 'ADD_MISSING' | 'UPDATE_AND_ADD'
+
+export interface ReleaseAsset {
+  name: string
+  url: string
+  type: AssetType
+  score: number
+}
+
+export type OsFamily = 'linux' | 'windows' | 'macos' | 'unix' | 'unknown'
+
+export interface SystemInfo {
+  osName: string
+  osVersion: string
+  /** Node arch mapped to pattern arch keys: amd64 | 386 | arm64 | arm */
+  arch: string
+  osFamily: OsFamily
+  distribution: string
+  supportsDeb: boolean
+  supportsRpm: boolean
+  packageManagers: string[]
+  userHome: string
+  userName: string
+  totalMemory: number
+  freeMemory: number
+  cpuCount: number
+  cpuModel: string
+}
