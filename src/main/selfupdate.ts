@@ -186,29 +186,26 @@ async function installLatest(): Promise<InstallResult> {
   return res
 }
 
-/**
- * Starts the new version and quits. An AppImage is started directly: Electron's relaunch helper
- * runs from the old image, which is unmounted as soon as this process exits.
- */
+/** Starts the new version and quits. */
 export function restart(): void {
   // Let the new process take the single-instance lock while this one is still exiting.
   app.releaseSingleInstanceLock()
+  // Start the new version ourselves rather than with app.relaunch(): in packaged builds
+  // Electron's relaunch helper leaves the new process with no_new_privs set, after which sudo
+  // can't work at all. An AppImage is started from its file (the old image gets unmounted).
   const image = process.env.APPIMAGE
-  if (image) {
-    const env = { ...process.env }
-    for (const k of ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']) delete env[k]
-    // Close inherited descriptors first (Chromium leaves some open across exec); otherwise the
-    // new process keeps files of the old image open and it stays mounted until the app quits.
-    const closeFds =
-      'for f in /proc/$$/fd/*; do n=${f##*/}; [ "$n" -gt 2 ] && eval "exec $n>&-"; done; exec "$0" "$@"'
-    spawn('bash', ['-c', closeFds, image, ...process.argv.slice(1)], {
-      detached: true,
-      stdio: 'ignore',
-      env
-    }).unref()
-  } else {
-    app.relaunch()
-  }
+  const target = image ?? process.execPath
+  const env = { ...process.env }
+  if (image) for (const k of ['APPIMAGE', 'APPDIR', 'ARGV0', 'OWD']) delete env[k]
+  // Close inherited descriptors first (Chromium leaves some open across exec); otherwise the new
+  // process keeps files of the old one open (for an AppImage, its image stays mounted).
+  const closeFds =
+    'for f in /proc/$$/fd/*; do n=${f##*/}; [ "$n" -gt 2 ] && eval "exec $n>&-"; done; exec "$0" "$@"'
+  spawn('bash', ['-c', closeFds, target, ...process.argv.slice(1)], {
+    detached: true,
+    stdio: 'ignore',
+    env
+  }).unref()
   app.exit(0)
 }
 

@@ -1,4 +1,5 @@
 import { BrowserWindow } from 'electron'
+import { readFileSync } from 'fs'
 import { logger } from './logger'
 import { run, type RunOptions, type RunResult } from './run'
 import { commandExists } from './sysinfo'
@@ -23,6 +24,27 @@ export function answerPasswordPrompt(id: number, password: string | null): void 
   pending.delete(id)
 }
 
+/**
+ * True when this process has no_new_privs set: setuid programs (sudo, pkexec) then can't gain
+ * root at all, whatever the password. Happens when the app is started by something that sets it.
+ */
+export function noNewPrivs(status = readStatus()): boolean {
+  return /^NoNewPrivs:\s*1\s*$/m.test(status)
+}
+
+function readStatus(): string {
+  try {
+    return readFileSync('/proc/self/status', 'utf8')
+  } catch {
+    return ''
+  }
+}
+
+export const NO_NEW_PRIVS_MESSAGE =
+  "This DevOpsTools process can't gain root (the no_new_privs flag is set), so sudo fails even " +
+  'with the right password. Quit DevOpsTools (from the tray menu if it is there) and start it ' +
+  'again from the applications menu.'
+
 export function describeElevated(args: string[]): string {
   return `sudo ${args.join(' ')}`
 }
@@ -33,6 +55,10 @@ export function describeElevated(args: string[]): string {
  */
 export async function runElevated(args: string[], opts: RunOptions = {}): Promise<RunResult> {
   if (process.getuid?.() === 0) return run(args[0], args.slice(1), opts)
+  if (noNewPrivs()) {
+    logger.e('sudo', 'no_new_privs is set; elevation is impossible in this process')
+    return { code: -1, out: NO_NEW_PRIVS_MESSAGE }
+  }
 
   if (commandExists('sudo')) {
     if ((await run('sudo', ['-n', 'true'])).code === 0) {
