@@ -37,6 +37,8 @@ import {
   IconWorldSearch,
   IconKey,
   IconCertificate,
+  IconWorldWww,
+  IconPlugConnected,
   type Icon
 } from '@tabler/icons-react'
 import SystemInfoPage from './pages/SystemInfoPage'
@@ -56,6 +58,8 @@ const RegexTesterPage = lazy(() => import('./pages/tools/RegexTesterPage'))
 const NumberBaseConverterPage = lazy(() => import('./pages/tools/NumberBaseConverterPage'))
 const SpiralAntennaPage = lazy(() => import('./pages/tools/SpiralAntennaPage'))
 const ColorPickerPage = lazy(() => import('./pages/tools/ColorPickerPage'))
+const PortCheckPage = lazy(() => import('./pages/tools/PortCheckPage'))
+const DnsPage = lazy(() => import('./pages/tools/DnsPage'))
 const TlsPage = lazy(() => import('./pages/tools/TlsPage'))
 const JwtPage = lazy(() => import('./pages/tools/JwtPage'))
 
@@ -160,6 +164,20 @@ const SECTIONS: Section[] = [
         icon: IconAntenna,
         component: SpiralAntennaPage,
         color: 'red'
+      },
+      {
+        id: 'ports',
+        label: 'Port Check',
+        icon: IconPlugConnected,
+        component: PortCheckPage,
+        color: 'orange'
+      },
+      {
+        id: 'dns',
+        label: 'DNS Lookup',
+        icon: IconWorldWww,
+        component: DnsPage,
+        color: 'cyan'
       },
       {
         id: 'tls',

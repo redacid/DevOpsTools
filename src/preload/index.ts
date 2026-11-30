@@ -1,6 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
   CertInfo,
+  DnsAnswer,
+  DnsType,
   InstallPlan,
   InstallProgress,
   InstallResult,
@@ -47,6 +49,10 @@ const api = {
     inspect: (host: string, port: number, servername?: string): Promise<TlsResult> =>
       ipcRenderer.invoke('tls:inspect', host, port, servername),
     parsePem: (text: string): Promise<CertInfo[]> => ipcRenderer.invoke('tls:parsePem', text)
+  },
+  dns: {
+    lookup: (name: string, types: DnsType[], server?: string): Promise<DnsAnswer[]> =>
+      ipcRenderer.invoke('dns:lookup', name, types, server)
   },
   net: {
     /** Resolves with the TCP connect time in ms. */

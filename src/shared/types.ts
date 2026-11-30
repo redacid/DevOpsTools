@@ -150,3 +150,14 @@ export interface TlsResult {
   /** Leaf first, as sent by the server */
   chain: CertInfo[]
 }
+
+export type DnsType = 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'NS' | 'SOA' | 'CAA' | 'SRV' | 'PTR'
+
+export interface DnsAnswer {
+  type: DnsType
+  /** ok: records found; empty: name exists, no records of this type; nxdomain: no such name */
+  status: 'ok' | 'empty' | 'nxdomain' | 'error'
+  records: { value: string; ttl?: number }[]
+  error?: string
+  ms: number
+}

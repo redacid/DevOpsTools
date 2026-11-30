@@ -1,6 +1,7 @@
 import { ipcMain } from 'electron'
-import type { InstallPlan, LoadStrategy, Settings, Task } from '../shared/types'
+import type { DnsType, InstallPlan, LoadStrategy, Settings, Task } from '../shared/types'
 import { getInstallableAssets } from './assets'
+import { lookup } from './dns'
 import { answerPasswordPrompt } from './elevate'
 import { installTask, planInstall } from './installer'
 import { getLatestTag, getReleases, toApiUrl } from './github'
@@ -39,6 +40,9 @@ export function registerIpc(): void {
   ipcMain.handle('whois:lookup', (_e, q: string) => whois(q))
   ipcMain.handle('tls:inspect', (_e, host: string, port: number, servername?: string) =>
     inspectTls(host, port, servername)
+  )
+  ipcMain.handle('dns:lookup', (_e, name: string, types: DnsType[], server?: string) =>
+    lookup(name, types, server)
   )
   ipcMain.handle('tls:parsePem', (_e, text: string) => parsePem(text))
   ipcMain.handle('net:checkPort', (_e, host: string, port: number, timeoutMs?: number) =>
