@@ -11,9 +11,13 @@ export function parseLinksFromReleaseNotes(body: string): { name: string; url: s
   for (const [, text, url] of body.matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
     if (DOWNLOADABLE.test(url)) found.set(text, url)
   }
+  // Bare URLs, skipping those already found as the target of a markdown link.
+  const linked = new Set(found.values())
   for (const [url] of body.matchAll(/https?:\/\/[^\s)]+/g)) {
     const file = url.split('/').pop()
-    if (file && DOWNLOADABLE.test(url) && !found.has(file)) found.set(file, url)
+    if (file && DOWNLOADABLE.test(url) && !found.has(file) && !linked.has(url)) {
+      found.set(file, url)
+    }
   }
   return [...found].map(([name, url]) => ({ name, url }))
 }
