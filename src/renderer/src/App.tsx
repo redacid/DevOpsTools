@@ -22,6 +22,7 @@ import SettingsPage from './pages/SettingsPage'
 import Placeholder from './pages/Placeholder'
 import TasksPage from './pages/tasks/TasksPage'
 import SubnetCalculatorPage from './pages/tools/SubnetCalculatorPage'
+import WhoisPage from './pages/tools/WhoisPage'
 import SudoPrompt from './SudoPrompt'
 
 interface Page {
@@ -50,7 +51,7 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
         icon: IconNetwork,
         component: SubnetCalculatorPage
       },
-      { id: 'whois', label: 'WHOIS Lookup', icon: IconWorldSearch },
+      { id: 'whois', label: 'WHOIS Lookup', icon: IconWorldSearch, component: WhoisPage },
       { id: 'base64', label: 'Base64 Tool', icon: IconTransform },
       { id: 'color', label: 'Color Picker', icon: IconColorPicker },
       { id: 'json', label: 'JSON Converter', icon: IconFileCode },

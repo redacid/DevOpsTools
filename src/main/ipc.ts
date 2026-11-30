@@ -9,6 +9,7 @@ import { getSettings, saveSettings } from './settings'
 import { getSystemInfo } from './sysinfo'
 import { addTask, downloadTasks, getTasks, removeTask, updateTask } from './tasks'
 import { getInstalledVersion } from './version'
+import { whois } from './whois'
 
 export function registerIpc(): void {
   ipcMain.handle('settings:get', () => getSettings())
@@ -33,6 +34,8 @@ export function registerIpc(): void {
   ipcMain.handle('sudo:reply', (_e, id: number, password: string | null) =>
     answerPasswordPrompt(id, password)
   )
+
+  ipcMain.handle('whois:lookup', (_e, q: string) => whois(q))
 
   ipcMain.handle('github:apiUrl', (_e, url: string) => toApiUrl(url))
   ipcMain.handle('github:latestTag', (_e, apiUrl: string) => getLatestTag(apiUrl))

@@ -39,6 +39,8 @@ const api = {
     reply: (id: number, password: string | null): Promise<void> =>
       ipcRenderer.invoke('sudo:reply', id, password)
   },
+  whois: (q: string): Promise<{ server: string; response: string }[]> =>
+    ipcRenderer.invoke('whois:lookup', q),
   github: {
     apiUrl: (url: string): Promise<string> => ipcRenderer.invoke('github:apiUrl', url),
     latestTag: (apiUrl: string): Promise<string> => ipcRenderer.invoke('github:latestTag', apiUrl),
