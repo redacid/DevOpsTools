@@ -3,6 +3,7 @@ import {
   Alert,
   Badge,
   Button,
+  Checkbox,
   Chip,
   Code,
   Group,
@@ -68,6 +69,7 @@ export default function RegexTesterPage(): React.JSX.Element {
   const [pattern, setPattern] = useState(String.raw`(?<level>INFO|WARN|ERROR)\s+(?<host>[\w-]+)`)
   const [flags, setFlags] = useState<string[]>([])
   const [text, setText] = useState(SAMPLE)
+  const [capture, setCapture] = useState(false)
 
   const { re, error } = useMemo(() => {
     if (!pattern) return { re: undefined, error: '' }
@@ -92,7 +94,7 @@ export default function RegexTesterPage(): React.JSX.Element {
   )
 
   const generate = (): void => {
-    const g = generateRegex(text)
+    const g = generateRegex(text, { capture })
     if (!g) return
     setPattern(g.source)
     setFlags([...g.flags].filter((f) => f !== 'g'))
@@ -123,10 +125,23 @@ export default function RegexTesterPage(): React.JSX.Element {
             ))}
           </Group>
         </Chip.Group>
-        <Tooltip label="Build a pattern that matches each line of the text">
+        <Tooltip
+          multiline
+          w={320}
+          label="Builds one pattern matching every line. Paste several example lines: text that is the same on all of them stays literal, what differs is generalised. With one line, numbers, dates, IPs etc. are generalised and words kept."
+        >
           <Button variant="light" leftSection={<IconWand size={16} />} onClick={generate}>
             Generate from text
           </Button>
+        </Tooltip>
+        <Tooltip label="Wrap each field that differs between lines in a capture group">
+          <Checkbox
+            size="xs"
+            pb={10}
+            label="Capture"
+            checked={capture}
+            onChange={(e) => setCapture(e.currentTarget.checked)}
+          />
         </Tooltip>
       </Group>
 
