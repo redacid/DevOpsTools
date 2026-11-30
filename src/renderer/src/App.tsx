@@ -27,6 +27,7 @@ import Base64Page from './pages/tools/Base64Page'
 import FormatConverterPage from './pages/tools/FormatConverterPage'
 import RegexTesterPage from './pages/tools/RegexTesterPage'
 import NumberBaseConverterPage from './pages/tools/NumberBaseConverterPage'
+import SpiralAntennaPage from './pages/tools/SpiralAntennaPage'
 import SudoPrompt from './SudoPrompt'
 
 interface Page {
@@ -71,7 +72,12 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
         icon: IconBinary,
         component: NumberBaseConverterPage
       },
-      { id: 'antenna', label: 'Spiral Antenna Calculator', icon: IconAntenna }
+      {
+        id: 'antenna',
+        label: 'Spiral Antenna Calculator',
+        icon: IconAntenna,
+        component: SpiralAntennaPage
+      }
     ]
   }
 ]
