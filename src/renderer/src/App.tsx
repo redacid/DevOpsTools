@@ -25,6 +25,7 @@ import SubnetCalculatorPage from './pages/tools/SubnetCalculatorPage'
 import WhoisPage from './pages/tools/WhoisPage'
 import Base64Page from './pages/tools/Base64Page'
 import FormatConverterPage from './pages/tools/FormatConverterPage'
+import RegexTesterPage from './pages/tools/RegexTesterPage'
 import SudoPrompt from './SudoPrompt'
 
 interface Page {
@@ -62,7 +63,7 @@ const SECTIONS: { title: string; pages: Page[] }[] = [
         icon: IconFileCode,
         component: FormatConverterPage
       },
-      { id: 'regex', label: 'Regex Tester', icon: IconRegex },
+      { id: 'regex', label: 'Regex Tester', icon: IconRegex, component: RegexTesterPage },
       { id: 'numbase', label: 'Number Base Converter', icon: IconBinary },
       { id: 'antenna', label: 'Spiral Antenna Calculator', icon: IconAntenna }
     ]
