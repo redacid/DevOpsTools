@@ -31,7 +31,7 @@ They are built by CI when a version tag is pushed.
    `package.json` version (`git tag -s -u $GPG_KEY`, default `E4EBB456A31DF880`), verifies it and
    pushes it. Use another key with `make release GPG_KEY=<id>`.
 
-3. The [Release workflow](.github/workflows/release.yml) then:
+3. The [Release workflow](https://github.com/redacid/DevOpsTools/blob/main/.github/workflows/release.yml) then:
    1. verifies the tag signature against `.github/release-signers.asc` (an unsigned tag, or one
       signed by any other key, stops the release);
    2. checks that the tag equals the `package.json` version;

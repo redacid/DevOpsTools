@@ -8,3 +8,5 @@ out
 .env
 test-results
 playwright-report
+site
+.venv-docs

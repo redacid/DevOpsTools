@@ -43,6 +43,16 @@ test:
 test-e2e:
 	npm run test:e2e
 
+## Regenerate docs/images (README and docs site) from the built app; needs network
+screenshots:
+	npx electron-vite build
+	npx playwright test -c scripts/screenshots/playwright.config.ts
+
+## Preview the documentation site (MkDocs) at http://127.0.0.1:8000
+docs:
+	python3 -m venv .venv-docs && .venv-docs/bin/pip install -q -r docs/requirements.txt
+	.venv-docs/bin/mkdocs serve
+
 ## Copy your ~/.devopstools/tasks.json into the repo | Tasks and settings
 copy_my_tasks:
 	cp $(CONFIG_DIR)/tasks.json ./
@@ -109,7 +119,7 @@ git-release:
 git-upload-release:
 	gh release upload $(RELEASE_VERSION) $(DEB) $(RPM) $(APPIMAGE) --repo $(GH_REPO) $(CLOBBER)
 
-.PHONY: all deps dev check test test-e2e signing-key copy_my_tasks backup_tasks backup_settings set-version release git-publish \
+.PHONY: all deps dev check test test-e2e screenshots docs signing-key copy_my_tasks backup_tasks backup_settings set-version release git-publish \
 	clean-workspace build package package-deb package-rpm package-appimage install-deb \
 	git-release git-upload-release help
 
