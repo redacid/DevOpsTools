@@ -565,5 +565,11 @@ export const uk: Record<string, string> = {
   'Proof-of-possession key binding, e.g. {"jkt": "<thumbprint>"} for DPoP.':
     'Прив’язка до ключа (proof-of-possession), наприклад {"jkt": "<thumbprint>"} для DPoP.',
   'Who is acting on behalf of the subject (token exchange / delegation).':
-    'Хто діє від імені суб’єкта (обмін токенами / делегування).'
+    'Хто діє від імені суб’єкта (обмін токенами / делегування).',
+  'Time format': 'Формат часу',
+  'For date-time pickers and times shown in tools. The window reloads to apply it.':
+    'Для вибору дати й часу та часу в інструментах. Щоб застосувати, вікно перезавантажиться.',
+  'System format': 'Як у системі',
+  '24-hour (14:30)': '24-годинний (14:30)',
+  '12-hour (2:30 PM)': '12-годинний (2:30 PM)'
 }

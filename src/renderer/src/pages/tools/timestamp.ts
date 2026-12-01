@@ -1,3 +1,4 @@
+import { dateTime } from '../../time'
 export type Unit = 's' | 'ms' | 'µs' | 'ns' | 'date'
 
 export const UNIT_LABEL: Record<Unit, string> = {
@@ -48,22 +49,8 @@ export function dayOfYear(ms: number): number {
 }
 
 /** Wall-clock time in an IANA zone with its UTC offset, e.g. "2025-11-30 12:15:02 +02:00". */
-export function inZone(ms: number, timeZone: string): string {
-  const f = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-    timeZoneName: 'longOffset'
-  })
-  const p = Object.fromEntries(f.formatToParts(new Date(ms)).map((x) => [x.type, x.value]))
-  const offset = p.timeZoneName === 'GMT' ? '+00:00' : p.timeZoneName.replace('GMT', '')
-  return `${p.year}-${p.month}-${p.day} ${p.hour === '24' ? '00' : p.hour}:${p.minute}:${p.second} ${offset}`
-}
+export const inZone = (ms: number, timeZone: string, h12?: boolean): string =>
+  dateTime(ms, { timeZone, offset: true, h12 })
 
 const pad = (n: number, w = 2): string => String(n).padStart(w, '0')
 

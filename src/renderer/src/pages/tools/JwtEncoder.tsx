@@ -38,6 +38,8 @@ import {
   type ClaimType
 } from './jwt'
 import { fromPickerValue, toPickerValue } from './timestamp'
+import DateTimeField from '../../components/DateTimeField'
+import { hour12 } from '../../time'
 
 const MONO = { input: { fontFamily: 'var(--mantine-font-family-monospace)', fontSize: 13 } }
 const PART_COLORS = ['red', 'violet', 'cyan']
@@ -127,14 +129,12 @@ function TimeValue(props: {
   return (
     <Stack gap={4}>
       <Group gap={6} wrap="nowrap">
-        <TextInput
-          type="datetime-local"
-          step={1}
+        <DateTimeField
           size="xs"
-          w={210}
+          w={hour12 ? 210 : 180}
           value={toPickerValue(value * 1000, utc)}
-          onChange={(e) => {
-            const ms = fromPickerValue(e.currentTarget.value, utc)
+          onChange={(v) => {
+            const ms = fromPickerValue(v, utc)
             if (ms !== undefined) onChange(Math.floor(ms / 1000))
           }}
         />

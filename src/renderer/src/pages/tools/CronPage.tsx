@@ -16,7 +16,7 @@ import {
   Title,
   Tooltip
 } from '@mantine/core'
-import { span } from '../../time'
+import { dateTime, hourLabel, span } from '../../time'
 import { describe, nextRuns, parseCron } from './cron'
 
 const PRESETS: [string, string][] = [
@@ -34,17 +34,8 @@ const FIELD_HINTS = ['0–59', '0–23', '1–31', '1–12 or JAN–DEC', '0–6
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 function fmt(d: Date, utc: boolean): string {
-  const opts: Intl.DateTimeFormatOptions = {
-    weekday: 'short',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: utc ? 'UTC' : undefined
-  }
-  return new Intl.DateTimeFormat('en-GB', opts).format(d)
+  const day = WEEKDAY_SHORT[utc ? d.getUTCDay() : d.getDay()]
+  return `${day} ${dateTime(d.getTime(), { timeZone: utc ? 'UTC' : undefined, seconds: false })}`
 }
 
 /** Next 7 days × 24 hours; cell shade shows how many runs fall in that hour. */
@@ -74,7 +65,7 @@ function WeekHeatmap(props: { runs: Date[]; from: Date; utc: boolean }): React.J
         <Box />
         {Array.from({ length: 24 }, (_, h) => (
           <Text key={h} fz={10} c="dimmed" ta="center">
-            {h % 3 === 0 ? h : ''}
+            {h % 3 === 0 ? hourLabel(h, true) : ''}
           </Text>
         ))}
         {counts.map((row, i) => {
@@ -87,7 +78,7 @@ function WeekHeatmap(props: { runs: Date[]; from: Date; utc: boolean }): React.J
             ...row.map((n, h) => (
               <Tooltip
                 key={`${i}-${h}`}
-                label={`${n} run${n === 1 ? '' : 's'} · ${String(h).padStart(2, '0')}:00`}
+                label={`${n} run${n === 1 ? '' : 's'} · ${hourLabel(h)}`}
                 disabled={!n}
               >
                 <Box

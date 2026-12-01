@@ -21,7 +21,7 @@ import {
 } from '@mantine/core'
 import { IconShieldCheck } from '@tabler/icons-react'
 import TimeRange from '../../components/TimeRange'
-import { span } from '../../time'
+import { dateTime, span } from '../../time'
 import { CLAIM_INFO, CLAIMS, decodeJwt, isHmac, TIME_CLAIMS, validity, verifyJwt } from './jwt'
 
 // Signed with HS256 and the secret "devopstools".
@@ -31,8 +31,7 @@ const SAMPLE =
 const PART_COLORS = ['red', 'violet', 'cyan']
 const MONO = { input: { fontFamily: 'var(--mantine-font-family-monospace)' } }
 
-const fmtTime = (s: number): string =>
-  new Date(s * 1000).toISOString().replace('T', ' ').replace('.000Z', ' UTC')
+const fmtTime = (s: number): string => `${dateTime(s * 1000, { timeZone: 'UTC' })} UTC`
 
 function JsonBlock({ title, value }: { title: string; value: unknown }): React.JSX.Element {
   const text = JSON.stringify(value, null, 2)

@@ -18,6 +18,7 @@ import {
 import type { Settings, UpdateInfo, UpdateMode } from '../../../shared/types'
 import { ipcError } from '../ipcError'
 import { clearSaved } from '../saved'
+import { savedClock, setClock, type ClockFormat } from '../time'
 
 const UPDATE_MODES: [UpdateMode, string, string][] = [
   ['off', t("Don't check for updates"), ''],
@@ -149,6 +150,21 @@ export default function SettingsPage(): React.JSX.Element {
         ]}
         value={savedLanguage()}
         onChange={(v) => v && setLanguage(v as Language)}
+        allowDeselect={false}
+      />
+      <Select
+        label={t('Time format')}
+        description={t(
+          'For date-time pickers and times shown in tools. The window reloads to apply it.'
+        )}
+        w={260}
+        data={[
+          { value: 'auto', label: t('System format') },
+          { value: '24h', label: t('24-hour (14:30)') },
+          { value: '12h', label: t('12-hour (2:30 PM)') }
+        ]}
+        value={savedClock()}
+        onChange={(v) => v && setClock(v as ClockFormat)}
         allowDeselect={false}
       />
       <Card withBorder p="sm">

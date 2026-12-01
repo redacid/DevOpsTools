@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { t } from '../i18n'
 import { Button, Code, Group, ScrollArea, SegmentedControl, Text } from '@mantine/core'
+import { dateTime } from '../time'
 import type { LogEntry, LogLevel } from '../../../shared/types'
 
 const COLORS: Record<LogLevel, string> = {
@@ -44,7 +45,7 @@ export default function LogsPage(): React.JSX.Element {
         {visible.map((e, i) => (
           <Text key={i} size="xs" ff="monospace" style={{ userSelect: 'text' }}>
             <Text span c="dimmed" inherit>
-              {new Date(e.time).toLocaleTimeString()}{' '}
+              {dateTime(e.time, { date: false })}{' '}
             </Text>
             <Text span c={COLORS[e.level]} fw={700} inherit>
               {e.level.padEnd(7)}

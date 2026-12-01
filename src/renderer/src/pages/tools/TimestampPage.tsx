@@ -21,6 +21,7 @@ import {
 } from '@mantine/core'
 import { IconCheck, IconClock, IconCopy, IconX } from '@tabler/icons-react'
 import { span } from '../../time'
+import DateTimeField from '../../components/DateTimeField'
 import {
   dayOfYear,
   fromPickerValue,
@@ -150,14 +151,12 @@ export default function TimestampPage(): React.JSX.Element {
       </Group>
 
       <Group align="end">
-        <TextInput
-          type="datetime-local"
+        <DateTimeField
           label={t('Pick date & time')}
           w={260}
-          step={1}
           value={valid ? toPickerValue(ms, pickUtc === 'utc') : ''}
-          onChange={(e) => {
-            const picked = fromPickerValue(e.currentTarget.value, pickUtc === 'utc')
+          onChange={(v) => {
+            const picked = fromPickerValue(v, pickUtc === 'utc')
             if (picked !== undefined) setInput(String(Math.floor(picked / 1000)))
           }}
         />

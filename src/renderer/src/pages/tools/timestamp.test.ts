@@ -35,9 +35,11 @@ describe('calendar', () => {
 
   it('formats in a zone with its offset', () => {
     const t = Date.parse('2025-07-01T12:00:00Z')
-    expect(inZone(t, 'Europe/Kyiv')).toBe('2025-07-01 15:00:00 +03:00')
-    expect(inZone(t, 'UTC')).toBe('2025-07-01 12:00:00 +00:00')
-    expect(inZone(t, 'Asia/Kolkata')).toBe('2025-07-01 17:30:00 +05:30')
+    expect(inZone(t, 'Europe/Kyiv', false)).toBe('2025-07-01 15:00:00 +03:00')
+    expect(inZone(t, 'UTC', false)).toBe('2025-07-01 12:00:00 +00:00')
+    expect(inZone(t, 'Europe/Kyiv', true)).toBe('2025-07-01 03:00:00 PM +03:00')
+    expect(inZone(Date.UTC(2025, 6, 1, 0, 5), 'UTC', true)).toBe('2025-07-01 12:05:00 AM +00:00')
+    expect(inZone(t, 'Asia/Kolkata', false)).toBe('2025-07-01 17:30:00 +05:30')
   })
 })
 

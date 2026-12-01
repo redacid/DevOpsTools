@@ -1,6 +1,7 @@
 import { Box, Group, Text, Tooltip } from '@mantine/core'
+import { dateTime } from '../time'
 
-const fmt = (t: number): string => new Date(t).toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
+const fmt = (t: number): string => `${dateTime(t, { timeZone: 'UTC', seconds: false })} UTC`
 
 interface Props {
   start: number

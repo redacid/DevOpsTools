@@ -11,10 +11,11 @@ import {
 } from '@tabler/icons-react'
 import type { InstallRecord, InstallResult, Task } from '../../../../shared/types'
 import { ipcError } from '../../ipcError'
+import { dateTime } from '../../time'
 
 type Action = { kind: 'uninstall' } | { kind: 'rollback'; version: string }
 
-const when = (t: number): string => new Date(t).toLocaleString()
+const when = (t: number): string => dateTime(t, { seconds: false })
 
 /** Confirms, runs and reports one uninstall or rollback. */
 function ActionModal(props: {
