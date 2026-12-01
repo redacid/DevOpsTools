@@ -34,47 +34,45 @@ system) or from direct links, optionally checksum-verified. Add a tool by pastin
 update everything outdated in one go, uninstall or roll back to one of the last three versions.
 Background checks raise desktop notifications; the app can live in the tray.
 
-### Network
+### Tools
 
-|                                                                                 |                                                                                                         |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| ![Subnet calculator](docs/images/subnet.png)                                    | ![DNS lookup](docs/images/dns.png)                                                                      |
-| **Subnet calculator** with bit view, VLSM planner and CIDR overlap check        | **DNS lookup** of all record types, TXT split into SPF / DMARC / verification keys, resolver comparison |
-| ![TLS certificate](docs/images/tls.png)                                         | ![HTTP client](docs/images/http.png)                                                                    |
-| **TLS certificate** chain with validity, SANs and fingerprints, or decode a PEM | **HTTP client** with DNS / connect / TLS / TTFB timing and copy as curl                                 |
-| ![Ping](docs/images/ping.png)                                                   |                                                                                                         |
-| **Ping and traceroute** with live latency chart, jitter and loss                | Also: WHOIS, port check                                                                                 |
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/subnet.png" alt="Subnet calculator"><br><b>Subnet calculator</b> with bit view, VLSM planner and CIDR overlap check</td>
+    <td width="50%" valign="top"><img src="docs/images/dns.png" alt="DNS lookup"><br><b>DNS lookup</b> of all record types; TXT split into SPF / DMARC / verification keys; resolver comparison</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/tls.png" alt="TLS certificate"><br><b>TLS certificate</b> chain with validity, SANs and fingerprints, or decode a PEM</td>
+    <td width="50%" valign="top"><img src="docs/images/http.png" alt="HTTP client"><br><b>HTTP client</b> with DNS / connect / TLS / TTFB timing and copy as curl</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/ping.png" alt="Ping and traceroute"><br><b>Ping and traceroute</b> with a live latency chart, jitter and loss</td>
+    <td width="50%" valign="top"><img src="docs/images/jwt.png" alt="JWT encoder and decoder"><br><b>JWT encoder and decoder</b> with every claim explained, validity timeline and signature check</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/converter.png" alt="Format converter"><br><b>Format converter</b> between JSON, JSONL, YAML, XML, TOML, INI, .env, CSV and TSV</td>
+    <td width="50%" valign="top"><img src="docs/images/regex.png" alt="Regex tester"><br><b>Regex tester</b> with highlighted matches, named groups and pattern generation</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/cron.png" alt="Cron expression"><br><b>Cron expression</b> in plain English, next runs and a week heatmap</td>
+    <td width="50%" valign="top"><img src="docs/images/timestamp.png" alt="Unix timestamp"><br><b>Unix timestamp</b> in any unit, with date picker, time zones and ISO week</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/diff-light.png" alt="Text diff"><br><b>Text diff</b> side by side or unified, also structural JSON / YAML (light theme)</td>
+    <td width="50%" valign="top"><img src="docs/images/qr.png" alt="QR codes"><br><b>QR codes</b> for text and Wi-Fi, with an optional logo; copy or save as PNG</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/antenna.png" alt="Spiral antenna calculator"><br><b>Spiral antenna calculator</b> with a to-scale model and performance estimate</td>
+    <td width="50%" valign="top"><img src="docs/images/palette.png" alt="Command palette"><br><b>Command palette</b> Ctrl+K or a global shortcut jumps to any page</td>
+  </tr>
+</table>
 
-### Security
-
-|                             |                                                                                                                                                                                                                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ![JWT](docs/images/jwt.png) | **JWT encoder and decoder**: every claim explained, validity timeline, signature check (HMAC, RSA, ECDSA, EdDSA); build tokens in a claims table with date pickers. Also: hashes and checksums, password / UUID / secret / SSH key generators, Kubernetes Secret decoder and builder. |
-
-### Data and text
-
-|                                                                                       |                                                                                                 |
-| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| ![Format converter](docs/images/converter.png)                                        | ![Regex tester](docs/images/regex.png)                                                          |
-| **Format converter** between JSON, JSONL, YAML, XML, TOML, INI, .env, CSV and TSV     | **Regex tester** with highlighted matches, named groups and pattern generation from sample text |
-| ![Cron](docs/images/cron.png)                                                         | ![Unix timestamp](docs/images/timestamp.png)                                                    |
-| **Cron expression** in plain English, next runs and a week heatmap                    | **Unix timestamp** in any unit, date picker, time zones, ISO week                               |
-| ![Text diff](docs/images/diff-light.png)                                              |                                                                                                 |
-| **Text diff** side by side or unified, also structural JSON / YAML diff (light theme) | Also: Base64, URL encoding and parsing, number bases, units and transfer time                   |
-
-### Other
-
-|                                                                             |                                                                              |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| ![QR code](docs/images/qr.png)                                              | ![Spiral antenna](docs/images/antenna.png)                                   |
-| **QR codes** for text and Wi-Fi, with an optional logo; copy or save as PNG | **Spiral antenna calculator** with a to-scale model and performance estimate |
-
-Plus a colour picker with screen eyedropper, system information (interfaces, routes, listening
-ports and their processes) and logs.
+Also: WHOIS, port check, hashes and checksums, password / UUID / secret / SSH key generators,
+Kubernetes Secret decoder and builder, Base64, URL encoding and parsing, number bases, units and
+transfer time, colour picker with screen eyedropper, system information (interfaces, routes,
+listening ports and their processes) and logs.
 
 ### Everywhere
-
-![Command palette](docs/images/palette.png)
 
 - Ctrl+K (or a global shortcut) jumps to any page; favourites and recent tools
 - Light, dark or system theme; English and Ukrainian; 12- or 24-hour clock
