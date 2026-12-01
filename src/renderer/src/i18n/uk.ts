@@ -470,5 +470,6 @@ export const uk: Record<string, string> = {
   bytes: 'байт',
   'Public key (for verifying)': 'Публічний ключ (для перевірки)',
   Token: 'Токен',
-  'Open in decoder': 'Відкрити в декодері'
+  'Open in decoder': 'Відкрити в декодері',
+  'Pick date & time': 'Вибрати дату й час'
 }

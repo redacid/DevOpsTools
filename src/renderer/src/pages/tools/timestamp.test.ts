@@ -40,3 +40,24 @@ describe('calendar', () => {
     expect(inZone(t, 'Asia/Kolkata')).toBe('2025-07-01 17:30:00 +05:30')
   })
 })
+
+import { fromPickerValue, toPickerValue } from './timestamp'
+
+describe('date-time picker values', () => {
+  it('round-trips in UTC', () => {
+    const ms = Date.UTC(2025, 10, 30, 10, 15, 2)
+    expect(toPickerValue(ms, true)).toBe('2025-11-30T10:15:02')
+    expect(fromPickerValue('2025-11-30T10:15:02', true)).toBe(ms)
+    expect(fromPickerValue('2025-11-30T10:15', true)).toBe(Date.UTC(2025, 10, 30, 10, 15))
+  })
+
+  it('round-trips in local time', () => {
+    const ms = new Date(2026, 2, 29, 3, 30, 0).getTime()
+    expect(fromPickerValue(toPickerValue(ms, false), false)).toBe(ms)
+  })
+
+  it('rejects incomplete values and out-of-range years', () => {
+    expect(fromPickerValue('2025-11-30', true)).toBeUndefined()
+    expect(toPickerValue(Date.UTC(12000, 0, 1), true)).toBe('')
+  })
+})

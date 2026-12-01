@@ -64,3 +64,30 @@ export function inZone(ms: number, timeZone: string): string {
   const offset = p.timeZoneName === 'GMT' ? '+00:00' : p.timeZoneName.replace('GMT', '')
   return `${p.year}-${p.month}-${p.day} ${p.hour === '24' ? '00' : p.hour}:${p.minute}:${p.second} ${offset}`
 }
+
+const pad = (n: number, w = 2): string => String(n).padStart(w, '0')
+
+/** Value for <input type="datetime-local">: "YYYY-MM-DDTHH:mm:ss" in local time or UTC. */
+export function toPickerValue(ms: number, utc: boolean): string {
+  const d = new Date(ms)
+  const [y, mo, day, h, mi, s] = utc
+    ? [
+        d.getUTCFullYear(),
+        d.getUTCMonth() + 1,
+        d.getUTCDate(),
+        d.getUTCHours(),
+        d.getUTCMinutes(),
+        d.getUTCSeconds()
+      ]
+    : [d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds()]
+  if (y < 0 || y > 9999) return ''
+  return `${pad(y, 4)}-${pad(mo)}-${pad(day)}T${pad(h)}:${pad(mi)}:${pad(s)}`
+}
+
+/** Epoch ms for a datetime-local value read as local time or UTC; undefined when incomplete. */
+export function fromPickerValue(value: string, utc: boolean): number | undefined {
+  const m = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/)
+  if (!m) return undefined
+  const [y, mo, d, h, mi, s] = m.slice(1).map((v) => Number(v ?? 0))
+  return utc ? Date.UTC(y, mo - 1, d, h, mi, s) : new Date(y, mo - 1, d, h, mi, s).getTime()
+}

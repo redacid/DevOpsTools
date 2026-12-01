@@ -9,6 +9,7 @@ import {
   Card,
   CopyButton,
   Group,
+  SegmentedControl,
   Select,
   SimpleGrid,
   Stack,
@@ -20,11 +21,28 @@ import {
 } from '@mantine/core'
 import { IconCheck, IconClock, IconCopy, IconX } from '@tabler/icons-react'
 import { span } from '../../time'
-import { dayOfYear, inZone, isoWeek, parseTime, UNIT_LABEL } from './timestamp'
+import {
+  dayOfYear,
+  fromPickerValue,
+  inZone,
+  isoWeek,
+  parseTime,
+  toPickerValue,
+  UNIT_LABEL
+} from './timestamp'
 
 const LOCAL_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
 const DEFAULT_ZONES = ['UTC', 'Europe/Kyiv', 'Europe/London', 'America/New_York', 'Asia/Tokyo']
 const ALL_ZONES = Intl.supportedValuesOf('timeZone')
+
+// Quick shifts of the current value, in seconds.
+const SHIFTS: [string, number][] = [
+  ['−1 day', -86400],
+  ['−1 h', -3600],
+  ['+1 h', 3600],
+  ['+1 day', 86400],
+  ['+7 days', 7 * 86400]
+]
 
 function Copy({ value }: { value: string }): React.JSX.Element {
   return (
@@ -82,6 +100,7 @@ function NowCard({ now, onUse }: { now: number; onUse: (v: string) => void }): R
 export default function TimestampPage(): React.JSX.Element {
   const [input, setInput] = useState('1764497702')
   const [zones, setZones] = useSaved('Timestamp.zones', DEFAULT_ZONES)
+  const [pickUtc, setPickUtc] = useSaved('Timestamp.pickerZone', 'local')
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -128,6 +147,41 @@ export default function TimestampPage(): React.JSX.Element {
         <Button variant="light" onClick={() => setInput(String(Math.floor(Date.now() / 1000)))}>
           {t('Now')}
         </Button>
+      </Group>
+
+      <Group align="end">
+        <TextInput
+          type="datetime-local"
+          label={t('Pick date & time')}
+          w={260}
+          step={1}
+          value={valid ? toPickerValue(ms, pickUtc === 'utc') : ''}
+          onChange={(e) => {
+            const picked = fromPickerValue(e.currentTarget.value, pickUtc === 'utc')
+            if (picked !== undefined) setInput(String(Math.floor(picked / 1000)))
+          }}
+        />
+        <SegmentedControl
+          value={pickUtc}
+          onChange={setPickUtc}
+          data={[
+            { value: 'local', label: t('Local time') },
+            { value: 'utc', label: 'UTC' }
+          ]}
+        />
+        <Group gap={4} pb={6}>
+          {SHIFTS.map(([label, sec]) => (
+            <Badge
+              key={label}
+              variant="light"
+              tt="none"
+              style={{ cursor: valid ? 'pointer' : undefined }}
+              onClick={() => valid && setInput(String(Math.floor(ms / 1000) + sec))}
+            >
+              {label}
+            </Badge>
+          ))}
+        </Group>
       </Group>
 
       {error ? (
