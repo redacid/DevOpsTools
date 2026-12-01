@@ -2,8 +2,10 @@ import { useSaved } from '../../saved'
 import { t } from '../../i18n'
 import { useState } from 'react'
 import {
+  ActionIcon,
   Alert,
   Badge,
+  CopyButton,
   Button,
   Card,
   Chip,
@@ -17,7 +19,8 @@ import {
   Title,
   Tooltip
 } from '@mantine/core'
-import { IconArrowsShuffle, IconSearch } from '@tabler/icons-react'
+import { IconArrowsShuffle, IconCheck, IconCopy, IconSearch } from '@tabler/icons-react'
+import { parseTxt, sortTxt } from './txt'
 import type { DnsAnswer, DnsType } from '../../../../shared/types'
 import { ipcError } from '../../ipcError'
 
@@ -62,9 +65,101 @@ const fmtTtl = (s: number): string =>
         ? `${Math.round(s / 60)}m`
         : `${s}s`
 
-function AnswerCard({ a }: { a: DnsAnswer }): React.JSX.Element {
+function TtlBadge({ ttl }: { ttl?: number }): React.JSX.Element | null {
+  if (ttl === undefined) return null
   return (
-    <Card withBorder p="sm" opacity={a.status === 'ok' ? 1 : 0.6}>
+    <Tooltip label={`TTL ${ttl} s`}>
+      <Badge size="xs" variant="default">
+        {fmtTtl(ttl)}
+      </Badge>
+    </Tooltip>
+  )
+}
+
+/** One long line, cut with an ellipsis; click shows it whole. */
+function LongValue({ text }: { text: string }): React.JSX.Element {
+  const [open, setOpen] = useState(false)
+  return (
+    <Text
+      size="sm"
+      ff="monospace"
+      title={open ? undefined : text}
+      onClick={() => setOpen((o) => !o)}
+      style={{
+        cursor: 'pointer',
+        userSelect: 'text',
+        ...(open
+          ? { wordBreak: 'break-all' }
+          : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' })
+      }}
+    >
+      {text}
+    </Text>
+  )
+}
+
+/** TXT records as a table: what each record is, then its value; SPF and DMARC split into terms. */
+function TxtRows({ a }: { a: DnsAnswer }): React.JSX.Element {
+  const rows = sortTxt(a.records.map((r) => ({ ...parseTxt(r.value), raw: r.value, ttl: r.ttl })))
+  return (
+    <Table verticalSpacing={4} horizontalSpacing="xs" style={{ tableLayout: 'fixed' }}>
+      <Table.Tbody>
+        {rows.map((r, i) => (
+          <Table.Tr key={i}>
+            <Table.Td w={210} style={{ verticalAlign: 'top' }}>
+              {r.kind && (
+                <Text
+                  size="sm"
+                  fw={r.parts ? 700 : 500}
+                  c={r.parts ? 'grape' : undefined}
+                  truncate="end"
+                  title={r.kind}
+                >
+                  {r.kind}
+                </Text>
+              )}
+            </Table.Td>
+            <Table.Td style={{ verticalAlign: 'top' }}>
+              {r.parts ? (
+                <Group gap={4}>
+                  {r.parts.map((p, j) => (
+                    <Badge key={j} variant="default" tt="none" ff="monospace" fw={400} size="md">
+                      {p}
+                    </Badge>
+                  ))}
+                </Group>
+              ) : (
+                <LongValue text={r.value} />
+              )}
+            </Table.Td>
+            <Table.Td w={70} style={{ verticalAlign: 'top' }}>
+              <Group gap={4} wrap="nowrap" justify="end">
+                <TtlBadge ttl={r.ttl} />
+                <CopyButton value={r.raw}>
+                  {({ copied, copy }) => (
+                    <ActionIcon size="xs" variant="subtle" onClick={copy} title={t('Copy')}>
+                      {copied ? <IconCheck size={12} /> : <IconCopy size={12} />}
+                    </ActionIcon>
+                  )}
+                </CopyButton>
+              </Group>
+            </Table.Td>
+          </Table.Tr>
+        ))}
+      </Table.Tbody>
+    </Table>
+  )
+}
+
+function AnswerCard({ a }: { a: DnsAnswer }): React.JSX.Element {
+  const wide = a.type === 'TXT' && a.status === 'ok'
+  return (
+    <Card
+      withBorder
+      p="sm"
+      opacity={a.status === 'ok' ? 1 : 0.6}
+      style={wide ? { gridColumn: '1 / -1' } : undefined}
+    >
       <Group justify="space-between" mb={6}>
         <Badge color={TYPE_COLOR[a.type]} variant="light" size="lg" radius="sm">
           {a.type}
@@ -73,7 +168,9 @@ function AnswerCard({ a }: { a: DnsAnswer }): React.JSX.Element {
           {a.ms} ms
         </Text>
       </Group>
-      {a.status === 'ok' ? (
+      {wide ? (
+        <TxtRows a={a} />
+      ) : a.status === 'ok' ? (
         <Stack gap={4}>
           {a.records.map((r, i) => (
             <Group key={i} gap={6} wrap="nowrap" align="start">
@@ -84,13 +181,7 @@ function AnswerCard({ a }: { a: DnsAnswer }): React.JSX.Element {
               >
                 {r.value}
               </Text>
-              {r.ttl !== undefined && (
-                <Tooltip label={`TTL ${r.ttl} s`}>
-                  <Badge size="xs" variant="default">
-                    {fmtTtl(r.ttl)}
-                  </Badge>
-                </Tooltip>
-              )}
+              <TtlBadge ttl={r.ttl} />
             </Group>
           ))}
         </Stack>

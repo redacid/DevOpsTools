@@ -576,5 +576,6 @@ export const uk: Record<string, string> = {
   'Uses error correction H so the code still scans':
     'Вмикає корекцію помилок H, щоб код і далі зчитувався',
   'Copy image': 'Копіювати зображення',
-  Copied: 'Скопійовано'
+  Copied: 'Скопійовано',
+  Copy: 'Копіювати'
 }
