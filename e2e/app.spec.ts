@@ -100,6 +100,13 @@ test('JWT encoder signs a token the decoder verifies', async () => {
     .locator('label:visible')
     .filter({ hasText: /^Encode$/ })
     .click()
+  // Add a claim from the catalogue and set it through its editor.
+  await main().getByRole('button', { name: 'Add claim' }).click()
+  await page.getByRole('menuitem', { name: /email_verified/ }).click()
+  await expect(
+    main().getByText('Whether the identity provider has verified the email address.')
+  ).toBeVisible()
+  await expect(main().locator('pre:visible', { hasText: '"email_verified": true' })).toBeVisible()
   await main().getByRole('button', { name: 'Generate secret' }).click()
   const secret = await main().getByPlaceholder('secret').inputValue()
   await main().getByRole('button', { name: 'Open in decoder' }).click()

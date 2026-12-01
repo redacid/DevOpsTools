@@ -50,32 +50,204 @@ export function decodeJwt(input: string): DecodedJwt {
   }
 }
 
-/** Registered and common claims, with what they mean. */
+/** How a claim's value is edited: date picker, text, list, switch or raw JSON. */
+export type ClaimType = 'time' | 'string' | 'list' | 'audience' | 'bool' | 'json'
+
+export interface ClaimInfo {
+  label: string
+  /** What the claim means and how it is used */
+  help: string
+  type: ClaimType
+  /** Where it is defined */
+  spec: string
+}
+
+/** Registered (RFC 7519), OpenID Connect and common provider claims. */
+export const CLAIM_INFO: Record<string, ClaimInfo> = {
+  iss: {
+    label: 'Issuer',
+    type: 'string',
+    spec: 'RFC 7519',
+    help: 'Who issued the token, usually the URL of the identity provider. Receivers accept tokens only from issuers they trust.'
+  },
+  sub: {
+    label: 'Subject',
+    type: 'string',
+    spec: 'RFC 7519',
+    help: 'Whom the token is about: a stable user or service ID, unique within the issuer.'
+  },
+  aud: {
+    label: 'Audience',
+    type: 'audience',
+    spec: 'RFC 7519',
+    help: 'Who the token is for (API or client IDs). A service must reject tokens whose audience is not itself. One value or a list.'
+  },
+  exp: {
+    label: 'Expires at',
+    type: 'time',
+    spec: 'RFC 7519',
+    help: 'Expiration time: the token must be rejected at or after this moment. Seconds since 1970-01-01 UTC.'
+  },
+  nbf: {
+    label: 'Not before',
+    type: 'time',
+    spec: 'RFC 7519',
+    help: 'The token must not be accepted before this moment. Seconds since 1970-01-01 UTC.'
+  },
+  iat: {
+    label: 'Issued at',
+    type: 'time',
+    spec: 'RFC 7519',
+    help: 'When the token was issued; lets receivers judge its age. Seconds since 1970-01-01 UTC.'
+  },
+  jti: {
+    label: 'Token ID',
+    type: 'string',
+    spec: 'RFC 7519',
+    help: 'Unique ID of this token, used to detect replays or to revoke a single token.'
+  },
+  auth_time: {
+    label: 'Authenticated at',
+    type: 'time',
+    spec: 'OpenID Connect',
+    help: 'When the user actually authenticated (may be earlier than iat for refreshed tokens).'
+  },
+  nonce: {
+    label: 'Nonce',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'Value from the authentication request, echoed back to tie the ID token to that request and stop replays.'
+  },
+  azp: {
+    label: 'Authorized party',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'Client ID the token was issued to, when it differs from the audience.'
+  },
+  acr: {
+    label: 'Auth context class',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'Authentication context class reference: how strong the login was (e.g. a level of assurance).'
+  },
+  amr: {
+    label: 'Auth methods',
+    type: 'list',
+    spec: 'OpenID Connect / RFC 8176',
+    help: 'Authentication methods used, e.g. pwd, otp, mfa, hwk, fpt.'
+  },
+  sid: {
+    label: 'Session ID',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'Login session at the identity provider; used for logout across apps.'
+  },
+  name: {
+    label: 'Name',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'Full display name of the user.'
+  },
+  given_name: {
+    label: 'Given name',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'First name of the user.'
+  },
+  family_name: {
+    label: 'Family name',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'Last name of the user.'
+  },
+  preferred_username: {
+    label: 'Username',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: "Short name the user goes by; not guaranteed to be unique, so don't use it as an ID."
+  },
+  email: {
+    label: 'Email',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'Email address of the user.'
+  },
+  email_verified: {
+    label: 'Email verified',
+    type: 'bool',
+    spec: 'OpenID Connect',
+    help: 'Whether the identity provider has verified the email address.'
+  },
+  picture: {
+    label: 'Picture',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: "URL of the user's profile picture."
+  },
+  locale: {
+    label: 'Locale',
+    type: 'string',
+    spec: 'OpenID Connect',
+    help: 'Preferred language and region, e.g. uk-UA or en-US.'
+  },
+  scope: {
+    label: 'Scopes',
+    type: 'string',
+    spec: 'RFC 8693 / OAuth 2.0',
+    help: 'Granted permissions as one space-separated string, e.g. "read:users write:orders".'
+  },
+  scp: {
+    label: 'Scopes (list)',
+    type: 'list',
+    spec: 'Azure AD / Okta',
+    help: 'Granted permissions as a list (some providers use this instead of scope).'
+  },
+  client_id: {
+    label: 'Client ID',
+    type: 'string',
+    spec: 'RFC 9068',
+    help: 'OAuth client the access token was issued to.'
+  },
+  roles: {
+    label: 'Roles',
+    type: 'list',
+    spec: 'common',
+    help: 'Roles of the user or app, checked by APIs for authorization.'
+  },
+  groups: { label: 'Groups', type: 'list', spec: 'common', help: 'Groups the user belongs to.' },
+  tid: {
+    label: 'Tenant ID',
+    type: 'string',
+    spec: 'Azure AD',
+    help: 'Directory (tenant) the user belongs to.'
+  },
+  oid: {
+    label: 'Object ID',
+    type: 'string',
+    spec: 'Azure AD',
+    help: 'Immutable ID of the user or service principal in the directory.'
+  },
+  cnf: {
+    label: 'Confirmation',
+    type: 'json',
+    spec: 'RFC 7800',
+    help: 'Proof-of-possession key binding, e.g. {"jkt": "<thumbprint>"} for DPoP.'
+  },
+  act: {
+    label: 'Actor',
+    type: 'json',
+    spec: 'RFC 8693',
+    help: 'Who is acting on behalf of the subject (token exchange / delegation).'
+  }
+}
+
+/** Short names of claims and header fields, for tables. */
 export const CLAIMS: Record<string, string> = {
-  iss: 'Issuer',
-  sub: 'Subject',
-  aud: 'Audience',
-  exp: 'Expires at',
-  nbf: 'Not before',
-  iat: 'Issued at',
-  jti: 'Token ID',
-  auth_time: 'Authenticated at',
-  azp: 'Authorized party',
-  scope: 'Scopes',
-  scp: 'Scopes',
-  client_id: 'Client ID',
-  sid: 'Session ID',
-  nonce: 'Nonce',
-  email: 'Email',
-  name: 'Name',
-  preferred_username: 'Username',
-  roles: 'Roles',
-  groups: 'Groups',
-  tid: 'Tenant ID',
-  oid: 'Object ID',
+  ...Object.fromEntries(Object.entries(CLAIM_INFO).map(([k, v]) => [k, v.label])),
   kid: 'Key ID',
   alg: 'Algorithm',
-  typ: 'Type'
+  typ: 'Type',
+  cty: 'Content type'
 }
 
 /** Claims holding NumericDate (seconds since the epoch). */

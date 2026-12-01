@@ -471,5 +471,99 @@ export const uk: Record<string, string> = {
   'Public key (for verifying)': 'Публічний ключ (для перевірки)',
   Token: 'Токен',
   'Open in decoder': 'Відкрити в декодері',
-  'Pick date & time': 'Вибрати дату й час'
+  'Pick date & time': 'Вибрати дату й час',
+  Claims: 'Claims (поля)',
+  'Dates in': 'Дати в',
+  'Add claim': 'Додати поле',
+  'Custom claim…': 'Своє поле…',
+  'Custom claim': 'Своє поле',
+  Claim: 'Поле',
+  Value: 'Значення',
+  Meaning: 'Значення поля',
+  'Type and press Enter': 'Введіть і натисніть Enter',
+  'Key ID': 'ID ключа',
+  'kid, optional: which key verifies it': 'kid, необов’язково: яким ключем перевіряти',
+  'Edit payload as JSON': 'Редагувати payload як JSON',
+  'Decode it and check the signature': 'Розібрати й перевірити підпис',
+  Issuer: 'Видавець',
+  Subject: 'Суб’єкт',
+  Audience: 'Аудиторія',
+  'Expires at': 'Спливає',
+  'Not before': 'Не раніше',
+  'Issued at': 'Видано',
+  'Token ID': 'ID токена',
+  'Authenticated at': 'Автентифіковано',
+  Nonce: 'Nonce',
+  'Authorized party': 'Уповноважена сторона',
+  'Auth context class': 'Клас автентифікації',
+  'Auth methods': 'Методи автентифікації',
+  'Session ID': 'ID сесії',
+  'Given name': 'Ім’я',
+  'Family name': 'Прізвище',
+  Username: 'Ім’я користувача',
+  Email: 'Email',
+  'Email verified': 'Email підтверджено',
+  Picture: 'Фото',
+  Locale: 'Мова й регіон',
+  Scopes: 'Дозволи (scopes)',
+  'Scopes (list)': 'Дозволи (список)',
+  'Client ID': 'ID клієнта',
+  Roles: 'Ролі',
+  'Tenant ID': 'ID тенанта',
+  'Object ID': 'ID об’єкта',
+  Confirmation: 'Підтвердження ключа',
+  Actor: 'Діюча сторона',
+  'Content type': 'Тип вмісту',
+  'Who issued the token, usually the URL of the identity provider. Receivers accept tokens only from issuers they trust.':
+    'Хто видав токен, зазвичай URL постачальника ідентичності. Отримувачі приймають токени лише від видавців, яким довіряють.',
+  'Whom the token is about: a stable user or service ID, unique within the issuer.':
+    'Про кого токен: стабільний ID користувача чи сервісу, унікальний у межах видавця.',
+  'Who the token is for (API or client IDs). A service must reject tokens whose audience is not itself. One value or a list.':
+    'Для кого токен (ID API або клієнтів). Сервіс має відхиляти токени, де аудиторія не він сам. Одне значення або список.',
+  'Expiration time: the token must be rejected at or after this moment. Seconds since 1970-01-01 UTC.':
+    'Час закінчення: з цього моменту токен треба відхиляти. Секунди від 1970-01-01 UTC.',
+  'The token must not be accepted before this moment. Seconds since 1970-01-01 UTC.':
+    'До цього моменту токен не можна приймати. Секунди від 1970-01-01 UTC.',
+  'When the token was issued; lets receivers judge its age. Seconds since 1970-01-01 UTC.':
+    'Коли токен видано; дає змогу оцінити його вік. Секунди від 1970-01-01 UTC.',
+  'Unique ID of this token, used to detect replays or to revoke a single token.':
+    'Унікальний ID токена, щоб виявляти повторне використання або відкликати один токен.',
+  'When the user actually authenticated (may be earlier than iat for refreshed tokens).':
+    'Коли користувач насправді входив (для оновлених токенів може бути раніше за iat).',
+  'Value from the authentication request, echoed back to tie the ID token to that request and stop replays.':
+    'Значення із запиту автентифікації, повернене назад, щоб прив’язати ID-токен до цього запиту й не дати повторити його.',
+  'Client ID the token was issued to, when it differs from the audience.':
+    'ID клієнта, якому видано токен, коли він відрізняється від аудиторії.',
+  'Authentication context class reference: how strong the login was (e.g. a level of assurance).':
+    'Клас контексту автентифікації: наскільки надійним був вхід (наприклад, рівень довіри).',
+  'Authentication methods used, e.g. pwd, otp, mfa, hwk, fpt.':
+    'Використані методи автентифікації, наприклад pwd, otp, mfa, hwk, fpt.',
+  'Login session at the identity provider; used for logout across apps.':
+    'Сесія входу в постачальника ідентичності; потрібна для виходу з усіх застосунків.',
+  'Full display name of the user.': 'Повне ім’я користувача для показу.',
+  'First name of the user.': 'Ім’я користувача.',
+  'Last name of the user.': 'Прізвище користувача.',
+  "Short name the user goes by; not guaranteed to be unique, so don't use it as an ID.":
+    'Коротке ім’я користувача; не гарантовано унікальне, тож не використовуйте його як ID.',
+  'Email address of the user.': 'Адреса електронної пошти користувача.',
+  'Whether the identity provider has verified the email address.':
+    'Чи підтвердив постачальник ідентичності адресу пошти.',
+  "URL of the user's profile picture.": 'URL фото профілю користувача.',
+  'Preferred language and region, e.g. uk-UA or en-US.':
+    'Бажана мова й регіон, наприклад uk-UA або en-US.',
+  'Granted permissions as one space-separated string, e.g. "read:users write:orders".':
+    'Надані дозволи одним рядком через пробіл, наприклад "read:users write:orders".',
+  'Granted permissions as a list (some providers use this instead of scope).':
+    'Надані дозволи списком (деякі постачальники використовують замість scope).',
+  'OAuth client the access token was issued to.': 'OAuth-клієнт, якому видано access-токен.',
+  'Roles of the user or app, checked by APIs for authorization.':
+    'Ролі користувача чи застосунку, за якими API перевіряють доступ.',
+  'Groups the user belongs to.': 'Групи, до яких належить користувач.',
+  'Directory (tenant) the user belongs to.': 'Каталог (тенант), до якого належить користувач.',
+  'Immutable ID of the user or service principal in the directory.':
+    'Незмінний ID користувача чи сервісного облікового запису в каталозі.',
+  'Proof-of-possession key binding, e.g. {"jkt": "<thumbprint>"} for DPoP.':
+    'Прив’язка до ключа (proof-of-possession), наприклад {"jkt": "<thumbprint>"} для DPoP.',
+  'Who is acting on behalf of the subject (token exchange / delegation).':
+    'Хто діє від імені суб’єкта (обмін токенами / делегування).'
 }

@@ -22,7 +22,7 @@ import {
 import { IconShieldCheck } from '@tabler/icons-react'
 import TimeRange from '../../components/TimeRange'
 import { span } from '../../time'
-import { CLAIMS, decodeJwt, isHmac, TIME_CLAIMS, validity, verifyJwt } from './jwt'
+import { CLAIM_INFO, CLAIMS, decodeJwt, isHmac, TIME_CLAIMS, validity, verifyJwt } from './jwt'
 
 // Signed with HS256 and the secret "devopstools".
 const SAMPLE =
@@ -199,8 +199,24 @@ function JwtDecoder(props: { token: string; setToken: (t: string) => void }): Re
                         <Code>{JSON.stringify(val)}</Code>
                       )}
                     </Table.Td>
-                    <Table.Td w={160} c="dimmed">
-                      {CLAIMS[k] ?? ''}
+                    <Table.Td w="34%">
+                      {CLAIM_INFO[k] ? (
+                        <>
+                          <Text size="xs" fw={600}>
+                            {t(CLAIM_INFO[k].label)}{' '}
+                            <Text span size="xs" c="dimmed" fw={400}>
+                              · {CLAIM_INFO[k].spec}
+                            </Text>
+                          </Text>
+                          <Text size="xs" c="dimmed">
+                            {t(CLAIM_INFO[k].help)}
+                          </Text>
+                        </>
+                      ) : (
+                        <Text size="xs" c="dimmed">
+                          {CLAIMS[k] ? t(CLAIMS[k]) : ''}
+                        </Text>
+                      )}
                     </Table.Td>
                   </Table.Tr>
                 ))}
