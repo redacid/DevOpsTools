@@ -37,8 +37,10 @@ jobs:
 
       - name: Keep traces of failed UI tests
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-traces
           path: test-results/
+          # Nothing to keep when an earlier step (lint, unit tests) failed.
+          if-no-files-found: ignore
           retention-days: 7
