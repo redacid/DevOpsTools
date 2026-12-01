@@ -15,7 +15,8 @@ import {
   Textarea,
   TextInput
 } from '@mantine/core'
-import { IconDownload } from '@tabler/icons-react'
+import { IconCheck, IconCopy, IconDownload } from '@tabler/icons-react'
+import logoUrl from '../../assets/logo.png'
 import qrcode from 'qrcode-generator'
 
 type Level = 'L' | 'M' | 'Q' | 'H'
@@ -37,8 +38,26 @@ function matrix(text: string, level: Level): boolean[][] {
   return Array.from({ length: n }, (_, r) => Array.from({ length: n }, (_, c) => q.isDark(r, c)))
 }
 
-function pngDataUrl(m: boolean[][], scale = 10, margin = 4): string {
+/** Centred square of modules cleared for the logo: [first module, side]; both odd, so it centres. */
+function logoArea(size: number): [number, number] {
+  const side = Math.max(5, Math.round(size * 0.22) | 1)
+  return [(size - side) / 2, side]
+}
+
+const inLogo = (r: number, c: number, [at, side]: [number, number]): boolean =>
+  r >= at && r < at + side && c >= at && c < at + side
+
+const loadLogo = (): Promise<HTMLImageElement> =>
+  new Promise((resolve, reject) => {
+    const img = new Image()
+    img.onload = () => resolve(img)
+    img.onerror = reject
+    img.src = logoUrl
+  })
+
+async function pngBlob(m: boolean[][], logo: boolean, scale = 10, margin = 4): Promise<Blob> {
   const n = m.length + margin * 2
+  const area = logoArea(m.length)
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = n * scale
   const ctx = canvas.getContext('2d')!
@@ -47,10 +66,25 @@ function pngDataUrl(m: boolean[][], scale = 10, margin = 4): string {
   ctx.fillStyle = '#000'
   m.forEach((row, r) =>
     row.forEach(
-      (dark, c) => dark && ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale)
+      (dark, c) =>
+        dark &&
+        !(logo && inLogo(r, c, area)) &&
+        ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale)
     )
   )
-  return canvas.toDataURL('image/png')
+  if (logo) {
+    const [at, side] = area
+    ctx.drawImage(
+      await loadLogo(),
+      (at + margin) * scale,
+      (at + margin) * scale,
+      side * scale,
+      side * scale
+    )
+  }
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('PNG encoding failed'))), 'image/png')
+  )
 }
 
 export default function QrPage(): React.JSX.Element {
@@ -61,16 +95,21 @@ export default function QrPage(): React.JSX.Element {
   const [security, setSecurity] = useSaved<string | null>('Qr.security', 'WPA')
   const [hidden, setHidden] = useSaved('Qr.hidden', false)
   const [level, setLevel] = useSaved<Level>('Qr.level', 'M')
+  const [logo, setLogo] = useSaved('Qr.logo', false)
+  const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState('')
+  // The logo hides about 5% of the modules; only H (30% recovery) leaves a safe margin.
+  const effective: Level = logo ? 'H' : level
 
   const payload = mode === 'wifi' ? wifiPayload(ssid, pass, security ?? 'WPA', hidden) : text
   const { m, error } = useMemo(() => {
     if (!payload || (mode === 'wifi' && !ssid)) return { m: undefined, error: '' }
     try {
-      return { m: matrix(payload, level), error: '' }
+      return { m: matrix(payload, effective), error: '' }
     } catch (err) {
       return { m: undefined, error: String((err as Error).message ?? err) }
     }
-  }, [payload, level, mode, ssid])
+  }, [payload, effective, mode, ssid])
 
   const n = m ? m.length + 8 : 0
   return (
@@ -130,11 +169,18 @@ export default function QrPage(): React.JSX.Element {
           <Text size="sm">{t('Error correction')}</Text>
           <SegmentedControl
             size="xs"
-            value={level}
+            value={effective}
             onChange={(v) => setLevel(v as Level)}
             data={['L', 'M', 'Q', 'H']}
+            disabled={logo}
           />
         </Group>
+        <Checkbox
+          label={t('Logo in the centre')}
+          description={t('Uses error correction H so the code still scans')}
+          checked={logo}
+          onChange={(e) => setLogo(e.currentTarget.checked)}
+        />
         <Text size="xs" c="dimmed">
           Higher levels survive more damage or a logo on top, at the cost of a denser code.
           Generated locally.
@@ -155,27 +201,67 @@ export default function QrPage(): React.JSX.Element {
           >
             {m.flatMap((row, r) =>
               row.map((dark, c) =>
-                dark ? (
+                dark && !(logo && inLogo(r, c, logoArea(m.length))) ? (
                   <rect key={`${r}-${c}`} x={c + 4} y={r + 4} width={1} height={1} fill="#000" />
                 ) : null
               )
+            )}
+            {logo && (
+              <image
+                href={logoUrl}
+                x={logoArea(m.length)[0] + 4}
+                y={logoArea(m.length)[0] + 4}
+                width={logoArea(m.length)[1]}
+                height={logoArea(m.length)[1]}
+              />
             )}
           </svg>
           <Group justify="space-between" mt="sm">
             <Text size="xs" c="dimmed">
               {m.length}×{m.length} modules
             </Text>
-            <Button
-              size="xs"
-              variant="light"
-              leftSection={<IconDownload size={14} />}
-              component="a"
-              href={pngDataUrl(m)}
-              download={mode === 'wifi' ? `wifi-${ssid || 'network'}.png` : 'qrcode.png'}
-            >
-              PNG
-            </Button>
+            <Group gap="xs">
+              <Button
+                size="xs"
+                variant="light"
+                color={copied ? 'teal' : undefined}
+                leftSection={copied ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                onClick={async () => {
+                  setCopyError('')
+                  try {
+                    const blob = await pngBlob(m, logo)
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+                    setCopied(true)
+                    setTimeout(() => setCopied(false), 1500)
+                  } catch (err) {
+                    setCopyError(String((err as Error).message ?? err))
+                  }
+                }}
+              >
+                {copied ? t('Copied') : t('Copy image')}
+              </Button>
+              <Button
+                size="xs"
+                variant="light"
+                leftSection={<IconDownload size={14} />}
+                onClick={async () => {
+                  const url = URL.createObjectURL(await pngBlob(m, logo))
+                  const a = document.createElement('a')
+                  a.href = url
+                  a.download = mode === 'wifi' ? `wifi-${ssid || 'network'}.png` : 'qrcode.png'
+                  a.click()
+                  setTimeout(() => URL.revokeObjectURL(url), 1000)
+                }}
+              >
+                PNG
+              </Button>
+            </Group>
           </Group>
+          {copyError && (
+            <Alert color="red" p="xs" mt="xs">
+              {copyError}
+            </Alert>
+          )}
         </Card>
       )}
     </Group>
