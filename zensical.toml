@@ -1,0 +1,67 @@
+# Documentation site, built with Zensical: `make docs` to preview, deployed by .github/workflows/docs.yml.
+[project]
+site_name = "DevOpsTools"
+site_description = "Desktop installer for DevOps CLI tools plus everyday network, security and data utilities. Linux."
+site_url = "https://redacid.github.io/DevOpsTools/"
+repo_url = "https://github.com/redacid/DevOpsTools"
+repo_name = "redacid/DevOpsTools"
+edit_uri = "edit/main/docs/"
+copyright = "MIT License · Serhii Rudenko"
+nav = [
+  { "Home" = "index.md" },
+  { "Install" = "install.md" },
+  { "Packages" = "packages.md" },
+  { "Tools" = "tools.md" },
+  { "Settings" = "settings.md" },
+  { "Development" = "development.md" },
+  { "Releasing" = "releasing.md" },
+]
+
+[project.theme]
+language = "en"
+logo = "images/logo.png"
+favicon = "images/logo.png"
+features = [
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.footer",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.sections",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "indigo"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "indigo"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight = {}
+pymdownx.superfences = {}
+pymdownx.tabbed.alternate_style = true
+pymdownx.snippets.base_path = ["."]
+pymdownx.snippets.check_paths = true

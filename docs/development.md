@@ -10,7 +10,7 @@ src/preload/    typed window.api bridge
 src/shared/     types shared by main and renderer
 src/renderer/   React UI (pages/, pages/tasks/, pages/tools/)
 e2e/            Playwright UI tests
-docs/           this site (MkDocs) and its screenshots
+docs/           this site (Zensical) and its screenshots
 ```
 
 ```bash
@@ -38,6 +38,6 @@ make screenshots   # writes docs/images/*.png; needs network for the lookups
 make docs          # serves the site at http://127.0.0.1:8000 with live reload
 ```
 
-It is built with [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) and
+It is built with [Zensical](https://zensical.org/) and
 published to GitHub Pages by the `docs` workflow on every push to `main` that touches `docs/`,
-`mkdocs.yml` or `RELEASING.md`.
+`zensical.toml` or `RELEASING.md`.

@@ -96,7 +96,7 @@ src/main/       main process: settings, tasks, installer, GitHub client, sudo, W
 src/preload/    typed window.api bridge
 src/shared/     types shared by main and renderer
 src/renderer/   React UI (pages/, pages/tasks/, pages/tools/)
-docs/           documentation site (MkDocs) and screenshots
+docs/           documentation site (Zensical) and screenshots
 ```
 
 ```bash

@@ -11,7 +11,7 @@ files:
   - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
   - '!{docs,site,scripts,e2e}/**'
-  - '!{mkdocs.yml,LICENSE,RELEASING.md}'
+  - '!{zensical.toml,requirements-docs.txt,LICENSE,RELEASING.md}'
 asarUnpack:
   - resources/**
 linux:

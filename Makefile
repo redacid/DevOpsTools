@@ -48,10 +48,10 @@ screenshots:
 	npx electron-vite build
 	npx playwright test -c scripts/screenshots/playwright.config.ts
 
-## Preview the documentation site (MkDocs) at http://127.0.0.1:8000
+## Preview the documentation site (Zensical) at http://127.0.0.1:8000
 docs:
-	python3 -m venv .venv-docs && .venv-docs/bin/pip install -q -r docs/requirements.txt
-	.venv-docs/bin/mkdocs serve
+	python3 -m venv .venv-docs && .venv-docs/bin/pip install -q -r requirements-docs.txt
+	.venv-docs/bin/zensical serve
 
 ## Copy your ~/.devopstools/tasks.json into the repo | Tasks and settings
 copy_my_tasks:

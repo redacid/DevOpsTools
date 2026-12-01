@@ -10,3 +10,4 @@ test-results
 playwright-report
 site
 .venv-docs
+.cache
