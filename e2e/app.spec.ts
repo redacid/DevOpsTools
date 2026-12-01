@@ -94,6 +94,19 @@ test('regex generator builds a pattern that matches the sample', async () => {
   await expect(main().getByText('3 matches')).toBeVisible()
 })
 
+test('JWT encoder signs a token the decoder verifies', async () => {
+  await go('JWT Encoder & Decoder')
+  await main().locator('label:visible').filter({ hasText: /^Encode$/ }).click()
+  await main().getByRole('button', { name: 'Generate secret' }).click()
+  const secret = await main().getByPlaceholder('secret').inputValue()
+  await main().getByRole('button', { name: 'Open in decoder' }).click()
+  await expect(main().getByText('HS256').first()).toBeVisible()
+  await main().getByPlaceholder('Shared secret').fill(secret)
+  await main().getByLabel('Secret is base64 encoded').check()
+  await main().getByRole('button', { name: 'Verify' }).click()
+  await expect(main().getByText('Signature verified')).toBeVisible()
+})
+
 test('Ctrl+K jumps to a page', async () => {
   await page.keyboard.press('Control+k')
   const search = page.getByPlaceholder('Go to page…')

@@ -118,3 +118,57 @@ describe('verifyJwt', () => {
     )
   })
 })
+
+import { ALGORITHMS, generateKeyPair, hmacKeyBytes, signJwt } from './jwt'
+
+describe('signJwt', () => {
+  const payload = { sub: '42', name: 'Ім’я', iat: 1_700_000_000 }
+
+  it.each(ALGORITHMS.filter((a) => !a.startsWith('HS')))(
+    '%s with a generated key pair verifies',
+    async (alg) => {
+      const { privatePem, publicPem } = await generateKeyPair(alg)
+      expect(privatePem).toMatch(/^-----BEGIN PRIVATE KEY-----\n/)
+      const token = await signJwt({ alg, typ: 'JWT' }, payload, { key: privatePem })
+      const jwt = decodeJwt(token)
+      expect(jwt.header).toEqual({ alg, typ: 'JWT' })
+      expect(jwt.payload).toEqual(payload)
+      expect(await verifyJwt(jwt, { key: publicPem })).toBe(true)
+    },
+    20_000
+  )
+
+  it('HS256 matches a known token', async () => {
+    // Same header/payload/secret as jwt.io's default example.
+    const token = await signJwt(
+      { alg: 'HS256', typ: 'JWT' },
+      { sub: '1234567890', name: 'John Doe', iat: 1516239022 },
+      { key: 'your-256-bit-secret' }
+    )
+    expect(token).toBe(
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c'
+    )
+    expect(await verifyJwt(decodeJwt(token), { key: 'your-256-bit-secret' })).toBe(true)
+  })
+
+  it('signs with a private JWK and rejects public or legacy keys', async () => {
+    const kp = (await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, [
+      'sign',
+      'verify'
+    ])) as CryptoKeyPair
+    const jwk = JSON.stringify(await crypto.subtle.exportKey('jwk', kp.privateKey))
+    const token = await signJwt({ alg: 'ES256' }, {}, { key: jwk })
+    const pubJwk = JSON.stringify(await crypto.subtle.exportKey('jwk', kp.publicKey))
+    expect(await verifyJwt(decodeJwt(token), { key: pubJwk })).toBe(true)
+    await expect(signJwt({ alg: 'ES256' }, {}, { key: pubJwk })).rejects.toThrow(/no "d"/)
+    await expect(
+      signJwt({ alg: 'RS256' }, {}, { key: '-----BEGIN RSA PRIVATE KEY-----' })
+    ).rejects.toThrow(/PKCS#8/)
+    await expect(signJwt({ alg: 'none' }, {}, { key: 'x' })).rejects.toThrow(/unsigned/)
+  })
+
+  it('measures HMAC secrets', () => {
+    expect(hmacKeyBytes({ key: 'abc' })).toBe(3)
+    expect(hmacKeyBytes({ key: 'AAAA', secretBase64: true })).toBe(3)
+  })
+})

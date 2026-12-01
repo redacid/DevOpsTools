@@ -203,7 +203,7 @@ const SECTIONS: Section[] = [
     pages: [
       {
         id: 'jwt',
-        label: t('JWT Decoder'),
+        label: t('JWT Encoder & Decoder'),
         icon: IconKey,
         component: JwtPage,
         color: 'indigo'

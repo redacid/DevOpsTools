@@ -457,5 +457,18 @@ export const uk: Record<string, string> = {
   Organisation: 'Організація',
   Country: 'Країна',
   'Name servers': 'DNS-сервери',
-  'Show virtual interfaces without addresses': 'Показати віртуальні інтерфейси без адрес'
+  'Show virtual interfaces without addresses': 'Показати віртуальні інтерфейси без адрес',
+  'JWT Encoder & Decoder': 'JWT: кодування й декодування',
+  Algorithm: 'Алгоритм',
+  'Signed locally; nothing leaves this computer.':
+    "Підписується локально; нічого не залишає комп'ютер.",
+  'Shared secret': 'Спільний секрет',
+  'Private key (PKCS#8 PEM or JWK)': 'Приватний ключ (PKCS#8 PEM або JWK)',
+  'Generate secret': 'Згенерувати секрет',
+  'Generate key pair': 'Згенерувати пару ключів',
+  'Secret is shorter than the hash': 'Секрет коротший за хеш',
+  bytes: 'байт',
+  'Public key (for verifying)': 'Публічний ключ (для перевірки)',
+  Token: 'Токен',
+  'Open in decoder': 'Відкрити в декодері'
 }

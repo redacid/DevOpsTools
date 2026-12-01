@@ -190,3 +190,123 @@ export async function verifyJwt(jwt: DecodedJwt, k: VerifyKey): Promise<boolean>
   }
   return crypto.subtle.verify(verifyAlg, key, jwt.signature, data)
 }
+
+export const ALGORITHMS = [
+  'HS256',
+  'HS384',
+  'HS512',
+  'RS256',
+  'RS384',
+  'RS512',
+  'PS256',
+  'PS384',
+  'PS512',
+  'ES256',
+  'ES384',
+  'ES512',
+  'EdDSA'
+] as const
+
+export function bytesToBase64Url(bytes: Uint8Array): string {
+  let bin = ''
+  for (const b of bytes) bin += String.fromCharCode(b)
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+
+const jsonPart = (v: unknown): string =>
+  bytesToBase64Url(new TextEncoder().encode(JSON.stringify(v)))
+
+/** ECDSA hashes by curve size, not by the generic alg suffix rule (ES512 uses SHA-512 on P-521). */
+function signParams(alg: string): AlgorithmIdentifier | RsaPssParams | EcdsaParams {
+  return algorithm(alg).verifyAlg
+}
+
+/** Private key from a PKCS#8 PEM or a JWK with "d"; explains the formats WebCrypto can't read. */
+async function importPrivateKey(text: string, alg: string): Promise<CryptoKey> {
+  const { importAlg } = algorithm(alg)
+  const t = text.trim()
+  if (t.startsWith('{')) {
+    const jwk: JsonWebKey & { use?: string } = { ...(JSON.parse(t) as JsonWebKey) }
+    if (!jwk.d)
+      throw new Error('This JWK has no "d": it is a public key, signing needs the private one')
+    delete jwk.alg
+    delete jwk.key_ops
+    delete jwk.use
+    return crypto.subtle.importKey('jwk', jwk, importAlg, false, ['sign'])
+  }
+  if (/BEGIN ENCRYPTED PRIVATE KEY/.test(t)) {
+    throw new Error('Encrypted key: decrypt it first with openssl pkcs8 -in key.pem -out plain.pem')
+  }
+  if (/BEGIN (RSA|EC) PRIVATE KEY/.test(t)) {
+    throw new Error('Convert this key to PKCS#8 first: openssl pkcs8 -topk8 -nocrypt -in key.pem')
+  }
+  if (!/BEGIN PRIVATE KEY/.test(t)) throw new Error('Expected a PEM private key (PKCS#8) or a JWK')
+  return crypto.subtle.importKey('pkcs8', pemBody(t), importAlg, false, ['sign'])
+}
+
+export interface SignKey {
+  /** HMAC secret, or private key (PKCS#8 PEM / JWK) for asymmetric algorithms. */
+  key: string
+  /** HMAC secret given as base64 / base64url instead of text. */
+  secretBase64?: boolean
+}
+
+/** HMAC key length in bytes, for the RFC 7518 rule that it be at least as long as the hash. */
+export function hmacKeyBytes(k: SignKey): number {
+  try {
+    return k.secretBase64
+      ? base64UrlToBytes(k.key.trim()).length
+      : new TextEncoder().encode(k.key).length
+  } catch {
+    return 0
+  }
+}
+
+/** Builds and signs a JWS compact token; header.alg picks the algorithm. */
+export async function signJwt(
+  header: Record<string, unknown>,
+  payload: Record<string, unknown>,
+  k: SignKey
+): Promise<string> {
+  const alg = String(header.alg ?? '')
+  if (alg === 'none') throw new Error('alg "none" makes an unsigned token; pick a real algorithm')
+  const { importAlg } = algorithm(alg)
+  const data = `${jsonPart(header)}.${jsonPart(payload)}`
+  let key: CryptoKey
+  if (isHmac(alg)) {
+    if (!k.key) throw new Error('Enter the shared secret')
+    const raw = k.secretBase64 ? base64UrlToBytes(k.key.trim()) : new TextEncoder().encode(k.key)
+    key = await crypto.subtle.importKey('raw', raw, importAlg, false, ['sign'])
+  } else {
+    if (!k.key.trim()) throw new Error('Enter the private key')
+    key = await importPrivateKey(k.key, alg)
+  }
+  const sig = new Uint8Array(
+    await crypto.subtle.sign(signParams(alg), key, new TextEncoder().encode(data))
+  )
+  return `${data}.${bytesToBase64Url(sig)}`
+}
+
+function toPem(label: string, der: ArrayBuffer): string {
+  let bin = ''
+  for (const b of new Uint8Array(der)) bin += String.fromCharCode(b)
+  const body = btoa(bin).replace(/.{64}/g, '$&\n').trim()
+  return `-----BEGIN ${label}-----\n${body}\n-----END ${label}-----\n`
+}
+
+/** New key pair for an asymmetric alg, as PKCS#8 / SPKI PEM (RSA keys are 2048-bit). */
+export async function generateKeyPair(
+  alg: string
+): Promise<{ privatePem: string; publicPem: string }> {
+  const { importAlg } = algorithm(alg)
+  if (isHmac(alg)) throw new Error('HMAC algorithms use a shared secret, not a key pair')
+  const base = importAlg as Algorithm
+  const params = base.name.startsWith('RSA')
+    ? { ...base, modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]) }
+    : base
+  const pair = (await crypto.subtle.generateKey(params, true, ['sign', 'verify'])) as CryptoKeyPair
+  return {
+    privatePem: toPem('PRIVATE KEY', await crypto.subtle.exportKey('pkcs8', pair.privateKey)),
+    publicPem: toPem('PUBLIC KEY', await crypto.subtle.exportKey('spki', pair.publicKey))
+  }
+}

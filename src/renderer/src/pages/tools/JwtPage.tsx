@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { t } from '../../i18n'
+import JwtEncoder from './JwtEncoder'
 import {
   Alert,
   Badge,
@@ -10,6 +11,7 @@ import {
   Code,
   CopyButton,
   Group,
+  SegmentedControl,
   SimpleGrid,
   Stack,
   Table,
@@ -53,8 +55,8 @@ function JsonBlock({ title, value }: { title: string; value: unknown }): React.J
   )
 }
 
-export default function JwtPage(): React.JSX.Element {
-  const [token, setToken] = useState(SAMPLE)
+function JwtDecoder(props: { token: string; setToken: (t: string) => void }): React.JSX.Element {
+  const { token, setToken } = props
   const [key, setKey] = useState('')
   const [secretBase64, setSecretBase64] = useState(false)
   const [verdict, setVerdict] = useState<{ ok: boolean; text: string }>()
@@ -260,6 +262,34 @@ export default function JwtPage(): React.JSX.Element {
             </Stack>
           </Card>
         </>
+      )}
+    </Stack>
+  )
+}
+
+export default function JwtPage(): React.JSX.Element {
+  const [mode, setMode] = useState<'decode' | 'encode'>('decode')
+  const [token, setToken] = useState(SAMPLE)
+  return (
+    <Stack maw={1100}>
+      <SegmentedControl
+        w={260}
+        value={mode}
+        onChange={(v) => setMode(v as 'decode' | 'encode')}
+        data={[
+          { value: 'decode', label: t('Decode') },
+          { value: 'encode', label: t('Encode') }
+        ]}
+      />
+      {mode === 'decode' ? (
+        <JwtDecoder token={token} setToken={setToken} />
+      ) : (
+        <JwtEncoder
+          onOpen={(tok) => {
+            setToken(tok)
+            setMode('decode')
+          }}
+        />
       )}
     </Stack>
   )
