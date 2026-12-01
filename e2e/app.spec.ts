@@ -96,7 +96,10 @@ test('regex generator builds a pattern that matches the sample', async () => {
 
 test('JWT encoder signs a token the decoder verifies', async () => {
   await go('JWT Encoder & Decoder')
-  await main().locator('label:visible').filter({ hasText: /^Encode$/ }).click()
+  await main()
+    .locator('label:visible')
+    .filter({ hasText: /^Encode$/ })
+    .click()
   await main().getByRole('button', { name: 'Generate secret' }).click()
   const secret = await main().getByPlaceholder('secret').inputValue()
   await main().getByRole('button', { name: 'Open in decoder' }).click()
